@@ -5,8 +5,8 @@
 <meta name="google-site-verification" content="ZKq22AKh2NFyWVFuQN_uOJCGbVsvp3vB3GyLYU6jzJk" />
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>한마음자원 | 대전·논산 고물·고철·폐지 최고가 매입 당일 방문 수거</title>
-<meta name="description" content="대전·논산 전 지역 고철, 비철, 구리, 알루미늄, 폐지, 폐가전, 점포·창고·유품정리까지 당일 무료 방문 견적 및 최고가 즉시 정산. 전화 한 통이면 바로 수거합니다.">
-<meta name="keywords" content="대전 고물상, 논산 고물상, 대전 고철 매입, 논산 고철 매입, 대전 폐지 수거, 논산 폐지 수거, 대전 폐가전 수거, 논산 폐가전 수거, 고물 수거, 고철 매입, 폐지 수거, 폐가전 수거, 방문 수거, 유품정리, 창고정리, 재활용 매입">
+<meta name="description" content="대전·논산 전 지역 고철, 비철, 구리, 알루미늄, 폐지, 폐가전, 점포·창고·유품정리까지 당일 무료 방문 견적 및 최고가 즉시 정산. 재활용 돈 버는 정보, 생활 정리 팁, 일하며 듣기 좋은 추천 노래까지 한곳에서. 전화 한 통이면 바로 수거합니다.">
+<meta name="keywords" content="대전 고물상, 논산 고물상, 대전 고철 매입, 논산 고철 매입, 대전 폐지 수거, 논산 폐지 수거, 대전 폐가전 수거, 논산 폐가전 수거, 고물 수거, 고철 매입, 폐지 수거, 폐가전 수거, 방문 수거, 유품정리, 창고정리, 재활용 매입, 재활용 돈 버는 방법, 고철 비철 시세, 대형폐기물 스티커, 전선 구리 알루미늄 분리, 이사 점포정리 체크리스트, 창고 베란다 정리, 추천 노래 모음, 트로트 7080 발라드, 일할 때 듣기 좋은 노래, 생활정보">
 <meta property="og:type" content="website">
 <meta property="og:title" content="한마음자원 | 대전·논산 고물·고철 최고가 매입 당일 방문 수거">
 <meta property="og:description" content="대전·논산 전 지역 출장비 없는 무료 방문 견적, 현장 계량 후 즉시 현금·계좌이체 정산. 전화 한 통으로 간편하게 수거 신청하세요.">
@@ -40,6 +40,7 @@
     --accent-text: #FFFFFF;
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0;
     background: var(--bg);
@@ -55,6 +56,69 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
+  }
+  /* ===== 상단 카테고리 탭 ===== */
+  .tabbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    margin: -8px -4px 0;
+    padding: 8px 4px;
+    background: rgba(246, 247, 249, 0.95);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    background: #FFFFFF;
+    padding: 5px;
+    border-radius: 16px;
+    box-shadow: 0 2px 10px rgba(14, 47, 33, 0.09);
+  }
+  .tab {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0;
+    background: transparent;
+    border-radius: 12px;
+    min-height: 56px;
+    padding: 6px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .tab .tab-emoji { font-size: 17px; line-height: 1; }
+  .tab .tab-label { text-align: center; word-break: keep-all; }
+  .tab[aria-selected="true"] {
+    background: var(--accent);
+    color: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(15, 81, 50, 0.3);
+  }
+  .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 380px) {
+    .tab { font-size: 10.5px; min-height: 52px; }
+    .tab .tab-emoji { font-size: 15px; }
+  }
+  /* ===== 탭 패널 ===== */
+  .panel { display: none; flex-direction: column; gap: 16px; }
+  .panel.active { display: flex; }
+  .panel[hidden] { display: none; }
+  .panel.active > * { animation: panelIn 0.28s ease both; }
+  @keyframes panelIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
   }
   .hero {
     background: linear-gradient(135deg, #0E2F21 0%, #164A34 100%);
@@ -112,6 +176,7 @@
     font-weight: 700;
     text-decoration: none;
     cursor: pointer;
+    text-align: center;
   }
   .btn-white {
     background: #FFFFFF;
@@ -124,6 +189,12 @@
     color: var(--accent-text);
     width: 100%;
   }
+  .btn-ghost {
+    background: #FFFFFF;
+    color: var(--accent);
+    border: 1.5px solid var(--accent);
+    width: 100%;
+  }
   .card {
     background: var(--card);
     border-radius: 20px;
@@ -132,6 +203,21 @@
   .card h2 {
     margin: 0 0 14px;
     font-size: 18px;
+  }
+  .kicker {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .card-intro {
+    margin: -6px 0 16px;
+    font-size: 14px;
+    color: var(--muted);
   }
   .grid {
     display: grid;
@@ -286,6 +372,154 @@
     font-size: 13px;
     color: var(--muted);
   }
+  /* ===== 추천 노래 ===== */
+  .song-group + .song-group { margin-top: 20px; }
+  .song-group-title {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .song-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .song {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 12px 12px 12px 14px;
+  }
+  .song-info { min-width: 0; }
+  .song-info strong { display: block; font-size: 15px; letter-spacing: -0.01em; }
+  .song-info span { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+  .song-link {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+  }
+  .song-link:active { transform: scale(0.97); }
+  .song-note { margin: 14px 0 0; font-size: 12.5px; color: var(--muted); }
+  /* ===== 중간 홍보 배너 ===== */
+  .promo {
+    background: linear-gradient(135deg, #0E2F21 0%, #164A34 100%);
+    color: #FFFFFF;
+    border-radius: 20px;
+    padding: 20px 18px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .promo .promo-emoji { font-size: 26px; line-height: 1; }
+  .promo p { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.45; }
+  .promo small { font-size: 12.5px; color: rgba(255, 255, 255, 0.82); }
+  .promo .btn-white { min-width: 0; width: 100%; flex: none; }
+  /* ===== 하단 CTA 배너 ===== */
+  .cta-banner {
+    background: var(--accent-soft);
+    border: 1px solid #CDE5D6;
+    border-radius: 20px;
+    padding: 22px 18px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cta-banner h2 { margin: 0; font-size: 17px; color: var(--accent); line-height: 1.35; }
+  .cta-banner p { margin: 0; font-size: 13.5px; color: #2C4436; }
+  .cta-banner .btn { width: 100%; }
+  .cta-banner .btn-primary { min-height: 50px; font-size: 16px; }
+  /* ===== 정보 글 ===== */
+  .article-tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .article h3 {
+    margin: 0 0 10px;
+    font-size: 17px;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .article p { margin: 0 0 8px; font-size: 14px; }
+  .article ul {
+    margin: 8px 0 0;
+    padding: 0 0 0 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 14px;
+  }
+  .article li strong { color: var(--accent); }
+  .article .tip {
+    margin-top: 12px;
+    background: var(--accent-soft);
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-size: 13px;
+    color: #233D2F;
+  }
+  .article-cta {
+    margin-top: 14px;
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .quote {
+    margin: 12px 0;
+    padding: 12px 14px 12px 16px;
+    border-left: 4px solid var(--accent);
+    background: var(--fill);
+    border-radius: 0 12px 12px 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1C2A22;
+    line-height: 1.5;
+  }
+  .quote small { display: block; margin-top: 4px; font-size: 12px; font-weight: 500; color: var(--muted); }
+  .check-list {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 14px;
+  }
+  .check-list li {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 10px 13px;
+  }
+  .check-list li strong { display: block; color: var(--accent); font-size: 13.5px; margin-bottom: 2px; }
   footer {
     text-align: center;
     font-size: 12px;
@@ -296,109 +530,459 @@
 </head>
 <body>
 <main class="container">
-  <section class="hero">
-    <span class="badge">대전·논산 전 지역 · 당일 방문 수거 · 무료 견적</span>
-    <h1>대전·논산 고물·고철 최고가 매입<br>전화 한 통이면 바로 갑니다</h1>
-    <p>대전·논산 전 지역의 가정집 소량 재활용부터 공장·상가 철거, 창고 정리까지 깔끔하게 수거하고 현장에서 즉시 정산해 드립니다.</p>
-    <ul class="hero-points">
-      <li>✓ 대전·논산 전 지역 당일 방문 수거</li>
-      <li>✓ 출장비 없는 무료 방문 견적</li>
-      <li>✓ 정직한 현장 계량 후 즉시 현금·계좌이체 입금</li>
-      <li>✓ 주말·공휴일에도 예약 방문 가능</li>
-    </ul>
-    <div class="cta-row">
-      <a class="btn btn-white" href="tel:010-3489-7088">전화 주문 · 010-3489-7088</a>
-    </div>
-  </section>
 
-  <section class="card">
-    <h2>매입 가능 품목 (눌러서 선택해 보세요)</h2>
-    <div class="grid" id="itemGrid">
-      <button type="button" class="item-btn" data-key="scrap-metal" data-name="고철·비철" aria-pressed="false">
-        <strong>고철 · 비철</strong>
-        <span>철, 구리, 알루미늄, 스텐, 황동</span>
+  <!-- 상단 카테고리 탭 -->
+  <nav class="tabbar" aria-label="카테고리 메뉴">
+    <div class="tabs" role="tablist" aria-label="한마음자원 카테고리">
+      <button type="button" class="tab" role="tab" id="tab-scrap" data-tab="scrap" aria-controls="panel-scrap" aria-selected="true">
+        <span class="tab-emoji" aria-hidden="true">🏠</span><span class="tab-label">수거 안내</span>
       </button>
-      <button type="button" class="item-btn" data-key="waste-paper" data-name="폐지·박스" aria-pressed="false">
-        <strong>폐지 · 박스</strong>
-        <span>신문, 책, 택배박스, 파지</span>
+      <button type="button" class="tab" role="tab" id="tab-music" data-tab="music" aria-controls="panel-music" aria-selected="false" tabindex="-1">
+        <span class="tab-emoji" aria-hidden="true">🎵</span><span class="tab-label">추천 노래</span>
       </button>
-      <button type="button" class="item-btn" data-key="used-appliances" data-name="폐가전·PC" aria-pressed="false">
-        <strong>폐가전 · PC</strong>
-        <span>에어컨, 세탁기, 컴퓨터, 전선</span>
+      <button type="button" class="tab" role="tab" id="tab-recycle" data-tab="recycle" aria-controls="panel-recycle" aria-selected="false" tabindex="-1">
+        <span class="tab-emoji" aria-hidden="true">♻️</span><span class="tab-label">재활용 정보</span>
       </button>
-      <button type="button" class="item-btn" data-key="warehouse-cleanup" data-name="점포·창고정리" aria-pressed="false">
-        <strong>점포 · 창고정리</strong>
-        <span>철거 고물, 유품정리, 일괄 수거</span>
+      <button type="button" class="tab" role="tab" id="tab-story" data-tab="story" aria-controls="panel-story" aria-selected="false" tabindex="-1">
+        <span class="tab-emoji" aria-hidden="true">📖</span><span class="tab-label">좋은 글</span>
+      </button>
+      <button type="button" class="tab" role="tab" id="tab-life" data-tab="life" aria-controls="panel-life" aria-selected="false" tabindex="-1">
+        <span class="tab-emoji" aria-hidden="true">💡</span><span class="tab-label">생활 정보</span>
       </button>
     </div>
+  </nav>
 
-    <div class="preview" id="previewCard" aria-live="polite">
-      <img id="previewImg" src="" alt="">
-      <div class="preview-body">
-        <h3 id="previewTitle"></h3>
-        <p id="previewDesc"></p>
-        <ul class="preview-points" id="previewPoints"></ul>
-        <a class="btn btn-primary preview-cta" id="previewCta" href="tel:010-3489-7088">이 품목 전화 문의하기</a>
+  <!-- ===================== 🏠 수거 안내 (기본) ===================== -->
+  <div class="panel active" id="panel-scrap" role="tabpanel" aria-labelledby="tab-scrap">
+    <section class="hero">
+      <span class="badge">대전·논산 전 지역 · 당일 방문 수거 · 무료 견적</span>
+      <h1>대전·논산 고물·고철 최고가 매입<br>전화 한 통이면 바로 갑니다</h1>
+      <p>대전·논산 전 지역의 가정집 소량 재활용부터 공장·상가 철거, 창고 정리까지 깔끔하게 수거하고 현장에서 즉시 정산해 드립니다.</p>
+      <ul class="hero-points">
+        <li>✓ 대전·논산 전 지역 당일 방문 수거</li>
+        <li>✓ 출장비 없는 무료 방문 견적</li>
+        <li>✓ 정직한 현장 계량 후 즉시 현금·계좌이체 입금</li>
+        <li>✓ 주말·공휴일에도 예약 방문 가능</li>
+      </ul>
+      <div class="cta-row">
+        <a class="btn btn-white" href="tel:010-3489-7088">전화 주문 · 010-3489-7088</a>
       </div>
-    </div>
+    </section>
 
-    <p class="hint" id="selectedHint">처리하실 품목을 고른 뒤 아래 전화 버튼을 눌러 바로 문의해 보세요.</p>
-  </section>
+    <section class="card">
+      <h2>매입 가능 품목 (눌러서 선택해 보세요)</h2>
+      <div class="grid" id="itemGrid">
+        <button type="button" class="item-btn" data-key="scrap-metal" data-name="고철·비철" aria-pressed="false">
+          <strong>고철 · 비철</strong>
+          <span>철, 구리, 알루미늄, 스텐, 황동</span>
+        </button>
+        <button type="button" class="item-btn" data-key="waste-paper" data-name="폐지·박스" aria-pressed="false">
+          <strong>폐지 · 박스</strong>
+          <span>신문, 책, 택배박스, 파지</span>
+        </button>
+        <button type="button" class="item-btn" data-key="used-appliances" data-name="폐가전·PC" aria-pressed="false">
+          <strong>폐가전 · PC</strong>
+          <span>에어컨, 세탁기, 컴퓨터, 전선</span>
+        </button>
+        <button type="button" class="item-btn" data-key="warehouse-cleanup" data-name="점포·창고정리" aria-pressed="false">
+          <strong>점포 · 창고정리</strong>
+          <span>철거 고물, 유품정리, 일괄 수거</span>
+        </button>
+      </div>
 
-  <section class="card">
-    <h2>수거 진행 순서</h2>
-    <div class="steps">
-      <div class="step">
-        <span class="step-num">1</span>
-        <h3>전화 문의</h3>
-        <p>품목과 대략적인 양, 계신 동네만 알려 주세요.</p>
+      <div class="preview" id="previewCard" aria-live="polite">
+        <img id="previewImg" src="" alt="">
+        <div class="preview-body">
+          <h3 id="previewTitle"></h3>
+          <p id="previewDesc"></p>
+          <ul class="preview-points" id="previewPoints"></ul>
+          <a class="btn btn-primary preview-cta" id="previewCta" href="tel:010-3489-7088">이 품목 전화 문의하기</a>
+        </div>
       </div>
-      <div class="step">
-        <span class="step-num">2</span>
-        <h3>방문 · 현장 계량</h3>
-        <p>약속 시간에 방문해 무게를 재고 당일 최고가로 안내합니다.</p>
-      </div>
-      <div class="step">
-        <span class="step-num">3</span>
-        <h3>즉시 정산</h3>
-        <p>수거와 동시에 현금 또는 계좌이체로 바로 정산해 드립니다.</p>
-      </div>
-    </div>
-  </section>
 
-  <section class="card">
-    <h2>자주 묻는 질문</h2>
-    <div class="faq">
-      <div class="faq-item">
-        <div class="faq-q">Q. 소량만 있어도 방문 수거가 되나요?</div>
-        <div class="faq-a">네, 동네와 품목에 따라 소량도 일정 맞춰 수거해 드립니다. 전화로 편하게 물어보세요.</div>
-      </div>
-      <div class="faq-item">
-        <div class="faq-q">Q. 견적만 먼저 받아볼 수 있나요?</div>
-        <div class="faq-a">물론입니다. 출장비 없이 방문 견적 안내해 드리고, 맞지 않으면 진행하지 않으셔도 됩니다.</div>
-      </div>
-      <div class="faq-item">
-        <div class="faq-q">Q. 대전·논산 어디까지 방문하나요?</div>
-        <div class="faq-a">대전광역시와 논산시 전 지역을 방문합니다. 그 밖의 인근 지역도 전화로 문의해 주세요.</div>
-      </div>
-    </div>
-  </section>
+      <p class="hint" id="selectedHint">처리하실 품목을 고른 뒤 아래 전화 버튼을 눌러 바로 문의해 보세요.</p>
+    </section>
 
-  <section class="card">
-    <h2>매장 안내</h2>
-    <div class="info-list">
-      <div class="info-row"><span>상호명</span><span>한마음자원</span></div>
-      <div class="info-row"><span>영업시간</span><span>매일 08:00 ~ 20:00</span></div>
-      <div class="info-row"><span>수거 지역</span><span>대전 · 논산 전 지역 당일 출장</span></div>
-      <div class="info-row"><span>문의 전화</span><span>010-3489-7088</span></div>
-    </div>
-    <a class="btn btn-primary" href="tel:010-3489-7088">지금 바로 전화 문의하기 (010-3489-7088)</a>
-  </section>
+    <section class="card">
+      <h2>수거 진행 순서</h2>
+      <div class="steps">
+        <div class="step">
+          <span class="step-num">1</span>
+          <h3>전화 문의</h3>
+          <p>품목과 대략적인 양, 계신 동네만 알려 주세요.</p>
+        </div>
+        <div class="step">
+          <span class="step-num">2</span>
+          <h3>방문 · 현장 계량</h3>
+          <p>약속 시간에 방문해 무게를 재고 당일 최고가로 안내합니다.</p>
+        </div>
+        <div class="step">
+          <span class="step-num">3</span>
+          <h3>즉시 정산</h3>
+          <p>수거와 동시에 현금 또는 계좌이체로 바로 정산해 드립니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>자주 묻는 질문</h2>
+      <div class="faq">
+        <div class="faq-item">
+          <div class="faq-q">Q. 소량만 있어도 방문 수거가 되나요?</div>
+          <div class="faq-a">네, 동네와 품목에 따라 소량도 일정 맞춰 수거해 드립니다. 전화로 편하게 물어보세요.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Q. 견적만 먼저 받아볼 수 있나요?</div>
+          <div class="faq-a">물론입니다. 출장비 없이 방문 견적 안내해 드리고, 맞지 않으면 진행하지 않으셔도 됩니다.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Q. 대전·논산 어디까지 방문하나요?</div>
+          <div class="faq-a">대전광역시와 논산시 전 지역을 방문합니다. 그 밖의 인근 지역도 전화로 문의해 주세요.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>매장 안내</h2>
+      <div class="info-list">
+        <div class="info-row"><span>상호명</span><span>한마음자원</span></div>
+        <div class="info-row"><span>영업시간</span><span>매일 08:00 ~ 20:00</span></div>
+        <div class="info-row"><span>수거 지역</span><span>대전 · 논산 전 지역 당일 출장</span></div>
+        <div class="info-row"><span>문의 전화</span><span>010-3489-7088</span></div>
+      </div>
+      <a class="btn btn-primary" href="tel:010-3489-7088">지금 바로 전화 문의하기 (010-3489-7088)</a>
+    </section>
+  </div>
+
+  <!-- ===================== 🎵 추천 노래 ===================== -->
+  <div class="panel" id="panel-music" role="tabpanel" aria-labelledby="tab-music" hidden>
+    <section class="card">
+      <span class="kicker">🎵 추천 노래</span>
+      <h2>일하면서·쉬면서 듣기 좋은 노래 모음</h2>
+      <p class="card-intro">창고 정리하고, 집 안 비우고, 일 끝나고 한숨 돌릴 때—흥을 돋우는 트로트부터 7080 감성, 잔잔한 발라드까지 세대별로 골라 봤습니다. 곡 이름 옆 <strong>유튜브에서 듣기</strong> 버튼을 누르면 유튜브 검색 결과가 바로 열립니다.</p>
+
+      <div class="song-group">
+        <h3 class="song-group-title">🎺 일할 때 신나는 트로트</h3>
+        <ul class="song-list">
+          <li class="song">
+            <div class="song-info"><strong>테스형! — 나훈아</strong><span>기분 전환에 이만한 곡이 없죠. 시작부터 신나게</span></div>
+            <a class="song-link" href="https://www.youtube.com/results?search_query=%EB%82%98%ED%9B%88%EC%95%84+%ED%85%8C%EC%8A%A4%ED%98%95" target="_blank" rel="noopener noreferrer">▶ 유튜브</a>
+          </li>
+          <li class="song">
+            <div class="song-info"><strong>어머나 — 장윤정</strong><span>어깨춤이 절로 나오는 흥 많은 트로트</span></div>
+            <a class="song-link" href="https://www.youtube.com/results?search_query=%EC%9E%A5%EC%9C%A4%EC%A0%95+%EC%96%B4%EB%A8%B8%EB%82%98" target="_blank" rel="noopener noreferrer">▶ 유튜브</a>
+          </li>
+          <li class="song">
+            <div class="song-info"><strong>막걸리 한 잔 — 영탁</strong><span>일 끝나고 한 잔 생각날 때, 신나는 가락</span></div>
+            <a class="song-link" href="https://www.youtube.com/results?search_query=%EC%98%81%ED%83%81+%EB%A7%89%EA%B1%B8%EB%A6%AC+%ED%95%9C%EC%9E%94" target="_blank" rel="noopener noreferrer">▶ 유튜브</a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="song-group">
+        <h3 class="song-group-title">📻 7080 감성 그대로</h3>
+        <ul class="song-list">
+          <li class="song">
+            <div class="song-info"><strong>광화문 연가 — 이문세</strong><span>잔잔하게 감성에 젖고 싶은 오후에</span></div>
+            <a class="song-link" href="https://www.youtube.com/results?search_query=%EC%9D%B4%EB%AC%B8%EC%84%B8+%EA%B4%91%ED%99%94%EB%AC%B8+%EC%97%B0%EA%B0%80" target="_blank" rel="noopener noreferrer">▶ 유튜브</a>
+          </li>
+          <li class="song">
+            <div class="song-info"><strong>남자는 배 여자는 항구 — 심수봉</strong><span>7080을 대표하는 애절한 목소리</span></div>
+            <a class="song-link" href="https://www.youtube.com/results?search_query=%EC%8B%AC%EC%88%98%EB%B4%89+%EB%82%A8%EC%9E%90%EB%8A%94+%EB%B0%B0+%EC%97%AC%EC%9E%90%EB%8A%94+%ED%95%AD%EA%B5%AC" target="_blank" rel="noopener noreferrer">▶ 유튜브</a>
+          </li>
+          <li class="song">
+            <div class="song-info"><strong>여행 — 조용필</strong><span>멀리 떠나고 싶은 날의 대표곡</span></div>
+            <a class="song-link" href="https://www.youtube.com/results?search_query=%EC%A1%B0%EC%9A%A9%ED%95%84+%EC%97%AC%ED%96%89" target="_blank" rel="noopener noreferrer">▶ 유튜브</a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="promo" aria-label="한마음자원 안내">
+      <span class="promo-emoji" aria-hidden="true">🎵♻️</span>
+      <p>노래 들으며 집·창고 정리하다 나온<br>고철·폐가전, 버리지 말고 돈 받으세요</p>
+      <small>대전·논산 전 지역 무료 방문 견적 · 당일 정산</small>
+      <a class="btn btn-white" href="tel:010-3489-7088">전화 문의 · 010-3489-7088</a>
+    </section>
+
+    <section class="card">
+      <div class="song-group">
+        <h3 class="song-group-title">🎧 잔잔하게 쉬어 가는 발라드</h3>
+        <ul class="song-list">
+          <li class="song">
+            <div class="song-info"><strong>사랑은 늘 도망가 — 임영웅</strong><span>편안하게 귀에 감기는 요즘 대표 발라드</span></div>
+            <a class="song-link" href="https://www.youtube.com/results?search_query=%EC%9E%84%EC%98%81%EC%9B%85+%EC%82%AC%EB%9E%91%EC%9D%80+%EB%8A%98+%EB%8F%84%EB%A7%9D%EA%B0%80" target="_blank" rel="noopener noreferrer">▶ 유튜브</a>
+          </li>
+          <li class="song">
+            <div class="song-info"><strong>서른 즈음에 — 김광석</strong><span>한숨 돌리며 듣기 좋은 오래된 명곡</span></div>
+            <a class="song-link" href="https://www.youtube.com/results?search_query=%EA%B9%80%EA%B4%91%EC%84%9D+%EC%84%9C%EB%A5%B8+%EC%A6%88%EC%9D%8C%EC%97%90" target="_blank" rel="noopener noreferrer">▶ 유튜브</a>
+          </li>
+          <li class="song">
+            <div class="song-info"><strong>하얀 목련 — 양희은</strong><span>마음을 차분하게 가라앉혀 주는 목소리</span></div>
+            <a class="song-link" href="https://www.youtube.com/results?search_query=%EC%96%91%ED%9D%AC%EC%9D%80+%ED%95%98%EC%96%80+%EB%AA%A9%EB%A0%A8" target="_blank" rel="noopener noreferrer">▶ 유튜브</a>
+          </li>
+          <li class="song">
+            <div class="song-info"><strong>사람이 꽃보다 아름다워 — 안치환</strong><span>하루의 끝, 따뜻하게 마무리하는 한 곡</span></div>
+            <a class="song-link" href="https://www.youtube.com/results?search_query=%EC%95%88%EC%B9%98%ED%99%98+%EC%82%AC%EB%9E%8C%EC%9D%B4+%EA%BD%83%EB%B3%B4%EB%8B%A4+%EC%95%84%EB%A6%84%EB%8B%A4%EC%9B%8C" target="_blank" rel="noopener noreferrer">▶ 유튜브</a>
+          </li>
+        </ul>
+      </div>
+      <p class="song-note">※ 모든 버튼은 유튜브 검색 결과로 연결됩니다. 공식 음원·채널을 통해 저작권 걱정 없이 편하게 감상하세요.</p>
+    </section>
+
+    <section class="cta-banner" aria-label="한마음자원 무료 방문 견적 안내">
+      <h2>한마음자원 무료 방문 견적 · 010-3489-7088</h2>
+      <p>노래 듣다 보면 정리하고 싶은 것들이 생기죠. 버릴 물건, 버리지 말고 먼저 물어보세요.</p>
+      <a class="btn btn-primary" href="tel:010-3489-7088">📞 010-3489-7088 전화 문의</a>
+      <a class="btn btn-ghost" href="#scrap">🏠 수거 품목·사진 보러가기</a>
+    </section>
+  </div>
+
+  <!-- ===================== ♻️ 재활용 돈 버는 정보 ===================== -->
+  <div class="panel" id="panel-recycle" role="tabpanel" aria-labelledby="tab-recycle" hidden>
+    <section class="card article">
+      <span class="article-tag">알짜 정보 ①</span>
+      <h3>그냥 버리면 아까운 '돈 되는' 고철·비철 TOP 5</h3>
+      <p>창고나 베란다 구석에 쌓아 둔 물건 중에는 고철 값으로 뭉뚱그리기엔 아까운 비철(구리·알루미늄·황동·스테인리스)이 꼭 섞여 있습니다. 종류만 잘 나눠 놔도 같은 무게라도 받는 금액이 달라집니다.</p>
+      <ul>
+        <li><strong>① 구리 전선·구리 배관</strong> — 비철 가운데 단가가 가장 높습니다. 에어컨·배선·오래된 수도관에서 나온 구리는 종류별로 모아 두세요.</li>
+        <li><strong>② 황동(구리+아연)</strong> — 수도꼭지, 밸브, 문고리, 옛 양수기 부품처럼 누런빛이 도는 무거운 금속입니다. 구리와 섞지 말고 따로 모으세요.</li>
+        <li><strong>③ 알루미늄</strong> — 에어컨 실외기·창틀·샷시·냄비·휠·캔 등. 가볍고 자석이 붙지 않습니다. 철제 나사와 고무는 떼어 두면 좋아요.</li>
+        <li><strong>④ 스테인리스</strong> — 싱크대, 대야, 주방기기, 스텐 파이프. 자석이 붙지 않으면 스테인리스일 가능성이 큽니다. 철과 섞지 않는 것이 포인트.</li>
+        <li><strong>⑤ 두꺼운 고철·기계류</strong> — 철근, 철판, 보일러, 농기계·공장 설비 부품. 무게가 실려 한 번에 큰 금액이 되는 경우가 많습니다.</li>
+      </ul>
+      <div class="tip">💡 핵심은 <strong>'섞지 않기'</strong>. 철·구리·알루미늄·스텐을 박스나 자루로 나눠 두고, 전선은 태우지 말고 그대로 두세요. 불법 소각은 안 되고, 그대로도 충분히 매입됩니다.</div>
+      <a class="btn btn-primary article-cta" href="tel:010-3489-7088">이 품목 전화 문의 · 010-3489-7088</a>
+    </section>
+
+    <section class="card article">
+      <span class="article-tag">알짜 정보 ②</span>
+      <h3>대형폐기물 스티커 붙이기 전에 확인하세요</h3>
+      <p>장롱·소파 같은 가구는 지자체 대형폐기물 스티커를 사서 붙여야 하지만, 냉장고·세탁기·에어컨·TV 같은 주요 폐가전은 다른 경우가 많습니다. 스티커를 사기 전에 전화 한 통으로 먼저 확인해 보세요.</p>
+      <ul>
+        <li><strong>폐가전 무상방문수거</strong> — 냉장고, 세탁기, 에어컨, TV 등은 무상 수거 예약이 가능한 제도가 있습니다. 품목과 규격에 따라 다릅니다.</li>
+        <li><strong>금속이 많은 가전은 '돈 받고' 수거</strong> — 에어컨 실외기·실내기, 세탁기, 냉장고, 보일러, 컴퓨터 본체처럼 금속·구리·알루미늄이 많이 들어간 제품은 매입 대상이 되는 경우가 많습니다. 스티커 값을 내는 대신 오히려 정산받을 수 있어요.</li>
+        <li><strong>철거·분리 조건 확인</strong> — 에어컨은 실외기·배관 분리 작업이 필요하고, 계단·엘리베이터가 없는 현장은 운반 조건을 확인해야 합니다. 견적 시 미리 말씀해 주세요.</li>
+        <li><strong>이사·폐업 때는 한 번에</strong> — 가전과 함께 나온 고철·폐지·가구를 같이 정리하면 수거 차량이 한 번만 와도 됩니다.</li>
+      </ul>
+      <div class="tip">💡 대전·논산 각 구·군의 대형폐기물 신고 방법은 지역마다 조금씩 다릅니다. 헷갈리면 먼저 한마음자원에 품목을 말씀해 주세요. 매입 가능한지 바로 안내해 드립니다.</div>
+      <a class="btn btn-primary article-cta" href="tel:010-3489-7088">전화 문의 · 010-3489-7088</a>
+    </section>
+
+    <section class="card article">
+      <span class="article-tag">알짜 정보 ③</span>
+      <h3>에어컨·세탁기·컴퓨터 교체할 때 무상/유상 수거 비교</h3>
+      <p>새 제품을 사면서 "무상 수거"를 약속받는 경우가 많지만 조건이 생각보다 까다롭습니다. 교체 전에 아래 내용을 꼭 비교해 보세요.</p>
+      <ul>
+        <li><strong>배달 무상 수거의 조건</strong> — 보통 같은 종류의 옛 제품 1대만, 새 제품을 설치하는 날 함께. 다른 품목이나 추가로 나온 가전은 대상이 아닌 경우가 많습니다.</li>
+        <li><strong>컴퓨터·모니터</strong> — 새 PC·노트북을 사도 본체·모니터·프린터 수거는 별도인 경우가 대부분입니다. 본체 안에는 전원장치·구리선이 있어 매입 가치가 있습니다.</li>
+        <li><strong>철거·운반이 어려운 제품</strong> — 에어컨 실외기, 대형 세탁기, 벽걸이 TV는 분리·운반 조건에 따라 추가 비용이 생길 수 있습니다.</li>
+        <li><strong>한마음자원과 비교하면</strong> — 품목과 양, 계신 동네를 전화로 말씀해 주시면 방문 전에 무료 견적을 안내해 드립니다. 매입 가능한 품목은 시세에 맞게 정산하고, 수거만 필요한 품목도 함께 정리할 수 있는지 확인해 드립니다.</li>
+      </ul>
+      <div class="tip">💡 "배달 오면 가져간다"는 말만 믿지 말고, 갯수와 품목을 꼭 확인하세요.</div>
+      <a class="btn btn-primary article-cta" href="tel:010-3489-7088">교체 전 무료 견적 문의 · 010-3489-7088</a>
+    </section>
+
+    <section class="card article">
+      <span class="article-tag">알짜 정보 ④</span>
+      <h3>구리·전선·알루미늄, 버리기 전 분리만 해도 값이 달라져요</h3>
+      <p>같은 무게라도 섞여 있으면 고철 값밖에 못 받는 경우가 있습니다. 정리하면서 아래처럼만 나눠 두세요.</p>
+      <ul>
+        <li><strong>전선은 피복째로</strong> — 전선 피복을 태우면 소각 금지 위반이고, 그대로 모아도 매입됩니다. 굵은 전선과 가는 전선은 나눠 두면 더 좋습니다.</li>
+        <li><strong>모터·컴프레서는 통째로</strong> — 세탁기·냉장고·에어컨의 모터와 컴프레서 안에는 구리가 들어 있습니다. 임의로 뜯지 말고 통째로 두세요.</li>
+        <li><strong>스텐·알루미늄은 자석으로 구분</strong> — 자석이 붙으면 철(고철), 붙지 않으면 스텐이나 알루미늄일 가능성이 큽니다. 서로 섞지 마세요.</li>
+        <li><strong>무거운 철엔 돌·흙이 없게</strong> — 흙 묻은 물건은 무게에서 빠지므로 대충 털어 두세요.</li>
+        <li><strong>판·파이프·틀은 길이대로 잘라 묶기</strong> — 수거와 차량 운반이 훨씬 쉬워집니다.</li>
+      </ul>
+      <div class="tip">💡 종류가 헷갈리면 사진처럼 나눠 놓고 전화로 물어보세요. 어떤 것이 돈이 되는지 바로 알려 드립니다.</div>
+      <a class="btn btn-primary article-cta" href="tel:010-3489-7088">전화 문의 · 010-3489-7088</a>
+    </section>
+
+    <section class="cta-banner" aria-label="한마음자원 무료 방문 견적 안내">
+      <h2>한마음자원 무료 방문 견적 · 010-3489-7088</h2>
+      <p>읽어 보시고 정리할 물건이 떠오르셨다면, 버리기 전에 먼저 전화해 보세요. 대전·논산 전 지역 출장비 없는 무료 견적입니다.</p>
+      <a class="btn btn-primary" href="tel:010-3489-7088">📞 010-3489-7088 전화 문의</a>
+      <a class="btn btn-ghost" href="#scrap">🏠 수거 품목·사진 보러가기</a>
+    </section>
+  </div>
+
+  <!-- ===================== 📖 좋은 글 ===================== -->
+  <div class="panel" id="panel-story" role="tabpanel" aria-labelledby="tab-story" hidden>
+    <section class="card article">
+      <span class="article-tag">오늘의 한마디</span>
+      <h3>천 리 길도 한 걸음부터</h3>
+      <p>옛말에 "천 리 길도 한 걸음부터"라고 했습니다. 집 정리, 창고 정리, 오래 미뤄 둔 이사까지—생각만 하면 한없이 막막하지만, 손에 잡히는 가장 작은 것 하나를 정리하는 순간 나머지도 따라 움직입니다.</p>
+      <div class="quote">"큰일은 큰일을 결심할 때가 아니라, 작은일을 하나 끝냈을 때 시작된다."</div>
+      <p>오늘은 부엌 서랍 하나, 베란다 한쪽, 신문지 묶음 한 보따리부터 시작해 보세요. 다 비우고 나면 그 자리에 새것이 들어올 공간이 생깁니다. 기분까지 가벼워지는 건 덤이에요.</p>
+    </section>
+
+    <section class="card article">
+      <span class="article-tag">따뜻한 이야기</span>
+      <h3>정리하다 보면 마음도 같이 정리됩니다</h3>
+      <p>오랜 세월 물건을 모아 두면 그 안에 시간도 같이 쌓입니다. 아이가 쓰던 학용품, 몇 년 전 고장 난 선풍기, 언젠가 고칠 거라며 남겨 둔 자전거…. 버리려고 보면 하나같이 아쉬워서 손이 잘 안 갑니다.</p>
+      <p>그럴 때는 이렇게 물어보세요. "지금도 쓰고 있나?" 답이 '아니오'라면, 그 물건은 이미 추억으로 남은 것이고 비워도 마음에서 사라지지는 않습니다. 누군가에게는 다시 쓰일 재료가 되고, 집에는 숨 쉴 공간이 생깁니다.</p>
+      <div class="quote">"비운 자리만큼 마음도 숨을 쉰다."</div>
+      <p>정리가 끝난 날, 창문을 열고 따뜻한 차 한 잔을 마셔 보세요. 그게 정리하는 진짜 이유입니다.</p>
+    </section>
+
+    <section class="card article">
+      <span class="article-tag">따뜻한 이야기</span>
+      <h3>느린 오후의 작은 선물</h3>
+      <p>대전의 한 골목 끝. 어느 날 오후, 한 어르신이 창고 문을 열고 오래된 자전거와 고장 난 선풍기, 신문지 한 뭉치를 마당에 내놓았습니다. "버릴 것도 없는 것도 아니고, 그냥 두자니 걸리적거려서…" 하며 웃으셨죠.</p>
+      <p>마당에 내놓은 물건들은 몇 사람의 손을 거쳐 다시 누군가에게 쓸모 있는 것이 되었고, 어르신의 마당은 한결 넓어졌습니다. 그날 저녁, 오랜만에 마당에 앉아 차를 마셨다는 말이 전해졌습니다.</p>
+      <p>물건을 잘 보내는 일은 그냥 없애는 게 아니라 다시 쓰이게 하는 일입니다. 오늘 내 마당 한쪽을 비워 두는 작은 결심이 하루를 조금 기분 좋게 만들어 줄 거예요.</p>
+    </section>
+
+    <section class="card article">
+      <span class="article-tag">좋은 글 모음</span>
+      <h3>오늘 하루를 여는 세 마디</h3>
+      <div class="quote">1. 오늘 할 수 있는 일부터.<br>미루지 않는 사람이 결국 다 해냅니다.</div>
+      <div class="quote">2. 쉬어 가는 것도 전진입니다.<br>숨 한 번 고르고 다시 걸으면 됩니다.</div>
+      <div class="quote">3. 고맙다는 말은 아끼지 마세요.<br>한마디가 누군가의 하루를 바꿉니다.</div>
+      <p>아침 세수하고 거울을 볼 때, 혹은 일 끝나고 의자에 앉을 때 한 번씩 읽어 보세요. 화려하지 않아도, 하루를 버티게 해 주는 건 이런 짧은 말들입니다.</p>
+      <p>오늘도 수고 많으셨어요. 좋은 하루 되세요.</p>
+    </section>
+
+    <section class="cta-banner" aria-label="한마음자원 무료 방문 견적 안내">
+      <h2>한마음자원 무료 방문 견적 · 010-3489-7088</h2>
+      <p>기분 좋은 하루, 묵혀 둔 창고·베란다 정리도 함께 시작해 보세요. 대전·논산 전 지역 무료 방문 견적입니다.</p>
+      <a class="btn btn-primary" href="tel:010-3489-7088">📞 010-3489-7088 전화 문의</a>
+      <a class="btn btn-ghost" href="#scrap">🏠 수거 품목·사진 보러가기</a>
+    </section>
+  </div>
+
+  <!-- ===================== 💡 생활 정보 ===================== -->
+  <div class="panel" id="panel-life" role="tabpanel" aria-labelledby="tab-life" hidden>
+    <section class="card article">
+      <span class="article-tag">생활 정보 ①</span>
+      <h3>이사·점포정리 체크리스트 (D-7 · D-3 · 당일)</h3>
+      <p>이사나 폐업은 한꺼번에 할 일이 몰려 헷갈리기 쉽습니다. 순서대로만 챙겨도 반은 해결됩니다.</p>
+      <ul>
+        <li><strong>D-7 (일주일 전)</strong> — 버릴 것·팔 것·가져갈 것, 세 상자로 분류. 관리비·공과금·우편물 주소 변경 확인.</li>
+        <li><strong>D-3 (사흘 전)</strong> — 고철·비철·폐가전·폐지는 종류별로 모아 두고 수거 예약이나 방문 견적 시간 잡기. 대형폐기물 스티커가 필요한 품목은 미리 신고.</li>
+        <li><strong>전날</strong> — 냉장고 음식 정리, 전자제품 전원 뽑기, 가전 내부 물기 제거, 분리수거장 위치 확인.</li>
+        <li><strong>당일</strong> — 수거 차량 동선 확보(주차 자리), 계량·정산 확인. 나가기 전에 수도·가스·전기 점검.</li>
+      </ul>
+      <div class="tip">💡 점포 폐업은 사업자등록 폐업 신고와 임대인 정산도 잊지 마세요.</div>
+    </section>
+
+    <section class="card article">
+      <span class="article-tag">생활 정보 ②</span>
+      <h3>계절별 창고·베란다 정리법</h3>
+      <p>대전·논산은 여름 장마철 습기가 많고 겨울에는 바람이 매섭습니다. 계절에 맞춰 관리하면 창고 안 물건을 오래 깔끔하게 지킬 수 있어요.</p>
+      <ul>
+        <li><strong>봄</strong> — 겨울 이불·난로·김장독 정리하며 통풍. 한 번 비우고 바닥부터 깔끔하게.</li>
+        <li><strong>여름(장마)</strong> — 습기에 고철은 녹슬고 폐지는 눅눅해집니다. 비닐·팔레트로 바닥을 띄우고 천막으로 덮어 두세요.</li>
+        <li><strong>가을</strong> — 수거하기 가장 좋은 계절. 고철·폐지·폐가전을 미루지 말고 한 번에 정리하세요.</li>
+        <li><strong>겨울</strong> — 물 묻은 세탁기·배관은 동파에 주의. 베란다 창고는 문틈 찬바람과 쥐 침입을 막아 주세요.</li>
+      </ul>
+      <div class="tip">💡 창고 바닥에 팔레트나 고무 매트를 깔아 두면 습기와 녹슴을 크게 줄일 수 있습니다.</div>
+    </section>
+
+    <section class="card article">
+      <span class="article-tag">생활 정보 ③</span>
+      <h3>전선·구리·알루미늄 보관 팁</h3>
+      <p>비싼 비철은 보관만 잘해도 가치가 그대로 유지됩니다.</p>
+      <ul>
+        <li><strong>비를 맞지 않게</strong> — 마당·베란다에 둘 때는 박스 대신 튼튼한 자루나 통에 담고, 위에 천막·비닐을 덮어 두세요.</li>
+        <li><strong>철과 섞지 않기</strong> — 구리·알루미늄·스텐·황동은 따로! 상자나 자루에 라벨을 붙이면 실수하기 쉽습니다.</li>
+        <li><strong>전선은 태우지 않기</strong> — 전선 피복 소각은 불법입니다. 그대로 모아 두면 매입 가치가 있습니다.</li>
+        <li><strong>무게 중심 낮게 쌓기</strong> — 무거운 고철은 아래, 가벼운 캔·알루미늄은 위로 쌓아 넘어지지 않게.</li>
+        <li><strong>배관·밸브는 모아 두기</strong> — 구리·황동은 양이 적어도 단가가 높습니다. 버리지 말고 한 곳에 모으세요.</li>
+      </ul>
+      <div class="tip">💡 종류가 헷갈리면 자석 하나만 준비하세요. 자석이 붙으면 철, 붙지 않으면 비철입니다.</div>
+    </section>
+
+    <section class="card article">
+      <span class="article-tag">생활 정보 ④</span>
+      <h3>대전·논산 살림, 마당·창고 비우는 순서</h3>
+      <p>어디서부터 손대야 할지 모르겠다면 이 순서대로 해 보세요. 훨씬 수월합니다.</p>
+      <ul>
+        <li><strong>1단계 · 눈에 보이는 것부터</strong> — 박스, 신문, 택배 상자는 접어서 끈으로 묶기.</li>
+        <li><strong>2단계 · 큰 가전·가구</strong> — 냉장고·세탁기·에어컨은 전화로 먼저 상담, 가구는 스티커·수거 방법 확인.</li>
+        <li><strong>3단계 · 고철·비철</strong> — 철, 구리, 알루미늄, 스텐을 나눠 모으고 모터·컴프레서는 통째로.</li>
+        <li><strong>4단계 · 바닥 정리</strong> — 남은 흙·쓰레기는 종량제 봉투로, 창고 바닥은 팔레트를 깔아 습기 차단.</li>
+      </ul>
+      <div class="tip">💡 한 번에 다 하려고 하면 지칩니다. 동네 한 곳씩, 하루에 한 구역만 비워도 열흘이면 충분합니다.</div>
+    </section>
+
+    <section class="cta-banner" aria-label="한마음자원 무료 방문 견적 안내">
+      <h2>한마음자원 무료 방문 견적 · 010-3489-7088</h2>
+      <p>정리하다 나온 고철·폐지·폐가전, 버리지 말고 전화 한 통. 대전·논산 전 지역 무료 방문 견적입니다.</p>
+      <a class="btn btn-primary" href="tel:010-3489-7088">📞 010-3489-7088 전화 문의</a>
+      <a class="btn btn-ghost" href="#scrap">🏠 수거 품목·사진 보러가기</a>
+    </section>
+  </div>
 
   <footer>© 2026 한마음자원 · 대전·논산 고물·고철·폐지 최고가 매입</footer>
 </main>
 
 <script>
+/* ===== 카테고리 탭 전환 (#scrap, #music, #recycle, #story, #life) ===== */
+(function () {
+  var TABS = ['scrap', 'music', 'recycle', 'story', 'life'];
+  var tabButtons = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+  var tabbar = document.querySelector('.tabbar');
+
+  function activateTab(key) {
+    if (TABS.indexOf(key) === -1) key = 'scrap';
+    tabButtons.forEach(function (btn) {
+      var on = btn.dataset.tab === key;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.tabIndex = on ? 0 : -1;
+    });
+    panels.forEach(function (panel) {
+      var on = panel.id === 'panel-' + key;
+      panel.classList.toggle('active', on);
+      panel.hidden = !on;
+    });
+  }
+
+  function keyFromHash() {
+    return (location.hash || '#scrap').replace('#', '').toLowerCase();
+  }
+
+  function scrollToTopOfTabs() {
+    var top = tabbar.offsetTop;
+    if (window.scrollY > top) {
+      window.scrollTo({ top: top, behavior: 'smooth' });
+    }
+  }
+
+  tabButtons.forEach(function (btn, index) {
+    btn.addEventListener('click', function () {
+      var key = btn.dataset.tab;
+      if (location.hash === '#' + key) {
+        scrollToTopOfTabs();
+      } else {
+        location.hash = key;
+      }
+    });
+    btn.addEventListener('keydown', function (e) {
+      var next = null;
+      if (e.key === 'ArrowRight') next = (index + 1) % tabButtons.length;
+      else if (e.key === 'ArrowLeft') next = (index - 1 + tabButtons.length) % tabButtons.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = tabButtons.length - 1;
+      if (next !== null) {
+        e.preventDefault();
+        tabButtons[next].focus();
+        var k = tabButtons[next].dataset.tab;
+        if (location.hash === '#' + k) activateTab(k); else location.hash = k;
+      }
+    });
+  });
+
+  window.addEventListener('hashchange', function () {
+    activateTab(keyFromHash());
+    scrollToTopOfTabs();
+  });
+
+  activateTab(keyFromHash());
+})();
+
+/* ===== 수거 안내: 품목별 사진 미리보기 ===== */
 const ITEM_INFO = {
   'scrap-metal': {
     name: '고철 · 비철',
