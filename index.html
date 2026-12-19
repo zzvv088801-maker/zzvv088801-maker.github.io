@@ -52,7 +52,7 @@
   .container {
     max-width: 840px;
     margin: 0 auto;
-    padding: 20px 16px 48px;
+    padding: 20px 16px 96px;
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -526,10 +526,108 @@
     color: var(--muted);
     padding-top: 8px;
   }
+  /* ===== 상단 헤더 (상호 클릭 → 홈으로) ===== */
+  .site-header {
+    display: flex;
+    align-items: center;
+    padding: 0 2px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 2px 6px 2px 2px;
+    margin-left: -2px;
+    border-radius: 12px;
+    text-decoration: none;
+    color: var(--text);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .brand:active { opacity: 0.7; }
+  .brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 auto;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 19px;
+    line-height: 1;
+  }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+  .brand-name {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--accent);
+  }
+  .brand-sub {
+    margin-top: 2px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: -0.01em;
+  }
+  @media (max-width: 360px) {
+    .brand-sub { font-size: 10.5px; }
+  }
+  /* ===== 플로팅 '🏠 홈으로' 버튼 ===== */
+  .home-fab {
+    position: fixed;
+    right: 16px;
+    bottom: 20px;
+    z-index: 999;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 54px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    box-shadow: 0 6px 18px rgba(14, 47, 33, 0.32), 0 2px 6px rgba(14, 47, 33, 0.2);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(14px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease, background 0.15s ease;
+  }
+  .home-fab.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .home-fab:active { transform: scale(0.96); background: #0B3F27; }
+  .home-fab:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 2px; box-shadow: 0 0 0 5px var(--accent); }
 </style>
 </head>
 <body>
 <main class="container">
+
+  <!-- 상단 헤더: 상호(한마음자원)를 누르면 홈(수거 안내 맨 위)으로 이동 -->
+  <header class="site-header">
+    <a class="brand" id="brandHome" href="#scrap" aria-label="한마음자원 — 수거 안내 홈으로 이동">
+      <span class="brand-mark" aria-hidden="true">♻️</span>
+      <span class="brand-text">
+        <strong class="brand-name">한마음자원</strong>
+        <small class="brand-sub">대전·논산 고물·고철·폐지 최고가 매입</small>
+      </span>
+    </a>
+  </header>
 
   <!-- 상단 카테고리 탭 -->
   <nav class="tabbar" aria-label="카테고리 메뉴">
@@ -917,6 +1015,9 @@
   <footer>© 2026 한마음자원 · 대전·논산 고물·고철·폐지 최고가 매입</footer>
 </main>
 
+<!-- 플로팅 '🏠 홈으로' 버튼: 다른 탭이거나 수거 안내를 아래로 내렸을 때만 표시 -->
+<button type="button" class="home-fab" id="homeFab" aria-label="한마음자원 홈(수거 안내) 맨 위로 이동" aria-hidden="true" tabindex="-1">🏠 홈으로</button>
+
 <script>
 /* ===== 카테고리 탭 전환 (#scrap, #music, #recycle, #story, #life) ===== */
 (function () {
@@ -950,6 +1051,58 @@
     }
   }
 
+  /* ===== 플로팅 '🏠 홈으로' 버튼 + 상단 상호 클릭 ===== */
+  var homeFab = document.getElementById('homeFab');
+  var brandHome = document.getElementById('brandHome');
+
+  function activeKey() {
+    var key = keyFromHash();
+    return TABS.indexOf(key) === -1 ? 'scrap' : key;
+  }
+
+  function updateHomeFab() {
+    if (!homeFab) return;
+    // 수거 안내 탭의 최상단(scrollY < 160)에서는 메인 첫 화면을 가리지 않도록 숨김
+    var show = activeKey() !== 'scrap' || window.scrollY >= 160;
+    homeFab.classList.toggle('show', show);
+    homeFab.setAttribute('aria-hidden', show ? 'false' : 'true');
+    homeFab.tabIndex = show ? 0 : -1;
+  }
+
+  function goHome() {
+    if (!/^#scrap$/i.test(location.hash)) {
+      if (window.history && history.pushState) {
+        history.pushState(null, '', '#scrap');
+      } else {
+        location.hash = 'scrap';
+      }
+    }
+    activateTab('scrap');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    updateHomeFab();
+  }
+
+  if (homeFab) homeFab.addEventListener('click', goHome);
+  if (brandHome) brandHome.addEventListener('click', function (e) {
+    e.preventDefault();
+    goHome();
+  });
+
+  var fabTicking = false;
+  window.addEventListener('scroll', function () {
+    if (fabTicking) return;
+    fabTicking = true;
+    window.requestAnimationFrame(function () {
+      fabTicking = false;
+      updateHomeFab();
+    });
+  }, { passive: true });
+  window.addEventListener('resize', updateHomeFab);
+  window.addEventListener('popstate', function () {
+    activateTab(keyFromHash());
+    updateHomeFab();
+  });
+
   tabButtons.forEach(function (btn, index) {
     btn.addEventListener('click', function () {
       var key = btn.dataset.tab;
@@ -977,9 +1130,11 @@
   window.addEventListener('hashchange', function () {
     activateTab(keyFromHash());
     scrollToTopOfTabs();
+    updateHomeFab();
   });
 
   activateTab(keyFromHash());
+  updateHomeFab();
 })();
 
 /* ===== 수거 안내: 품목별 사진 미리보기 ===== */
