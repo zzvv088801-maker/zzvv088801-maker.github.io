@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한마음자원 | 고물·고철·폐지 최고가 매입 및 당일 방문 수거</title>
+<meta name="description" content="고철, 비철, 구리, 알루미늄, 폐지, 폐가전, 점포·창고·유품정리까지 당일 무료 방문 견적 및 최고가 즉시 정산. 전화 한 통이면 바로 수거합니다.">
+<meta name="keywords" content="고물상, 고물 수거, 고철 매입, 폐지 수거, 폐가전 수거, 방문 수거, 유품정리, 창고정리, 재활용 매입">
+<meta property="og:type" content="website">
+<meta property="og:title" content="한마음자원 | 고물·고철 최고가 매입 당일 방문 수거">
+<meta property="og:description" content="출장비 없는 무료 방문 견적, 현장 계량 후 즉시 현금·계좌이체 정산. 전화 한 통으로 간편하게 수거 신청하세요.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "RecyclingCenter",
+  "name": "한마음자원",
+  "description": "고철, 비철, 폐지, 폐가전, 점포·창고정리 당일 방문 수거 및 최고가 매입",
+  "telephone": "010-3489-7088",
+  "openingHours": "Mo-Su 08:00-20:00",
+  "areaServed": "대한민국"
+}
+</script>
+<style>
+  :root {
+    --bg: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F1F3F5;
+    --text: #111214;
+    --muted: #5C626B;
+    --accent: #0F5132;
+    --accent-soft: #E8F5EE;
+    --accent-text: #FFFFFF;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", Pretendard, sans-serif;
+    line-height: 1.5;
+    word-break: keep-all;
+  }
+  .container {
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .hero {
+    background: linear-gradient(135deg, #0E2F21 0%, #164A34 100%);
+    color: #FFFFFF;
+    border-radius: 20px;
+    padding: 28px 24px;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.16);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .hero p {
+    margin: 10px 0 0;
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .hero-points {
+    margin: 18px 0 0;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.12);
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .cta-row {
+    margin-top: 18px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 20px;
+    border-radius: 12px;
+    border: none;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn-white {
+    background: #FFFFFF;
+    color: #0E2F21;
+    flex: 1;
+    min-width: 200px;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-text);
+    width: 100%;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 22px 20px;
+  }
+  .card h2 {
+    margin: 0 0 14px;
+    font-size: 18px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (min-width: 640px) {
+    .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .item-btn {
+    background: var(--fill);
+    border: 2px solid transparent;
+    border-radius: 14px;
+    padding: 14px 12px;
+    text-align: left;
+    font: inherit;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .item-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .item-btn strong {
+    display: block;
+    font-size: 15px;
+  }
+  .item-btn span {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 640px) {
+    .steps { grid-template-columns: repeat(3, 1fr); }
+  }
+  .step {
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .step-num {
+    display: inline-flex;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 700;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+  }
+  .step h3 { margin: 0 0 4px; font-size: 15px; }
+  .step p { margin: 0; font-size: 13px; color: var(--muted); }
+  .faq {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .faq-item {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .faq-q { font-weight: 700; font-size: 14px; }
+  .faq-a { margin-top: 4px; font-size: 13px; color: var(--muted); }
+  .info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+  }
+  .info-row span:first-child { color: var(--muted); }
+  .info-row span:last-child { font-weight: 600; text-align: right; }
+  .hint {
+    margin: 10px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding-top: 8px;
+  }
+</style>
+</head>
+<body>
+<main class="container">
+  <section class="hero">
+    <span class="badge">당일 방문 수거 · 무료 견적</span>
+    <h1>고물·고철 최고가 매입<br>전화 한 통이면 바로 갑니다</h1>
+    <p>가정집 소량 재활용부터 공장·상가 철거, 창고 정리까지 깔끔하게 수거하고 현장에서 즉시 정산해 드립니다.</p>
+    <ul class="hero-points">
+      <li>✓ 출장비 없는 무료 방문 견적</li>
+      <li>✓ 정직한 현장 계량 후 즉시 현금·계좌이체 입금</li>
+      <li>✓ 주말·공휴일에도 예약 방문 가능</li>
+    </ul>
+    <div class="cta-row">
+      <a class="btn btn-white" href="tel:010-3489-7088">전화 주문 · 010-3489-7088</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>매입 가능 품목 (눌러서 선택해 보세요)</h2>
+    <div class="grid" id="itemGrid">
+      <button type="button" class="item-btn" data-name="고철·비철">
+        <strong>고철 · 비철</strong>
+        <span>철, 구리, 알루미늄, 스텐, 황동</span>
+      </button>
+      <button type="button" class="item-btn" data-name="폐지·박스">
+        <strong>폐지 · 박스</strong>
+        <span>신문, 책, 택배박스, 파지</span>
+      </button>
+      <button type="button" class="item-btn" data-name="폐가전·PC">
+        <strong>폐가전 · PC</strong>
+        <span>에어컨, 세탁기, 컴퓨터, 전선</span>
+      </button>
+      <button type="button" class="item-btn" data-name="점포·창고정리">
+        <strong>점포 · 창고정리</strong>
+        <span>철거 고물, 유품정리, 일괄 수거</span>
+      </button>
+    </div>
+    <p class="hint" id="selectedHint">처리하실 품목을 고른 뒤 아래 전화 버튼을 눌러 바로 문의해 보세요.</p>
+  </section>
+
+  <section class="card">
+    <h2>수거 진행 순서</h2>
+    <div class="steps">
+      <div class="step">
+        <span class="step-num">1</span>
+        <h3>전화 문의</h3>
+        <p>품목과 대략적인 양, 계신 동네만 알려 주세요.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">2</span>
+        <h3>방문 · 현장 계량</h3>
+        <p>약속 시간에 방문해 무게를 재고 당일 최고가로 안내합니다.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">3</span>
+        <h3>즉시 정산</h3>
+        <p>수거와 동시에 현금 또는 계좌이체로 바로 정산해 드립니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>자주 묻는 질문</h2>
+    <div class="faq">
+      <div class="faq-item">
+        <div class="faq-q">Q. 소량만 있어도 방문 수거가 되나요?</div>
+        <div class="faq-a">네, 동네와 품목에 따라 소량도 일정 맞춰 수거해 드립니다. 전화로 편하게 물어보세요.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Q. 견적만 먼저 받아볼 수 있나요?</div>
+        <div class="faq-a">물론입니다. 출장비 없이 방문 견적 안내해 드리고, 맞지 않으면 진행하지 않으셔도 됩니다.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>매장 안내</h2>
+    <div class="info-list">
+      <div class="info-row"><span>상호명</span><span>한마음자원 (샘플)</span></div>
+      <div class="info-row"><span>영업시간</span><span>매일 08:00 ~ 20:00</span></div>
+      <div class="info-row"><span>수거 지역</span><span>전 지역 당일 출장 (지역명 수정)</span></div>
+      <div class="info-row"><span>문의 전화</span><span>010-3489-7088</span></div>
+    </div>
+    <a class="btn btn-primary" href="tel:010-3489-7088">지금 바로 전화 문의하기 (010-3489-7088)</a>
+  </section>
+
+  <footer>© 2026 한마음자원 · 고물·고철·폐지 최고가 매입</footer>
+</main>
+
+<script>
+const buttons = Array.from(document.querySelectorAll('.item-btn'));
+const hint = document.getElementById('selectedHint');
+buttons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    btn.classList.toggle('active');
+    const chosen = buttons.filter(b => b.classList.contains('active')).map(b => b.dataset.name);
+    hint.textContent = chosen.length
+      ? '선택하신 품목: ' + chosen.join(', ') + ' — 전화로 동네와 양을 말씀해 주세요.'
+      : '처리하실 품목을 고른 뒤 아래 전화 버튼을 눌러 바로 문의해 보세요.';
+  });
+});
+</script>
+</body>
+</html>
