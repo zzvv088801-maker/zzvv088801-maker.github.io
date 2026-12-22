@@ -127,6 +127,25 @@
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
+  .custom-sender-wrap {
+    display: none;
+    margin: -8px 0 16px;
+  }
+  .custom-sender-wrap.show { display: block; }
+  #customSenderInput {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    font-size: 16px;
+  }
+  #customSenderInput:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37,99,235,.15);
+  }
   #keyInput {
     width: 100%;
     height: 50px;
@@ -218,6 +237,155 @@
     white-space: nowrap;
   }
   .header-btn:active { background: #eef2f7; }
+  .header-btn.icon-btn { width: 42px; padding: 0; font-size: 17px; }
+  .header-btn.muted { opacity: .5; }
+
+  /* ---------- 상단 고정 공지 배너 ---------- */
+  .pinned-banner {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #fef9c3;
+    border-bottom: 1px solid #fde047;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #713f12;
+    z-index: 4;
+  }
+  .pinned-banner[hidden] { display: none; }
+  .pinned-tag {
+    flex: none;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #facc15;
+    color: #422006;
+    white-space: nowrap;
+  }
+  .pinned-text {
+    flex: 1;
+    min-width: 0;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .unpin-btn {
+    flex: none;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid #eab308;
+    border-radius: 8px;
+    background: #fffbea;
+    color: #854d0e;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .unpin-btn:disabled { opacity: .55; }
+
+  /* ---------- 채팅 레이아웃 ---------- */
+  .chat-layout {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .chat-main {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---------- 참여자 명단 (모바일: 헤더 아래 가로 바) ---------- */
+  .participant-panel {
+    flex: none;
+    background: #ffffff;
+    border-bottom: 1px solid var(--line);
+    padding: 8px 10px;
+    z-index: 3;
+  }
+  .participant-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .participant-summary {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #374151;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .invite-btn {
+    flex: none;
+    height: 34px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .invite-btn:active { filter: brightness(.95); }
+  .participant-list {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0 0 2px;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .participant-item {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
+    font-size: 12px;
+    font-weight: 700;
+    color: #4b5563;
+    white-space: nowrap;
+  }
+  .participant-item.online {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #065f46;
+  }
+  .participant-item.away {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #92400e;
+  }
+  .participant-item .p-me {
+    flex: none;
+    font-size: 10px;
+    line-height: 1.4;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+  }
+  .participant-item .p-status {
+    font-size: 11px;
+    font-weight: 600;
+    opacity: .9;
+  }
 
   #messages {
     flex: 1;
@@ -248,6 +416,19 @@
     color: #fff;
     font-size: 12px;
     font-weight: 600;
+  }
+  .system-notice {
+    align-self: center;
+    max-width: 94%;
+    margin: 2px 0;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(17,24,39,.14);
+    color: #1f2937;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.4;
   }
   .msg-row {
     display: flex;
@@ -304,6 +485,41 @@
     margin-bottom: 2px;
     white-space: nowrap;
   }
+  .pin-btn {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid rgba(17,24,39,.12);
+    border-radius: 50%;
+    background: rgba(255,255,255,.78);
+    font-size: 13px;
+    line-height: 1;
+    opacity: .78;
+  }
+  .pin-btn.active {
+    opacity: 1;
+    background: #fef3c7;
+    border-color: #f59e0b;
+  }
+  .pin-btn:disabled { cursor: default; }
+
+  .new-msg-badge {
+    position: absolute;
+    right: 12px;
+    bottom: 68px;
+    z-index: 4;
+    height: 36px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(239,68,68,.4);
+  }
+  .new-msg-badge[hidden] { display: none; }
 
   .chat-error {
     flex: none;
@@ -354,14 +570,203 @@
   #sendBtn:active { filter: brightness(.95); }
   #sendBtn:disabled { opacity: .55; cursor: default; }
 
+  /* ---------- 초대 모달 ---------- */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(17,24,39,.45);
+    z-index: 60;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 440px;
+    max-height: 86vh;
+    max-height: 86dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.28);
+    padding: 18px 16px 16px;
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .modal-title { margin: 0; font-size: 18px; font-weight: 800; }
+  .modal-close {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 50%;
+    background: #f3f4f6;
+    color: #374151;
+    font-size: 16px;
+    line-height: 1;
+  }
+  .modal-section {
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+    margin-top: 14px;
+  }
+  .modal-label { margin: 0 0 6px; font-size: 13.5px; font-weight: 800; color: #111827; }
+  .modal-desc { margin: 0 0 10px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .invite-target-list { display: flex; flex-direction: column; gap: 8px; }
+  .invite-target-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #f9fafb;
+  }
+  .invite-target-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .invite-target-status {
+    margin-left: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .small-btn {
+    flex: none;
+    height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .small-btn:disabled { opacity: .5; cursor: default; }
+  .copy-btn {
+    width: 100%;
+    height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: #0f766e;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .copy-preview {
+    margin-top: 8px;
+    padding: 10px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #334155;
+    white-space: pre-wrap;
+    word-break: break-word;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  .invite-name-row { display: flex; gap: 8px; }
+  #inviteNameInput {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    font-size: 15px;
+    background: #fff;
+  }
+  #inviteNameInput:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37,99,235,.15);
+  }
+  .invited-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+    min-height: 20px;
+  }
+  .invited-chip {
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .invited-empty { font-size: 12px; color: var(--muted); }
+  .modal-feedback {
+    min-height: 18px;
+    margin: 8px 0 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #047857;
+  }
+  .modal-feedback.error { color: var(--danger); }
+
   @media (min-width: 640px) {
     .app { height: 100vh; height: 100dvh; }
     #messages { padding: 18px 16px; }
     .msg-col { max-width: 70%; }
   }
+
+  /* ---------- 데스크톱: 오른쪽 사이드 참여자 패널 ---------- */
+  @media (min-width: 900px) {
+    .app {
+      max-width: 1100px;
+      box-shadow: 0 0 0 1px rgba(0,0,0,.05);
+    }
+    .chat-layout { flex-direction: row; }
+    .participant-panel {
+      order: 2;
+      width: 264px;
+      flex: none;
+      border-bottom: 0;
+      border-left: 1px solid var(--line);
+      padding: 14px 12px;
+      overflow-y: auto;
+    }
+    .participant-list {
+      flex-direction: column;
+      overflow-x: visible;
+      margin-top: 12px;
+      gap: 8px;
+    }
+    .participant-item {
+      width: 100%;
+      border-radius: 12px;
+      padding: 9px 10px;
+      flex-wrap: wrap;
+      white-space: normal;
+      align-items: center;
+    }
+    .participant-item .p-status { flex-basis: 100%; margin-left: 0; }
+    .chat-main { order: 1; min-width: 0; }
+  }
+
   @media (max-width: 360px) {
     .sender-option span { font-size: 12.5px; }
     .header-btn { padding: 0 9px; font-size: 12px; }
+    .header-btn.icon-btn { width: 36px; padding: 0; }
   }
 </style>
 </head>
@@ -376,7 +781,7 @@
 
       <form id="loginForm" novalidate>
         <span class="field-label" id="senderLabel">참여자 선택</span>
-        <div class="sender-options" role="radiogroup" aria-labelledby="senderLabel">
+        <div class="sender-options" id="senderOptions" role="radiogroup" aria-labelledby="senderLabel">
           <label class="sender-option">
             <input type="radio" name="sender" value="zz" checked aria-label="참여자 zz(하루님) 선택">
             <span>zz(하루님)</span>
@@ -389,6 +794,16 @@
             <input type="radio" name="sender" value="피클" aria-label="참여자 피클 선택">
             <span>피클</span>
           </label>
+          <label class="sender-option" id="customSenderOption">
+            <input type="radio" name="sender" value="__custom__" aria-label="초대받은 다른 이름 직접 입력 선택">
+            <span>다른 이름</span>
+          </label>
+        </div>
+
+        <div class="custom-sender-wrap" id="customSenderWrap">
+          <label class="field-label" for="customSenderInput">초대받은 이름</label>
+          <input type="text" id="customSenderInput" maxlength="20" placeholder="초대받은 이름을 입력해 주세요"
+                 autocomplete="off" aria-label="초대받은 이름 직접 입력">
         </div>
 
         <label class="field-label" for="keyInput">비밀번호</label>
@@ -409,21 +824,76 @@
         <h1 class="chat-header-title">🔒 한마음자원 비밀 채팅방</h1>
         <p class="chat-header-sub" id="chatStatus">불러오는 중...</p>
       </div>
+      <button type="button" id="soundBtn" class="header-btn icon-btn" aria-label="알림음 끄기" title="새 메시지 알림음 켜기/끄기">🔔</button>
       <button type="button" id="refreshBtn" class="header-btn" aria-label="새로고침">새로고침</button>
       <button type="button" id="logoutBtn" class="header-btn" aria-label="로그아웃">로그아웃</button>
     </header>
 
-    <p id="chatError" class="chat-error" role="alert" aria-live="polite"></p>
+    <div id="pinnedBanner" class="pinned-banner" role="note" aria-label="고정 공지" hidden>
+      <span class="pinned-tag">📌 공지</span>
+      <span class="pinned-text" id="pinnedText"></span>
+      <button type="button" id="unpinBtn" class="unpin-btn" aria-label="고정 공지 해제">해제</button>
+    </div>
 
-    <main id="messages" role="log" aria-label="채팅 메시지 목록" aria-live="polite"></main>
+    <div class="chat-layout">
+      <aside class="participant-panel" id="participantPanel" aria-label="채팅 참여자 명단">
+        <div class="participant-head">
+          <p class="participant-summary" id="participantSummary" aria-live="polite">참여자 정보 불러오는 중...</p>
+          <button type="button" id="inviteBtn" class="invite-btn" aria-label="참여자 초대하기">+ 초대하기</button>
+        </div>
+        <ul class="participant-list" id="participantList" aria-label="참여자 목록"></ul>
+      </aside>
 
-    <div class="compose">
-      <textarea id="msgInput" rows="1" aria-label="메시지 입력" placeholder="메시지를 입력하세요"
-                maxlength="2000" enterkeyhint="send"></textarea>
-      <button type="button" id="sendBtn" aria-label="전송">전송</button>
+      <div class="chat-main">
+        <p id="chatError" class="chat-error" role="alert" aria-live="polite"></p>
+
+        <main id="messages" role="log" aria-label="채팅 메시지 목록" aria-live="polite"></main>
+
+        <button type="button" id="newMsgBadge" class="new-msg-badge" hidden aria-label="새 메시지 보기">🔴 새 메시지</button>
+
+        <div class="compose">
+          <textarea id="msgInput" rows="1" aria-label="메시지 입력" placeholder="메시지를 입력하세요"
+                    maxlength="2000" enterkeyhint="send"></textarea>
+          <button type="button" id="sendBtn" aria-label="전송">전송</button>
+        </div>
+      </div>
     </div>
   </section>
 
+</div>
+
+<!-- 초대 모달 -->
+<div id="inviteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="inviteModalTitle" aria-hidden="true">
+  <div class="modal" role="document">
+    <div class="modal-head">
+      <h2 class="modal-title" id="inviteModalTitle">👥 참여자 초대하기</h2>
+      <button type="button" id="inviteModalClose" class="modal-close" aria-label="초대 창 닫기">✕</button>
+    </div>
+
+    <div class="modal-section">
+      <p class="modal-label">1. 아직 접속 중이 아닌 참여자 호출하기</p>
+      <p class="modal-desc">버튼을 누르면 채팅방에 “[초대] OO님이 △△님을 대화방으로 초대했어요” 안내가 남아요.</p>
+      <div id="inviteTargetList" class="invite-target-list"></div>
+    </div>
+
+    <div class="modal-section">
+      <p class="modal-label">2. 초대 문구·주소 복사하기</p>
+      <p class="modal-desc">지금 로그인한 비밀번호를 함께 넣어 초대 문구를 만들어요. 카카오톡·문자에 붙여넣어 보내세요. (미리보기에서는 비밀번호를 가려 둡니다)</p>
+      <button type="button" id="copyInviteBtn" class="copy-btn" aria-label="초대 문구 복사">📋 초대 문구 복사</button>
+      <div id="inviteTextPreview" class="copy-preview" aria-label="초대 문구 미리보기"></div>
+    </div>
+
+    <div class="modal-section">
+      <p class="modal-label">3. 새 참여자 이름 추가 초대</p>
+      <p class="modal-desc">초대할 사람의 이름을 추가하면 입장 화면에서 그 이름으로 들어올 수 있어요. (기본 참여자: zz, 달이, 피클)</p>
+      <div class="invite-name-row">
+        <input type="text" id="inviteNameInput" maxlength="20" placeholder="예: 김철수" aria-label="새 참여자 이름" autocomplete="off">
+        <button type="button" id="addInviteBtn" class="small-btn" aria-label="새 참여자 명단에 추가">명단 추가</button>
+      </div>
+      <div id="invitedList" class="invited-list" aria-label="초대된 참여자 목록"></div>
+      <p id="inviteFeedback" class="modal-feedback" role="status" aria-live="polite"></p>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -432,59 +902,77 @@
 
   // Google Apps Script 웹 앱 (비밀번호는 소스에 없으며 사용자가 입력한 값만 사용합니다)
   var API_URL = 'https://script.google.com/macros/s/AKfycbw-weUfVBJKpnPrEf0tjH9uVLmDgwi2wcqon_5jO8Qbt2vpzRgDW7LJ3ZIUq-n-75ec/exec';
+  var PAGE_URL = 'https://zzvv088801-maker.github.io/chat.html';
+  var BASE_TITLE = '한마음자원 비밀 채팅방';
   var STORAGE_SENDER = 'hm_secret_chat_sender';
   var STORAGE_KEY = 'hm_secret_chat_key';
+  var STORAGE_INVITED = 'hm_secret_chat_invited';
+  var STORAGE_SOUND = 'hm_secret_chat_sound';
   var REFRESH_MS = 5000;
 
   var SENDER_LABELS = { 'zz': 'zz(하루님)', '달이': '달이', '피클': '피클' };
-  var VALID_SENDERS = ['zz', '달이', '피클'];
+  var BASE_SENDERS = ['zz', '달이', '피클'];
+  var CUSTOM_SENDER = '__custom__';
 
   var state = {
     sender: null,
     roomKey: null,
     messages: [],
+    notices: [],
+    pinned: null,
+    participants: [],
+    invited: [],
+    knownIds: null,
     lastRenderedSignature: null,
     lastLoadedAt: null,
     timer: null,
     fetching: false,
-    sending: false
+    sending: false,
+    inviteBusy: false,
+    pinBusy: false,
+    inviteReveal: false,
+    soundEnabled: true,
+    audioCtx: null
   };
 
   var el = {
     loginView: document.getElementById('loginView'),
     loginForm: document.getElementById('loginForm'),
+    senderOptions: document.getElementById('senderOptions'),
+    customSenderOption: document.getElementById('customSenderOption'),
+    customSenderWrap: document.getElementById('customSenderWrap'),
+    customSenderInput: document.getElementById('customSenderInput'),
     keyInput: document.getElementById('keyInput'),
     enterBtn: document.getElementById('enterBtn'),
     loginError: document.getElementById('loginError'),
     chatView: document.getElementById('chatView'),
     chatStatus: document.getElementById('chatStatus'),
+    soundBtn: document.getElementById('soundBtn'),
     refreshBtn: document.getElementById('refreshBtn'),
     logoutBtn: document.getElementById('logoutBtn'),
+    pinnedBanner: document.getElementById('pinnedBanner'),
+    pinnedText: document.getElementById('pinnedText'),
+    unpinBtn: document.getElementById('unpinBtn'),
+    participantSummary: document.getElementById('participantSummary'),
+    participantList: document.getElementById('participantList'),
+    inviteBtn: document.getElementById('inviteBtn'),
     chatError: document.getElementById('chatError'),
     messages: document.getElementById('messages'),
+    newMsgBadge: document.getElementById('newMsgBadge'),
     msgInput: document.getElementById('msgInput'),
-    sendBtn: document.getElementById('sendBtn')
+    sendBtn: document.getElementById('sendBtn'),
+    inviteModal: document.getElementById('inviteModal'),
+    inviteModalClose: document.getElementById('inviteModalClose'),
+    inviteTargetList: document.getElementById('inviteTargetList'),
+    copyInviteBtn: document.getElementById('copyInviteBtn'),
+    inviteTextPreview: document.getElementById('inviteTextPreview'),
+    inviteNameInput: document.getElementById('inviteNameInput'),
+    addInviteBtn: document.getElementById('addInviteBtn'),
+    invitedList: document.getElementById('invitedList'),
+    inviteFeedback: document.getElementById('inviteFeedback')
   };
 
-  function getSelectedSender() {
-    var radios = document.querySelectorAll('input[name="sender"]');
-    for (var i = 0; i < radios.length; i++) {
-      if (radios[i].checked) return radios[i].value;
-    }
-    return 'zz';
-  }
-
-  function setSelectedSender(sender) {
-    var radios = document.querySelectorAll('input[name="sender"]');
-    for (var i = 0; i < radios.length; i++) {
-      radios[i].checked = (radios[i].value === sender);
-    }
-  }
-
-  function labelFor(sender) {
-    return SENDER_LABELS[sender] || sender;
-  }
-
+  /* ---------- 유틸 ---------- */
   function pad2(n) { return n < 10 ? '0' + n : '' + n; }
 
   function parseTs(ts) {
@@ -530,6 +1018,10 @@
     return formatKstTime(state.lastLoadedAt) + ':' + pad2(state.lastLoadedAt.getSeconds());
   }
 
+  function labelFor(sender) {
+    return SENDER_LABELS[sender] || sender;
+  }
+
   function showLoginError(msg) {
     el.loginError.textContent = msg || '';
   }
@@ -557,20 +1049,182 @@
     el.enterBtn.textContent = busy ? '확인 중...' : '입장하기';
   }
 
+  function isKnownParticipant(list, name) {
+    if (!Array.isArray(list)) return false;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].name === name) return true;
+    }
+    return false;
+  }
+
+  /* ---------- 로그인 화면: 참여자 선택 ---------- */
+  function loadInvitedCache() {
+    try {
+      var raw = localStorage.getItem(STORAGE_INVITED);
+      if (!raw) return [];
+      var list = JSON.parse(raw);
+      if (!Array.isArray(list)) return [];
+      var out = [];
+      list.forEach(function (n) {
+        n = String(n || '').trim();
+        if (n && BASE_SENDERS.indexOf(n) === -1 && out.indexOf(n) === -1) out.push(n);
+      });
+      return out;
+    } catch (e) { return []; }
+  }
+
+  function saveInvitedCache(list) {
+    try { localStorage.setItem(STORAGE_INVITED, JSON.stringify(list || [])); } catch (e) {}
+  }
+
+  function getCheckedRadioValue() {
+    var radios = document.querySelectorAll('input[name="sender"]');
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked) return radios[i].value;
+    }
+    return '';
+  }
+
+  function getSelectedSender() {
+    var v = getCheckedRadioValue();
+    if (v === CUSTOM_SENDER) {
+      return el.customSenderInput.value.trim().replace(/\s+/g, ' ');
+    }
+    return v;
+  }
+
+  function updateCustomSenderVisibility() {
+    el.customSenderWrap.classList.toggle('show', getCheckedRadioValue() === CUSTOM_SENDER);
+  }
+
+  function renderLoginSenderOptions() {
+    var prevValue = getCheckedRadioValue();
+    var prevCustom = el.customSenderInput.value;
+
+    var olds = el.senderOptions.querySelectorAll('label[data-invited="true"]');
+    for (var i = 0; i < olds.length; i++) olds[i].parentNode.removeChild(olds[i]);
+
+    state.invited.forEach(function (name) {
+      if (!name || BASE_SENDERS.indexOf(name) !== -1) return;
+      var label = document.createElement('label');
+      label.className = 'sender-option';
+      label.setAttribute('data-invited', 'true');
+      var input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'sender';
+      input.value = name;
+      input.setAttribute('aria-label', '초대된 참여자 ' + name + ' 선택');
+      var span = document.createElement('span');
+      span.textContent = name;
+      label.appendChild(input);
+      label.appendChild(span);
+      el.senderOptions.insertBefore(label, el.customSenderOption);
+    });
+
+    var radios = el.senderOptions.querySelectorAll('input[name="sender"]');
+    var matched = false;
+    for (var j = 0; j < radios.length; j++) {
+      radios[j].checked = (prevValue !== '' && radios[j].value === prevValue);
+      if (radios[j].checked) matched = true;
+    }
+    if (!matched) {
+      for (var k = 0; k < radios.length; k++) {
+        if (radios[k].value === 'zz') { radios[k].checked = true; break; }
+      }
+    }
+    el.customSenderInput.value = prevCustom;
+    updateCustomSenderVisibility();
+  }
+
+  function ensureSenderOption(name) {
+    if (!name || name === CUSTOM_SENDER) return;
+    if (BASE_SENDERS.indexOf(name) !== -1) return;
+    if (state.invited.indexOf(name) === -1) {
+      state.invited.push(name);
+      renderLoginSenderOptions();
+    }
+  }
+
+  function setSelectedSender(sender) {
+    if (!sender) return;
+    var radios = document.querySelectorAll('input[name="sender"]');
+    var i;
+    if (sender === CUSTOM_SENDER) {
+      for (i = 0; i < radios.length; i++) radios[i].checked = (radios[i].value === CUSTOM_SENDER);
+      updateCustomSenderVisibility();
+      return;
+    }
+    ensureSenderOption(sender);
+    radios = document.querySelectorAll('input[name="sender"]');
+    var found = false;
+    for (i = 0; i < radios.length; i++) {
+      if (radios[i].value === sender) { radios[i].checked = true; found = true; }
+    }
+    if (!found) {
+      for (i = 0; i < radios.length; i++) radios[i].checked = (radios[i].value === CUSTOM_SENDER);
+      el.customSenderInput.value = sender;
+    }
+    updateCustomSenderVisibility();
+  }
+
+  /* ---------- 서버 상태 반영 ---------- */
+  function applyServerState(data) {
+    if (!data) return;
+    if (Array.isArray(data.messages)) state.messages = data.messages;
+    if (Array.isArray(data.notices)) state.notices = data.notices;
+    if ('pinned' in data) state.pinned = data.pinned || null;
+    if (Array.isArray(data.participants)) state.participants = data.participants;
+    if (Array.isArray(data.invited)) {
+      var cleaned = [];
+      data.invited.forEach(function (n) {
+        n = String(n || '').trim();
+        if (n && BASE_SENDERS.indexOf(n) === -1 && cleaned.indexOf(n) === -1) cleaned.push(n);
+      });
+      var changed = cleaned.join('|') !== state.invited.join('|');
+      state.invited = cleaned;
+      saveInvitedCache(cleaned);
+      if (changed) renderLoginSenderOptions();
+    }
+  }
+
+  /* ---------- 메시지 피드(메시지 + 초대 안내) ---------- */
+  function buildFeed() {
+    var items = [];
+    var seq = 0;
+    (state.messages || []).forEach(function (m) {
+      if (!m || !m.id) return;
+      items.push({ kind: 'message', id: m.id, sender: m.sender, text: m.text, ts: m.ts, _seq: seq++ });
+    });
+    (state.notices || []).forEach(function (n) {
+      if (!n || !n.id) return;
+      items.push({ kind: 'notice', id: n.id, sender: 'system', text: n.text, ts: n.ts, _seq: seq++ });
+    });
+    items.sort(function (a, b) {
+      var da = parseTs(a.ts);
+      var db = parseTs(b.ts);
+      var va = da ? da.getTime() : 0;
+      var vb = db ? db.getTime() : 0;
+      if (va !== vb) return va - vb;
+      return a._seq - b._seq;
+    });
+    return items;
+  }
+
   function renderMessages() {
-    var list = state.messages;
-    var signature = list.length + ':' + list.map(function (m) { return m.id; }).join('|');
+    var items = buildFeed();
+    var pinnedId = (state.pinned && state.pinned.id) ? state.pinned.id : '';
+    var signature = items.length + ':' + items.map(function (it) { return it.id; }).join('|') + '::pin=' + pinnedId;
     if (state.lastRenderedSignature !== null && signature === state.lastRenderedSignature) return;
     state.lastRenderedSignature = signature;
 
     var wasNearBottom = true;
     if (el.messages.childElementCount > 0) {
-      wasNearBottom = (el.messages.scrollHeight - el.messages.scrollTop - el.messages.clientHeight) < 100;
+      wasNearBottom = (el.messages.scrollHeight - el.messages.scrollTop - el.messages.clientHeight) < 120;
     }
 
     el.messages.textContent = '';
 
-    if (!list.length) {
+    if (!items.length) {
       var empty = document.createElement('div');
       empty.className = 'empty-notice';
       empty.textContent = '아직 메시지가 없어요. 첫 메시지를 남겨 보세요.';
@@ -581,12 +1235,29 @@
     var lastDateKey = null;
     var frag = document.createDocumentFragment();
 
-    list.forEach(function (m) {
-      var sender = String(m.sender || '');
-      var text = String(m.text || '');
-      var date = parseTs(m.ts) || new Date();
-
+    items.forEach(function (it) {
+      var date = parseTs(it.ts) || new Date();
       var dateKey = kstDateKey(date);
+
+      if (it.kind === 'notice') {
+        if (dateKey !== lastDateKey) {
+          lastDateKey = dateKey;
+          var divN = document.createElement('div');
+          divN.className = 'date-divider';
+          divN.textContent = formatKstDate(date);
+          frag.appendChild(divN);
+        }
+        var notice = document.createElement('div');
+        notice.className = 'system-notice';
+        notice.setAttribute('role', 'note');
+        notice.textContent = String(it.text || '');
+        frag.appendChild(notice);
+        return;
+      }
+
+      var sender = String(it.sender || '');
+      var text = String(it.text || '');
+
       if (dateKey !== lastDateKey) {
         lastDateKey = dateKey;
         var divider = document.createElement('div');
@@ -618,12 +1289,29 @@
       timeEl.className = 'msg-time';
       timeEl.textContent = formatKstTime(date);
 
+      var isPinned = pinnedId && pinnedId === it.id;
+      var pinBtn = document.createElement('button');
+      pinBtn.type = 'button';
+      pinBtn.className = 'pin-btn' + (isPinned ? ' active' : '');
+      pinBtn.textContent = '📌';
+      if (isPinned) {
+        pinBtn.disabled = true;
+        pinBtn.setAttribute('aria-label', labelFor(sender) + ' 메시지가 공지로 고정되어 있어요');
+        pinBtn.title = '공지로 고정됨';
+      } else {
+        pinBtn.setAttribute('aria-label', labelFor(sender) + ' 메시지를 공지로 고정');
+        pinBtn.title = '이 메시지를 공지로 고정';
+        pinBtn.addEventListener('click', function () { pinMessage(it.id); });
+      }
+
       if (mine) {
         row.appendChild(timeEl);
         row.appendChild(col);
+        row.appendChild(pinBtn);
       } else {
         row.appendChild(col);
         row.appendChild(timeEl);
+        row.appendChild(pinBtn);
       }
       frag.appendChild(row);
     });
@@ -635,6 +1323,428 @@
     }
   }
 
+  /* ---------- 참여자 명단 ---------- */
+  function participantStatusText(p) {
+    if (p.online) return '🟢 접속 중';
+    if (p.lastSeen) {
+      var d = parseTs(p.lastSeen);
+      return '⚪ 대기 중 (마지막 활동 ' + (d ? formatKstTime(d) : '--:--') + ')';
+    }
+    return '미접속';
+  }
+
+  function renderParticipants() {
+    var list = Array.isArray(state.participants) ? state.participants : [];
+    el.participantList.textContent = '';
+
+    if (!list.length) {
+      el.participantSummary.textContent = '참여자 정보 불러오는 중...';
+      renderInviteTargets();
+      return;
+    }
+
+    var onlineCount = 0;
+    list.forEach(function (p) { if (p && p.online) onlineCount++; });
+    el.participantSummary.textContent = '참여자 ' + list.length + '명 · 접속 중 ' + onlineCount + '명';
+
+    list.forEach(function (p) {
+      if (!p || !p.name) return;
+      var li = document.createElement('li');
+      li.className = 'participant-item ' + (p.online ? 'online' : (p.lastSeen ? 'away' : 'offline'));
+      li.setAttribute('data-name', p.name);
+
+      var nameEl = document.createElement('span');
+      nameEl.className = 'p-name';
+      nameEl.textContent = p.name;
+      li.appendChild(nameEl);
+
+      if (p.name === state.sender) {
+        var me = document.createElement('span');
+        me.className = 'p-me';
+        me.textContent = '나';
+        li.appendChild(me);
+      }
+
+      var st = document.createElement('span');
+      st.className = 'p-status';
+      st.textContent = participantStatusText(p);
+      li.appendChild(st);
+
+      el.participantList.appendChild(li);
+    });
+
+    renderInviteTargets();
+    renderInvitedList();
+  }
+
+  /* ---------- 고정 공지 배너 ---------- */
+  function renderPinnedBanner() {
+    var p = state.pinned;
+    if (!p || !p.text) {
+      el.pinnedBanner.hidden = true;
+      el.pinnedText.textContent = '';
+      el.pinnedText.removeAttribute('title');
+      return;
+    }
+    el.pinnedBanner.hidden = false;
+    el.pinnedText.textContent = labelFor(p.sender || '') + ': ' + p.text;
+    el.pinnedText.setAttribute('title', p.text);
+  }
+
+  function pinMessage(messageId) {
+    if (!messageId || state.pinBusy || !state.roomKey) return;
+    state.pinBusy = true;
+    fetch(API_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ key: state.roomKey, action: 'pin', by: state.sender, messageId: messageId })
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (!data || data.ok !== true) {
+          if (data && data.error === 'unauthorized') { handleUnauthorized(); return; }
+          if (data && data.error === 'message_not_found') {
+            showChatError('그 메시지를 찾지 못했어요. 새로고침 후 다시 시도해 주세요.');
+            return;
+          }
+          throw new Error((data && data.error) || 'pin_failed');
+        }
+        showChatError('');
+        applyServerState(data);
+        renderMessages();
+        renderPinnedBanner();
+        renderParticipants();
+        updateStatus();
+      })
+      .catch(function () {
+        showChatError('공지를 고정하지 못했어요. 잠시 후 다시 시도해 주세요.');
+      })
+      .finally(function () { state.pinBusy = false; });
+  }
+
+  function unpinNotice() {
+    if (!state.pinned || state.pinBusy || !state.roomKey) return;
+    state.pinBusy = true;
+    el.unpinBtn.disabled = true;
+    fetch(API_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ key: state.roomKey, action: 'unpin', by: state.sender })
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (!data || data.ok !== true) {
+          if (data && data.error === 'unauthorized') { handleUnauthorized(); return; }
+          throw new Error((data && data.error) || 'unpin_failed');
+        }
+        showChatError('');
+        applyServerState(data);
+        renderMessages();
+        renderPinnedBanner();
+        renderParticipants();
+        updateStatus();
+      })
+      .catch(function () {
+        showChatError('공지 고정을 해제하지 못했어요. 잠시 후 다시 시도해 주세요.');
+      })
+      .finally(function () { state.pinBusy = false; el.unpinBtn.disabled = false; });
+  }
+
+  /* ---------- 초대 모달 ---------- */
+  function showInviteFeedback(msg, isError) {
+    el.inviteFeedback.textContent = msg || '';
+    el.inviteFeedback.classList.toggle('error', !!isError);
+  }
+
+  function buildInviteText() {
+    var lines = [
+      '안녕하세요! 한마음자원 비밀 채팅방에 초대합니다 💬',
+      '주소: ' + PAGE_URL,
+      '비밀번호: ' + (state.roomKey || '(따로 전달받은 비밀번호)'),
+      '입장 화면에서 초대받은 이름을 고르거나 "다른 이름"에 이름을 적고 비밀번호를 넣어 주세요.'
+    ];
+    return lines.join('\n');
+  }
+
+  function renderInvitePreview() {
+    var full = buildInviteText();
+    if (state.inviteReveal || !state.roomKey) {
+      el.inviteTextPreview.textContent = full;
+    } else {
+      el.inviteTextPreview.textContent = full.split(state.roomKey).join('••••••');
+    }
+  }
+
+  function renderInviteTargets() {
+    var list = Array.isArray(state.participants) ? state.participants : [];
+    el.inviteTargetList.textContent = '';
+
+    if (!list.length) {
+      var msg = document.createElement('p');
+      msg.className = 'modal-desc';
+      msg.textContent = '참여자 정보를 불러오는 중이에요...';
+      el.inviteTargetList.appendChild(msg);
+      return;
+    }
+
+    list.forEach(function (p) {
+      if (!p || !p.name) return;
+      var row = document.createElement('div');
+      row.className = 'invite-target-row';
+
+      var nameEl = document.createElement('div');
+      nameEl.className = 'invite-target-name';
+      nameEl.textContent = p.name + (p.name === state.sender ? ' (나)' : '');
+
+      var status = document.createElement('span');
+      status.className = 'invite-target-status';
+      if (p.online) status.textContent = '🟢 접속 중';
+      else if (p.lastSeen) status.textContent = '⚪ 대기 중';
+      else status.textContent = '미접속';
+      nameEl.appendChild(status);
+      row.appendChild(nameEl);
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'small-btn';
+      btn.setAttribute('aria-label', p.name + '님을 대화방으로 호출(초대 알림 남기기)');
+      if (p.online) {
+        btn.textContent = '접속 중';
+        btn.disabled = true;
+      } else if (p.name === state.sender) {
+        btn.textContent = '나';
+        btn.disabled = true;
+      } else {
+        btn.textContent = '🔔 호출 알림';
+        btn.addEventListener('click', function () { sendInviteNotify(p.name, btn); });
+      }
+      row.appendChild(btn);
+      el.inviteTargetList.appendChild(row);
+    });
+  }
+
+  function renderInvitedList() {
+    el.invitedList.textContent = '';
+    if (!state.invited.length) {
+      var hint = document.createElement('span');
+      hint.className = 'invited-empty';
+      hint.textContent = '아직 추가로 초대된 참여자가 없어요. (기본 참여자: zz, 달이, 피클)';
+      el.invitedList.appendChild(hint);
+      return;
+    }
+    state.invited.forEach(function (name) {
+      var chip = document.createElement('span');
+      chip.className = 'invited-chip';
+      chip.textContent = name;
+      el.invitedList.appendChild(chip);
+    });
+  }
+
+  function openInviteModal() {
+    if (!state.sender) return;
+    state.inviteReveal = false;
+    showInviteFeedback('', false);
+    el.inviteNameInput.value = '';
+    renderInviteTargets();
+    renderInvitedList();
+    renderInvitePreview();
+    el.inviteModal.classList.add('show');
+    el.inviteModal.setAttribute('aria-hidden', 'false');
+    setTimeout(function () { el.inviteModalClose.focus(); }, 40);
+  }
+
+  function closeInviteModal() {
+    el.inviteModal.classList.remove('show');
+    el.inviteModal.setAttribute('aria-hidden', 'true');
+  }
+
+  function sendInviteNotify(target, btn) {
+    if (state.inviteBusy || !state.roomKey) return;
+    state.inviteBusy = true;
+    if (btn) { btn.disabled = true; btn.textContent = '남기는 중...'; }
+
+    fetch(API_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ key: state.roomKey, action: 'invite-notify', by: state.sender, target: target })
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (!data || data.ok !== true) {
+          if (data && data.error === 'unauthorized') { handleUnauthorized(); return; }
+          throw new Error((data && data.error) || 'notify_failed');
+        }
+        applyServerState(data);
+        renderMessages();
+        renderParticipants();
+        renderPinnedBanner();
+        renderInviteTargets();
+        updateStatus();
+        showInviteFeedback(target + '님을 대화방으로 불렀어요. 채팅방에 초대 안내가 남았어요.', false);
+      })
+      .catch(function () {
+        showInviteFeedback('호출 알림을 남기지 못했어요. 잠시 후 다시 시도해 주세요.', true);
+        if (btn) { btn.disabled = false; btn.textContent = '🔔 호출 알림'; }
+      })
+      .finally(function () {
+        state.inviteBusy = false;
+        if (el.inviteModal.classList.contains('show')) renderInviteTargets();
+      });
+  }
+
+  function addInvitedName() {
+    if (state.inviteBusy || !state.roomKey) return;
+    var name = el.inviteNameInput.value.trim().replace(/\s+/g, ' ');
+    if (!name) {
+      showInviteFeedback('추가할 이름을 입력해 주세요.', true);
+      el.inviteNameInput.focus();
+      return;
+    }
+    if (name.length > 20) {
+      showInviteFeedback('이름은 20자 이내로 입력해 주세요.', true);
+      return;
+    }
+
+    state.inviteBusy = true;
+    el.addInviteBtn.disabled = true;
+    showInviteFeedback('명단에 추가하는 중...', false);
+
+    fetch(API_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ key: state.roomKey, action: 'invite', by: state.sender, name: name })
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (!data || data.ok !== true) {
+          if (data && data.error === 'unauthorized') { handleUnauthorized(); return; }
+          if (data && data.error === 'invalid_name') {
+            showInviteFeedback('이름은 1~20자로 입력해 주세요. (<, >, 제어문자는 쓸 수 없어요.)', true);
+            return;
+          }
+          if (data && data.error === 'invite_limit') {
+            showInviteFeedback('초대할 수 있는 이름이 이미 가득 찼어요.', true);
+            return;
+          }
+          throw new Error((data && data.error) || 'invite_failed');
+        }
+        applyServerState(data);
+        renderMessages();
+        renderParticipants();
+        renderPinnedBanner();
+        renderInviteTargets();
+        renderInvitedList();
+        renderInvitePreview();
+        if (data.added) {
+          el.inviteNameInput.value = '';
+          showInviteFeedback('“' + name + '”님을 초대 명단에 추가했어요. 위 초대 문구를 복사해 보내 주세요.', false);
+        } else {
+          showInviteFeedback('“' + name + '”님은 이미 참여자 명단에 있어요.', true);
+        }
+      })
+      .catch(function () {
+        showInviteFeedback('명단에 추가하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
+      })
+      .finally(function () {
+        state.inviteBusy = false;
+        el.addInviteBtn.disabled = false;
+      });
+  }
+
+  function fallbackCopyText(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.left = '-1000px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyTextToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text)
+        .then(function () { return true; })
+        .catch(function () { return fallbackCopyText(text); });
+    }
+    return Promise.resolve(fallbackCopyText(text));
+  }
+
+  /* ---------- 새 메시지 알림 (제목·배지·비프음) ---------- */
+  function updateSoundButton() {
+    el.soundBtn.textContent = state.soundEnabled ? '🔔' : '🔕';
+    el.soundBtn.setAttribute('aria-label', state.soundEnabled ? '알림음 끄기' : '알림음 켜기');
+    el.soundBtn.title = state.soundEnabled ? '새 메시지 알림음 켜짐 (누르면 끄기)' : '새 메시지 알림음 꺼짐 (누르면 켜기)';
+    el.soundBtn.classList.toggle('muted', !state.soundEnabled);
+  }
+
+  function loadSoundPref() {
+    try {
+      var v = localStorage.getItem(STORAGE_SOUND);
+      state.soundEnabled = (v !== 'off');
+    } catch (e) {
+      state.soundEnabled = true;
+    }
+    updateSoundButton();
+  }
+
+  function ensureAudio() {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!state.audioCtx) state.audioCtx = new Ctx();
+      if (state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume().catch(function () {});
+      }
+      return state.audioCtx;
+    } catch (e) { return null; }
+  }
+
+  function playBeep() {
+    if (!state.soundEnabled) return;
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      var now = ctx.currentTime;
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, now);
+      osc.frequency.setValueAtTime(1174.66, now + 0.12);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.16, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    } catch (e) {}
+  }
+
+  function notifyNewMessages(fresh) {
+    var n = fresh.length;
+    document.title = '🔴 새 메시지' + (n > 1 ? ' (' + n + ')' : '') + ' · ' + BASE_TITLE;
+    el.newMsgBadge.hidden = false;
+    el.newMsgBadge.textContent = '🔴 새 메시지' + (n > 1 ? ' ' + n + '개' : '');
+    playBeep();
+  }
+
+  function clearNewMessageNotice() {
+    if (document.title !== BASE_TITLE) document.title = BASE_TITLE;
+    el.newMsgBadge.hidden = true;
+  }
+
+  /* ---------- 서버 통신 ---------- */
   function stopTimer() {
     if (state.timer) {
       clearInterval(state.timer);
@@ -660,7 +1770,9 @@
 
     if (showFeedback) el.refreshBtn.disabled = true;
 
-    var url = API_URL + '?key=' + encodeURIComponent(state.roomKey) + '&t=' + Date.now();
+    var url = API_URL + '?key=' + encodeURIComponent(state.roomKey)
+      + '&viewer=' + encodeURIComponent(state.sender || '')
+      + '&t=' + Date.now();
 
     return fetch(url, { method: 'GET', cache: 'no-store', redirect: 'follow' })
       .then(function (res) { return res.json(); })
@@ -672,11 +1784,27 @@
           }
           throw new Error((data && data.error) || 'fetch_failed');
         }
-        state.messages = Array.isArray(data.messages) ? data.messages : [];
+
+        var incoming = Array.isArray(data.messages) ? data.messages : [];
+        var fresh = [];
+        if (state.knownIds !== null) {
+          incoming.forEach(function (m) {
+            if (m && m.id && !state.knownIds[m.id] && m.sender !== state.sender) fresh.push(m);
+          });
+        }
+        var ids = {};
+        incoming.forEach(function (m) { if (m && m.id) ids[m.id] = true; });
+        state.knownIds = ids;
+
+        applyServerState(data);
         state.lastLoadedAt = new Date();
         showChatError('');
         renderMessages();
+        renderParticipants();
+        renderPinnedBanner();
         updateStatus();
+        if (fresh.length) notifyNewMessages(fresh);
+
         if (showFeedback) {
           el.chatStatus.textContent = '새로고침 완료 ' + formatStatusTime() + ' · 5초마다 자동 새로고침';
         }
@@ -745,14 +1873,21 @@
     state.sender = sender;
     state.roomKey = roomKey;
     state.messages = [];
+    state.notices = [];
+    state.pinned = null;
+    state.participants = [];
+    state.knownIds = null;
     state.lastRenderedSignature = null;
     state.lastLoadedAt = null;
 
+    clearNewMessageNotice();
     el.loginView.style.display = 'none';
     el.chatView.classList.add('active');
     el.chatStatus.textContent = '불러오는 중...';
     el.messages.textContent = '';
     showChatError('');
+    renderPinnedBanner();
+    renderParticipants();
     updateStatus();
 
     fetchMessages(false).then(function () {
@@ -762,11 +1897,17 @@
 
   function logout(isUnauthorized) {
     stopTimer();
+    closeInviteModal();
     state.sender = null;
     state.roomKey = null;
     state.messages = [];
+    state.notices = [];
+    state.pinned = null;
+    state.participants = [];
+    state.knownIds = null;
     state.lastRenderedSignature = null;
     state.lastLoadedAt = null;
+    clearNewMessageNotice();
     try {
       localStorage.removeItem(STORAGE_SENDER);
       localStorage.removeItem(STORAGE_KEY);
@@ -780,26 +1921,46 @@
     if (!isUnauthorized) showLoginError('');
     el.keyInput.value = '';
     setBusyEnter(false);
+    renderLoginSenderOptions();
     setTimeout(function () { el.keyInput.focus(); }, 50);
   }
 
+  /* ---------- 이벤트 ---------- */
   el.loginForm.addEventListener('submit', function (ev) {
     ev.preventDefault();
+    var checked = getCheckedRadioValue();
     var sender = getSelectedSender();
     var key = el.keyInput.value.trim();
+
     if (!key) {
       showLoginError('비밀번호를 입력해 주세요.');
       el.keyInput.focus();
       return;
     }
-    if (VALID_SENDERS.indexOf(sender) === -1) sender = 'zz';
+    if (!sender) {
+      showLoginError(checked === CUSTOM_SENDER ? '초대받은 이름을 입력해 주세요.' : '참여자를 선택해 주세요.');
+      if (checked === CUSTOM_SENDER) el.customSenderInput.focus();
+      return;
+    }
+    if (sender.length > 20) {
+      showLoginError('이름은 20자 이내로 입력해 주세요.');
+      return;
+    }
+
     showLoginError('');
     setBusyEnter(true);
 
-    fetch(API_URL + '?key=' + encodeURIComponent(key) + '&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' })
+    fetch(API_URL + '?key=' + encodeURIComponent(key)
+      + '&viewer=' + encodeURIComponent(sender)
+      + '&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' })
       .then(function (res) { return res.json(); })
       .then(function (data) {
         if (data && data.ok === true) {
+          applyServerState(data);
+          if (!isKnownParticipant(data.participants, sender)) {
+            showLoginError('이 이름은 초대 명단에 없어요. 초대된 이름을 고르거나 “+ 초대하기”로 먼저 초대해 주세요.');
+            return;
+          }
           try {
             localStorage.setItem(STORAGE_SENDER, sender);
             localStorage.setItem(STORAGE_KEY, key);
@@ -820,12 +1981,71 @@
       });
   });
 
+  el.senderOptions.addEventListener('change', function (ev) {
+    if (ev.target && ev.target.name === 'sender') {
+      updateCustomSenderVisibility();
+      if (ev.target.value === CUSTOM_SENDER) {
+        setTimeout(function () { el.customSenderInput.focus(); }, 40);
+      }
+    }
+  });
+
   el.refreshBtn.addEventListener('click', function () {
     fetchMessages(true);
   });
 
   el.logoutBtn.addEventListener('click', function () {
     logout(false);
+  });
+
+  el.soundBtn.addEventListener('click', function () {
+    state.soundEnabled = !state.soundEnabled;
+    try { localStorage.setItem(STORAGE_SOUND, state.soundEnabled ? 'on' : 'off'); } catch (e) {}
+    updateSoundButton();
+    if (state.soundEnabled) playBeep();
+  });
+
+  el.inviteBtn.addEventListener('click', function () {
+    openInviteModal();
+  });
+
+  el.inviteModalClose.addEventListener('click', closeInviteModal);
+
+  el.inviteModal.addEventListener('click', function (ev) {
+    if (ev.target === el.inviteModal) closeInviteModal();
+  });
+
+  el.copyInviteBtn.addEventListener('click', function () {
+    var text = buildInviteText();
+    copyTextToClipboard(text).then(function (ok) {
+      if (ok) {
+        state.inviteReveal = false;
+        renderInvitePreview();
+        showInviteFeedback('초대 문구가 복사됐어요. 카카오톡·문자에 붙여넣어 보내 주세요.', false);
+        el.copyInviteBtn.textContent = '✓ 복사 완료';
+        setTimeout(function () { el.copyInviteBtn.textContent = '📋 초대 문구 복사'; }, 2200);
+      } else {
+        state.inviteReveal = true;
+        renderInvitePreview();
+        showInviteFeedback('자동 복사가 안 됐어요. 아래에 보이는 초대 문구를 길게 눌러 복사해 주세요.', true);
+      }
+    });
+  });
+
+  el.addInviteBtn.addEventListener('click', addInvitedName);
+
+  el.inviteNameInput.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' && !ev.isComposing) {
+      ev.preventDefault();
+      addInvitedName();
+    }
+  });
+
+  el.unpinBtn.addEventListener('click', unpinNotice);
+
+  el.newMsgBadge.addEventListener('click', function () {
+    clearNewMessageNotice();
+    el.messages.scrollTop = el.messages.scrollHeight;
   });
 
   el.sendBtn.addEventListener('click', function () {
@@ -840,9 +2060,37 @@
     }
   });
 
-  document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && state.roomKey) fetchMessages(false);
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && el.inviteModal.classList.contains('show')) {
+      closeInviteModal();
+    }
   });
+
+  window.addEventListener('focus', function () {
+    clearNewMessageNotice();
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) {
+      clearNewMessageNotice();
+      if (state.roomKey) fetchMessages(false);
+    }
+  });
+
+  // 첫 사용자 상호작용에서 알림음(AudioContext) 잠금 해제
+  (function unlockAudioOnFirstGesture() {
+    var events = ['pointerdown', 'keydown', 'touchstart'];
+    function unlock() {
+      ensureAudio();
+      events.forEach(function (name) { document.removeEventListener(name, unlock); });
+    }
+    events.forEach(function (name) { document.addEventListener(name, unlock, { passive: true }); });
+  })();
+
+  /* ---------- 초기화 ---------- */
+  state.invited = loadInvitedCache();
+  renderLoginSenderOptions();
+  loadSoundPref();
 
   // 저장된 입장 정보가 있으면 자동 입장
   (function restoreSession() {
@@ -852,25 +2100,36 @@
       savedSender = localStorage.getItem(STORAGE_SENDER);
       savedKey = localStorage.getItem(STORAGE_KEY);
     } catch (e) {}
-    if (savedSender && VALID_SENDERS.indexOf(savedSender) === -1) savedSender = 'zz';
-    if (savedSender && savedKey) {
-      setSelectedSender(savedSender);
-      setBusyEnter(true);
-      fetch(API_URL + '?key=' + encodeURIComponent(savedKey) + '&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' })
-        .then(function (res) { return res.json(); })
-        .then(function (data) {
-          if (data && data.ok === true) {
+    if (!savedSender || !savedKey) return;
+
+    setSelectedSender(savedSender);
+    setBusyEnter(true);
+
+    fetch(API_URL + '?key=' + encodeURIComponent(savedKey)
+      + '&viewer=' + encodeURIComponent(savedSender)
+      + '&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (data && data.ok === true) {
+          applyServerState(data);
+          if (isKnownParticipant(data.participants, savedSender)) {
             enterChat(savedSender, savedKey);
           } else {
             try {
               localStorage.removeItem(STORAGE_SENDER);
               localStorage.removeItem(STORAGE_KEY);
             } catch (e) {}
+            showLoginError('저장된 이름이 초대 명단에 없어요. 참여자를 다시 선택해 주세요.');
           }
-        })
-        .catch(function () {})
-        .finally(function () { setBusyEnter(false); });
-    }
+        } else {
+          try {
+            localStorage.removeItem(STORAGE_SENDER);
+            localStorage.removeItem(STORAGE_KEY);
+          } catch (e) {}
+        }
+      })
+      .catch(function () {})
+      .finally(function () { setBusyEnter(false); });
   })();
 })();
 </script>
