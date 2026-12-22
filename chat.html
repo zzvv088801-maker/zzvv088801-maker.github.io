@@ -443,7 +443,7 @@
     sender: null,
     roomKey: null,
     messages: [],
-    lastRenderedSignature: '',
+    lastRenderedSignature: null,
     lastLoadedAt: null,
     timer: null,
     fetching: false,
@@ -559,8 +559,8 @@
 
   function renderMessages() {
     var list = state.messages;
-    var signature = list.map(function (m) { return m.id; }).join('|');
-    if (signature === state.lastRenderedSignature) return;
+    var signature = list.length + ':' + list.map(function (m) { return m.id; }).join('|');
+    if (state.lastRenderedSignature !== null && signature === state.lastRenderedSignature) return;
     state.lastRenderedSignature = signature;
 
     var wasNearBottom = true;
@@ -745,7 +745,7 @@
     state.sender = sender;
     state.roomKey = roomKey;
     state.messages = [];
-    state.lastRenderedSignature = '';
+    state.lastRenderedSignature = null;
     state.lastLoadedAt = null;
 
     el.loginView.style.display = 'none';
@@ -765,7 +765,7 @@
     state.sender = null;
     state.roomKey = null;
     state.messages = [];
-    state.lastRenderedSignature = '';
+    state.lastRenderedSignature = null;
     state.lastLoadedAt = null;
     try {
       localStorage.removeItem(STORAGE_SENDER);
