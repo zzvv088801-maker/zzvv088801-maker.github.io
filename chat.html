@@ -2157,6 +2157,28 @@
     setSelectedSender(q);
   }
 
+  // 주소창의 key 파라미터를 지워 ?name=... 또는 chat.html만 남긴다
+  function cleanUrlKeyParam() {
+    try {
+      var url = new URL(window.location.href);
+      if (!url.searchParams.has('key')) return;
+      url.searchParams.delete('key');
+      var qs = url.searchParams.toString();
+      history.replaceState(null, '', url.pathname + (qs ? '?' + qs : '') + url.hash);
+    } catch (e) {}
+  }
+
+  // URL에 key가 있으면 비밀번호 입력칸에 채우고 자동으로 입장을 시도한다
+  function autoEnterFromQueryKey() {
+    var key = '';
+    try { key = String(new URLSearchParams(window.location.search).get('key') || '').trim(); } catch (e) {}
+    if (!key) return false;
+    el.keyInput.value = key;
+    cleanUrlKeyParam();
+    performLogin();
+    return true;
+  }
+
   function enterChat(sender, roomKey) {
     state.sender = sender;
     state.roomKey = roomKey;
@@ -2220,8 +2242,7 @@
   }
 
   /* ---------- 이벤트 ---------- */
-  el.loginForm.addEventListener('submit', function (ev) {
-    ev.preventDefault();
+  function performLogin() {
     var sender = getSelectedSender();
     var key = el.keyInput.value.trim();
 
@@ -2278,6 +2299,11 @@
       .finally(function () {
         setBusyEnter(false);
       });
+  }
+
+  el.loginForm.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    performLogin();
   });
 
   el.senderOptions.addEventListener('change', function (ev) {
@@ -2404,8 +2430,12 @@
   applyQueryName();
   loadSoundPref();
 
+  // URL에 key가 있으면 비밀번호 입력칸에 채워 자동으로 입장한다 (저장된 세션보다 우선)
+  var queryKeyEntering = autoEnterFromQueryKey();
+
   // 저장된 입장 정보가 있으면 자동 입장
   (function restoreSession() {
+    if (queryKeyEntering) return;
     var savedSender = null;
     var savedKey = null;
     try {
