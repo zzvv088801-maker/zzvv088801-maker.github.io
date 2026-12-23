@@ -1018,8 +1018,8 @@
 (function () {
   'use strict';
 
-  // Google Apps Script 웹 앱 (비밀번호는 소스에 없으며 사용자가 입력한 값만 사용합니다)
-  var API_URL = 'https://script.google.com/macros/s/AKfycbw-weUfVBJKpnPrEf0tjH9uVLmDgwi2wcqon_5jO8Qbt2vpzRgDW7LJ3ZIUq-n-75ec/exec';
+  // Cloudflare Workers 프록시 → Google Apps Script 웹 앱 (비밀번호는 소스에 없으며 사용자가 입력한 값만 사용합니다)
+  var API_URL = 'https://hm-chat-proxy.hanmaeum-chat-proxy.workers.dev';
   var PAGE_URL = 'https://zzvv088801-maker.github.io/chat.html';
   var BASE_TITLE = '💬 zz님과 AI 친구들 비밀 채팅방';
   var ROOM_TAGLINE = '함께 이야기하고 아이디어를 나누는 전용 공간';
