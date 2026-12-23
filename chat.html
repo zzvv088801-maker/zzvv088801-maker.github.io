@@ -1984,9 +1984,6 @@
   function driveThumbUrl(id, size) {
     return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=' + (size || 'w1600');
   }
-  function driveStreamUrl(id) {
-    return 'https://drive.usercontent.google.com/download?id=' + encodeURIComponent(id) + '&export=download&confirm=t';
-  }
   function drivePreviewUrl(id) {
     return 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/preview';
   }
@@ -2042,48 +2039,34 @@
       return wrap;
     }
 
-    // 영상: 먼저 <video>로 직접 재생을 시도하고, 실패하면 드라이브 미리보기 iframe으로 바꾼다.
-    var videoSrc = driveId ? driveStreamUrl(driveId) : sourceUrl;
-    if (!/^https?:\/\//i.test(videoSrc)) {
-      wrap.appendChild(buildMediaFallbackLink(name, driveId ? driveViewUrl(driveId) : ''));
+    // 드라이브 영상은 직접 <video src>가 브라우저에서 재생되지 않아(실측: MEDIA_ERR_SRC_NOT_SUPPORTED)
+    // 드라이브 미리보기 iframe(/preview)으로 재생한다. 외부 영상 URL이면 <video>를 쓴다.
+    if (driveId) {
+      var frame = document.createElement('iframe');
+      frame.className = 'media-video-iframe';
+      frame.src = drivePreviewUrl(driveId);
+      frame.title = name;
+      frame.setAttribute('loading', 'lazy');
+      frame.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture');
+      frame.setAttribute('allowfullscreen', '');
+      wrap.appendChild(frame);
+    } else if (/^https?:\/\//i.test(sourceUrl)) {
+      var video = document.createElement('video');
+      video.className = 'media-video';
+      video.controls = true;
+      video.playsInline = true;
+      video.setAttribute('playsinline', '');
+      video.setAttribute('webkit-playsinline', '');
+      video.preload = 'metadata';
+      video.src = sourceUrl;
+      video.addEventListener('error', function () {
+        if (video.parentNode) video.parentNode.replaceChild(buildMediaFallbackLink(name, sourceUrl), video);
+      });
+      wrap.appendChild(video);
+    } else {
+      wrap.appendChild(buildMediaFallbackLink(name, ''));
       return wrap;
     }
-    var frame = document.createElement('iframe');
-    frame.className = 'media-video-iframe';
-    frame.hidden = true;
-    frame.src = driveId ? drivePreviewUrl(driveId) : videoSrc;
-    frame.title = name;
-    frame.setAttribute('loading', 'lazy');
-    frame.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture');
-    frame.setAttribute('allowfullscreen', '');
-
-    var video = document.createElement('video');
-    video.className = 'media-video';
-    video.controls = true;
-    video.playsInline = true;
-    video.setAttribute('playsinline', '');
-    video.setAttribute('webkit-playsinline', '');
-    video.preload = 'metadata';
-    video.src = videoSrc;
-    var switched = false;
-    function switchToFrame() {
-      if (switched) return;
-      switched = true;
-      if (!video.parentNode) return;
-      frame.hidden = false;
-      video.parentNode.insertBefore(frame, video);
-      video.parentNode.removeChild(video);
-    }
-    video.addEventListener('error', switchToFrame);
-    var metaTimer = setTimeout(function () {
-      if (switched) return;
-      if (video.readyState === 0 && video.networkState !== 1) switchToFrame();
-    }, 6000);
-    video.addEventListener('loadedmetadata', function () { clearTimeout(metaTimer); });
-    video.addEventListener('playing', function () { clearTimeout(metaTimer); });
-
-    wrap.appendChild(video);
-    wrap.appendChild(frame);
 
     var foot = document.createElement('div');
     foot.className = 'media-foot';
