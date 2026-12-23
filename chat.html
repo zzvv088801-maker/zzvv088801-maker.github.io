@@ -687,6 +687,342 @@
   #sendBtn:active { filter: brightness(.95); }
   #sendBtn:disabled { opacity: .55; cursor: default; }
 
+  /* ---------- 사진·영상 첨부 ---------- */
+  .attach-btn {
+    flex: none;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    background: #f9fafb;
+    color: #374151;
+    font-size: 21px;
+    line-height: 1;
+  }
+  .attach-btn:active { background: #eef2f7; }
+  .attach-btn:disabled { opacity: .5; cursor: default; }
+  .attach-btn.has-files { border-color: var(--accent); background: #eff6ff; }
+  .pending-bar {
+    flex: none;
+    padding: 8px 10px 2px;
+    background: #ffffff;
+    border-top: 1px solid var(--line);
+  }
+  .pending-bar[hidden] { display: none; }
+  .pending-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 2px 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #4b5563;
+  }
+  .pending-hint { font-weight: 600; color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+  .pending-list { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 4px; }
+  .pending-chip {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 220px;
+    padding: 5px 30px 5px 6px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #f9fafb;
+  }
+  .pending-thumb {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #e5e7eb;
+  }
+  .pending-icon {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e0e7ff;
+    font-size: 22px;
+  }
+  .pending-meta { min-width: 0; }
+  .pending-name {
+    max-width: 128px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #374151;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pending-size { font-size: 11px; color: var(--muted); }
+  .pending-remove {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(17,24,39,.65);
+    color: #fff;
+    font-size: 12px;
+    line-height: 1;
+  }
+  .pending-chip.uploading { opacity: .65; }
+  .chat-main.drag-over::after {
+    content: '📎 여기에 사진·영상을 놓으면 첨부돼요';
+    position: absolute;
+    inset: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed var(--accent);
+    border-radius: 14px;
+    background: rgba(239,246,255,.88);
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 15px;
+    z-index: 8;
+    pointer-events: none;
+    text-align: center;
+    padding: 12px;
+  }
+
+  /* ---------- 말풍선 안 사진·영상 ---------- */
+  .msg-bubble.media-only { padding: 5px; }
+  .msg-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .msg-text a { color: inherit; text-decoration: underline; word-break: break-all; }
+  .msg-row.other .msg-text a { color: #1d4ed8; }
+  .msg-media { display: flex; flex-direction: column; gap: 6px; }
+  .msg-media + .msg-text { margin-top: 6px; }
+  .media-item { max-width: 100%; }
+  .media-thumb {
+    display: block;
+    max-width: min(260px, 100%);
+    max-height: 300px;
+    width: auto;
+    height: auto;
+    border-radius: 10px;
+    cursor: zoom-in;
+    background: #e5e7eb;
+  }
+  .media-video {
+    display: block;
+    max-width: min(320px, 100%);
+    width: 100%;
+    max-height: 300px;
+    border-radius: 10px;
+    background: #000;
+  }
+  .media-video-iframe {
+    display: block;
+    width: min(320px, 100%);
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: 10px;
+    background: #000;
+  }
+  .media-video-iframe[hidden] { display: none; }
+  .media-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 4px;
+    padding: 0 2px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .msg-row.mine .media-foot { color: rgba(255,255,255,.9); }
+  .media-foot .media-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .media-foot a { flex: none; color: inherit; font-weight: 700; text-decoration: underline; }
+  .media-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(255,255,255,.8);
+    color: #1d4ed8;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    word-break: break-all;
+  }
+
+  /* ---------- 링크 미리보기 카드 (YouTube·이미지·Drive) ---------- */
+  .msg-embeds { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; max-width: 100%; }
+  .link-card {
+    display: block;
+    width: min(300px, 100%);
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0,0,0,.08);
+    text-decoration: none;
+    color: inherit;
+    text-align: left;
+  }
+  button.link-card { cursor: pointer; }
+  .link-card.playing { width: min(360px, 100%); cursor: default; }
+  .link-card-thumb {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #111827;
+  }
+  .link-card-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .link-card-play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: rgba(17,24,39,.68);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    line-height: 1;
+    box-shadow: 0 2px 8px rgba(0,0,0,.35);
+  }
+  .link-card-body { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }
+  .link-card-badge {
+    flex: none;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+  .link-card-badge.drive { background: #e0f2fe; color: #075985; }
+  .link-card-badge.image { background: #dcfce7; color: #166534; }
+  .link-card-title {
+    min-width: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #374151;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .link-card-iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    background: #000;
+  }
+  .link-card-img {
+    display: block;
+    width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+    cursor: zoom-in;
+    background: #e5e7eb;
+  }
+  .link-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .link-card-foot a { color: var(--accent); font-weight: 700; text-decoration: none; }
+
+  /* ---------- 사진 크게 보기 / 영상 미리보기 라이트박스 ---------- */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0,0,0,.86);
+  }
+  .lightbox.show { display: flex; }
+  .lightbox-body {
+    max-width: 100%;
+    max-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lightbox-body img {
+    display: block;
+    max-width: 94vw;
+    max-height: 82vh;
+    max-height: 82dvh;
+    border-radius: 8px;
+    background: #111827;
+  }
+  .lightbox-body iframe {
+    width: min(94vw, 900px);
+    height: min(78vh, 560px);
+    border: 0;
+    border-radius: 8px;
+    background: #000;
+  }
+  .lightbox-close {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    right: 12px;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,.2);
+    color: #fff;
+    font-size: 19px;
+    line-height: 1;
+  }
+  .lightbox-caption {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    text-align: center;
+    color: #e5e7eb;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   /* ---------- 초대 모달 ---------- */
   .modal-backdrop {
     position: fixed;
@@ -969,7 +1305,17 @@
 
         <button type="button" id="newMsgBadge" class="new-msg-badge" hidden aria-label="새 메시지 보기">🔴 새 메시지</button>
 
+        <div id="pendingBar" class="pending-bar" hidden>
+          <div class="pending-head">
+            <span id="pendingSummary">첨부</span>
+            <span class="pending-hint">사진 자동 압축 · 영상 15MB까지</span>
+          </div>
+          <div id="pendingList" class="pending-list" aria-label="첨부한 사진·영상"></div>
+        </div>
+
         <div class="compose">
+          <button type="button" id="attachBtn" class="attach-btn" aria-label="사진·영상 첨부" title="사진·영상 첨부">📎</button>
+          <input type="file" id="fileInput" accept="image/*,video/*" multiple hidden>
           <textarea id="msgInput" rows="1" aria-label="메시지 입력" placeholder="메시지를 입력하세요"
                     maxlength="2000" enterkeyhint="send"></textarea>
           <button type="button" id="sendBtn" aria-label="전송">전송</button>
@@ -1014,6 +1360,13 @@
   </div>
 </div>
 
+<!-- 사진 크게 보기 / 영상 미리보기 -->
+<div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="사진·영상 크게 보기" aria-hidden="true">
+  <button type="button" id="lightboxClose" class="lightbox-close" aria-label="크게 보기 닫기">✕</button>
+  <div id="lightboxBody" class="lightbox-body"></div>
+  <div id="lightboxCaption" class="lightbox-caption"></div>
+</div>
+
 <script>
 (function () {
   'use strict';
@@ -1029,6 +1382,11 @@
   var STORAGE_SOUND = 'hm_secret_chat_sound';
   var REFRESH_MS = 5000;
   var MAX_NAME_LENGTH = 20;
+  var MAX_VIDEO_BYTES = 15 * 1024 * 1024;
+  var MAX_IMAGE_BYTES = 25 * 1024 * 1024;
+  var MAX_PENDING_FILES = 4;
+  var IMAGE_MAX_DIM = 1600;
+  var IMAGE_JPEG_QUALITY = 0.82;
 
   var SENDER_LABELS = { 'zz': 'zz(하루님)', '달이': '달이', '피클': '피클' };
   var BASE_SENDERS = ['zz', '달이', '피클'];
@@ -1080,7 +1438,10 @@
     pinBusy: false,
     inviteReveal: false,
     soundEnabled: true,
-    audioCtx: null
+    audioCtx: null,
+    pending: [],
+    uploading: false,
+    dragDepth: 0
   };
 
   var el = {
@@ -1111,6 +1472,16 @@
     newMsgBadge: document.getElementById('newMsgBadge'),
     msgInput: document.getElementById('msgInput'),
     sendBtn: document.getElementById('sendBtn'),
+    attachBtn: document.getElementById('attachBtn'),
+    fileInput: document.getElementById('fileInput'),
+    pendingBar: document.getElementById('pendingBar'),
+    pendingSummary: document.getElementById('pendingSummary'),
+    pendingList: document.getElementById('pendingList'),
+    chatMain: document.querySelector('.chat-main'),
+    lightbox: document.getElementById('lightbox'),
+    lightboxBody: document.getElementById('lightboxBody'),
+    lightboxCaption: document.getElementById('lightboxCaption'),
+    lightboxClose: document.getElementById('lightboxClose'),
     inviteModal: document.getElementById('inviteModal'),
     inviteModalClose: document.getElementById('inviteModalClose'),
     inviteTargetList: document.getElementById('inviteTargetList'),
@@ -1444,7 +1815,10 @@
     var seq = 0;
     (state.messages || []).forEach(function (m) {
       if (!m || !m.id) return;
-      items.push({ kind: 'message', id: m.id, sender: m.sender, text: m.text, ts: m.ts, _seq: seq++ });
+      items.push({
+        kind: 'message', id: m.id, sender: m.sender, text: m.text || '',
+        media: Array.isArray(m.media) ? m.media : [], ts: m.ts, _seq: seq++
+      });
     });
     (state.notices || []).forEach(function (n) {
       if (!n || !n.id) return;
@@ -1508,6 +1882,7 @@
 
       var sender = String(it.sender || '');
       var text = String(it.text || '');
+      var media = Array.isArray(it.media) ? it.media : [];
 
       if (dateKey !== lastDateKey) {
         lastDateKey = dateKey;
@@ -1536,11 +1911,24 @@
       nameEl.appendChild(document.createTextNode(labelFor(sender)));
 
       var bubble = document.createElement('div');
-      bubble.className = 'msg-bubble';
-      bubble.textContent = text;
+      bubble.className = 'msg-bubble' + (media.length && !text ? ' media-only' : '');
+      if (media.length) {
+        var mediaWrap = document.createElement('div');
+        mediaWrap.className = 'msg-media';
+        media.forEach(function (m) { mediaWrap.appendChild(buildMediaNode(m)); });
+        bubble.appendChild(mediaWrap);
+      }
+      if (text) {
+        var textWrap = document.createElement('div');
+        textWrap.className = 'msg-text';
+        appendLinkifiedText(textWrap, text);
+        bubble.appendChild(textWrap);
+      }
+      var embeds = buildLinkPreviews(text, media);
 
       col.appendChild(nameEl);
       col.appendChild(bubble);
+      if (embeds) col.appendChild(embeds);
 
       var timeEl = document.createElement('div');
       timeEl.className = 'msg-time';
@@ -1584,6 +1972,627 @@
     if (wasNearBottom) {
       el.messages.scrollTop = el.messages.scrollHeight;
     }
+  }
+
+  /* ---------- 사진·영상 표시 (말풍선 안 + 라이트박스) ---------- */
+  function safeDriveId(value) {
+    return String(value || '').replace(/[^A-Za-z0-9_-]/g, '');
+  }
+  function driveImageUrl(id) {
+    return 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id);
+  }
+  function driveThumbUrl(id, size) {
+    return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=' + (size || 'w1600');
+  }
+  function driveStreamUrl(id) {
+    return 'https://drive.usercontent.google.com/download?id=' + encodeURIComponent(id) + '&export=download&confirm=t';
+  }
+  function drivePreviewUrl(id) {
+    return 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/preview';
+  }
+  function driveViewUrl(id) {
+    return 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view';
+  }
+
+  function buildMediaFallbackLink(name, url) {
+    var a = document.createElement('a');
+    a.className = 'media-link';
+    a.href = url || '#';
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = '📎 ' + (name || '첨부 파일 열기');
+    return a;
+  }
+
+  function buildMediaNode(m) {
+    var type = (m && m.type === 'video') ? 'video' : 'image';
+    var driveId = safeDriveId(m && m.driveId);
+    var name = String((m && m.name) || (type === 'video' ? '영상' : '사진'));
+    var sourceUrl = String((m && m.url) || '');
+    var wrap = document.createElement('div');
+    wrap.className = 'media-item ' + type;
+
+    if (type === 'image') {
+      var primary = driveId ? driveImageUrl(driveId) : sourceUrl;
+      if (!/^https?:\/\//i.test(primary)) {
+        wrap.appendChild(buildMediaFallbackLink(name, ''));
+        return wrap;
+      }
+      var img = document.createElement('img');
+      img.className = 'media-thumb';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.alt = name;
+      img.src = primary;
+      var triedThumb = false;
+      img.addEventListener('error', function () {
+        if (!triedThumb && driveId) {
+          triedThumb = true;
+          img.src = driveThumbUrl(driveId, 'w1600');
+          return;
+        }
+        if (img.parentNode) {
+          img.parentNode.replaceChild(buildMediaFallbackLink(name, driveId ? driveViewUrl(driveId) : sourceUrl), img);
+        }
+      });
+      img.addEventListener('click', function () {
+        openLightbox({ type: 'image', src: img.src, alt: name, caption: name });
+      });
+      wrap.appendChild(img);
+      return wrap;
+    }
+
+    // 영상: 먼저 <video>로 직접 재생을 시도하고, 실패하면 드라이브 미리보기 iframe으로 바꾼다.
+    var videoSrc = driveId ? driveStreamUrl(driveId) : sourceUrl;
+    if (!/^https?:\/\//i.test(videoSrc)) {
+      wrap.appendChild(buildMediaFallbackLink(name, driveId ? driveViewUrl(driveId) : ''));
+      return wrap;
+    }
+    var frame = document.createElement('iframe');
+    frame.className = 'media-video-iframe';
+    frame.hidden = true;
+    frame.src = driveId ? drivePreviewUrl(driveId) : videoSrc;
+    frame.title = name;
+    frame.setAttribute('loading', 'lazy');
+    frame.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture');
+    frame.setAttribute('allowfullscreen', '');
+
+    var video = document.createElement('video');
+    video.className = 'media-video';
+    video.controls = true;
+    video.playsInline = true;
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
+    video.preload = 'metadata';
+    video.src = videoSrc;
+    var switched = false;
+    function switchToFrame() {
+      if (switched) return;
+      switched = true;
+      if (!video.parentNode) return;
+      frame.hidden = false;
+      video.parentNode.insertBefore(frame, video);
+      video.parentNode.removeChild(video);
+    }
+    video.addEventListener('error', switchToFrame);
+    var metaTimer = setTimeout(function () {
+      if (switched) return;
+      if (video.readyState === 0 && video.networkState !== 1) switchToFrame();
+    }, 6000);
+    video.addEventListener('loadedmetadata', function () { clearTimeout(metaTimer); });
+    video.addEventListener('playing', function () { clearTimeout(metaTimer); });
+
+    wrap.appendChild(video);
+    wrap.appendChild(frame);
+
+    var foot = document.createElement('div');
+    foot.className = 'media-foot';
+    var nameEl = document.createElement('span');
+    nameEl.className = 'media-name';
+    nameEl.textContent = '🎬 ' + name;
+    foot.appendChild(nameEl);
+    if (driveId) {
+      var open = document.createElement('a');
+      open.href = driveViewUrl(driveId);
+      open.target = '_blank';
+      open.rel = 'noopener noreferrer';
+      open.textContent = 'Drive에서 열기';
+      foot.appendChild(open);
+    }
+    wrap.appendChild(foot);
+    return wrap;
+  }
+
+  /* ---------- 메시지 안 링크: 클릭 가능한 링크 + YouTube·이미지·Drive 미리보기 ---------- */
+  var URL_REGEX = /https?:\/\/[^\s<>"']+/g;
+
+  function trimUrlTail(url) {
+    var u = String(url || '');
+    while (u.length > 8) {
+      var last = u.charAt(u.length - 1);
+      if (last === ')') {
+        var opens = (u.match(/\(/g) || []).length;
+        var closes = (u.match(/\)/g) || []).length;
+        if (closes > opens) { u = u.slice(0, -1); continue; }
+        break;
+      }
+      if (/[.,!?;:'"\]}>]/.test(last)) { u = u.slice(0, -1); continue; }
+      break;
+    }
+    return u;
+  }
+
+  function extractUrls(text) {
+    var out = [];
+    var seen = {};
+    var str = String(text || '');
+    var re = new RegExp(URL_REGEX.source, 'g');
+    var m;
+    while ((m = re.exec(str))) {
+      var url = trimUrlTail(m[0]);
+      if (!url || seen[url]) continue;
+      seen[url] = true;
+      out.push(url);
+    }
+    return out;
+  }
+
+  function appendLinkifiedText(container, text) {
+    var str = String(text || '');
+    var re = new RegExp(URL_REGEX.source, 'g');
+    var last = 0;
+    var m;
+    while ((m = re.exec(str))) {
+      var raw = m[0];
+      var url = trimUrlTail(raw);
+      if (m.index > last) container.appendChild(document.createTextNode(str.slice(last, m.index)));
+      if (url) {
+        var a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = url;
+        container.appendChild(a);
+      }
+      if (url.length < raw.length) {
+        // 링크 뒤에 붙은 문장부호는 링크 밖에 그대로 둔다.
+        container.appendChild(document.createTextNode(raw.slice(url.length)));
+      }
+      last = m.index + raw.length;
+    }
+    if (last < str.length) container.appendChild(document.createTextNode(str.slice(last)));
+  }
+
+  function parseYouTubeId(url) {
+    try {
+      var u = new URL(url);
+      var host = u.hostname.toLowerCase().replace(/^www\./, '').replace(/^m\./, '').replace(/^music\./, '');
+      if (host === 'youtu.be') {
+        var shortId = u.pathname.split('/')[1] || '';
+        return /^[A-Za-z0-9_-]{11}$/.test(shortId) ? shortId : '';
+      }
+      if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+        if (u.pathname === '/watch') {
+          var v = u.searchParams.get('v') || '';
+          return /^[A-Za-z0-9_-]{11}$/.test(v) ? v : '';
+        }
+        var parts = u.pathname.split('/').filter(function (p) { return !!p; });
+        if (parts.length >= 2 && /^(shorts|live|embed|v|e)$/.test(parts[0])) {
+          return /^[A-Za-z0-9_-]{11}$/.test(parts[1]) ? parts[1] : '';
+        }
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  function parseDriveId(url) {
+    try {
+      var u = new URL(url);
+      if (u.hostname.toLowerCase() !== 'drive.google.com') return '';
+      var m = u.pathname.match(/\/file\/d\/([A-Za-z0-9_-]{10,})/);
+      if (m) return m[1];
+      var id = u.searchParams.get('id') || '';
+      if (/^[A-Za-z0-9_-]{10,}$/.test(id) && /^\/(open|uc)\/?$/.test(u.pathname)) return id;
+    } catch (e) {}
+    return '';
+  }
+
+  function isDirectImageUrl(url) {
+    try {
+      var u = new URL(url);
+      return /^https?:$/.test(u.protocol) && /\.(png|jpe?g|gif|webp|bmp|avif)$/i.test(u.pathname);
+    } catch (e) { return false; }
+  }
+
+  function buildYouTubeCard(videoId) {
+    var card = document.createElement('div');
+    card.className = 'link-card yt-card';
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-label', 'YouTube 영상 재생');
+
+    var thumb = document.createElement('div');
+    thumb.className = 'link-card-thumb';
+    var img = document.createElement('img');
+    img.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(videoId) + '/hqdefault.jpg';
+    img.alt = 'YouTube 영상 미리보기';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    thumb.appendChild(img);
+    var play = document.createElement('div');
+    play.className = 'link-card-play';
+    play.textContent = '▶';
+    play.setAttribute('aria-hidden', 'true');
+    thumb.appendChild(play);
+    card.appendChild(thumb);
+
+    var body = document.createElement('div');
+    body.className = 'link-card-body';
+    var badge = document.createElement('span');
+    badge.className = 'link-card-badge';
+    badge.textContent = 'YouTube';
+    var title = document.createElement('span');
+    title.className = 'link-card-title';
+    title.textContent = '눌러서 영상 보기';
+    body.appendChild(badge);
+    body.appendChild(title);
+    card.appendChild(body);
+
+    function activate() {
+      if (card.classList.contains('playing')) return;
+      card.classList.add('playing');
+      card.removeAttribute('role');
+      card.removeAttribute('tabindex');
+      card.removeAttribute('aria-label');
+      card.textContent = '';
+      var frame = document.createElement('iframe');
+      frame.className = 'link-card-iframe';
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(videoId) + '?autoplay=1&playsinline=1&rel=0';
+      frame.title = 'YouTube 영상';
+      frame.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+      frame.setAttribute('allowfullscreen', '');
+      card.appendChild(frame);
+    }
+    card.addEventListener('click', activate);
+    card.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); activate(); }
+    });
+    return card;
+  }
+
+  function buildDriveCard(driveId, url) {
+    var card = document.createElement('div');
+    card.className = 'link-card drive-card';
+    var img = document.createElement('img');
+    img.className = 'link-card-img';
+    img.src = driveThumbUrl(driveId, 'w800');
+    img.alt = 'Google Drive 파일 미리보기';
+    img.loading = 'lazy';
+    img.addEventListener('click', function () {
+      openLightbox({ type: 'iframe', src: drivePreviewUrl(driveId), caption: 'Google Drive 파일 미리보기' });
+    });
+    img.addEventListener('error', function () {
+      if (img.parentNode) img.parentNode.removeChild(img);
+    });
+    card.appendChild(img);
+    var foot = document.createElement('div');
+    foot.className = 'link-card-foot';
+    var label = document.createElement('span');
+    label.textContent = '📁 Google Drive 파일';
+    var open = document.createElement('a');
+    open.href = url;
+    open.target = '_blank';
+    open.rel = 'noopener noreferrer';
+    open.textContent = '열기';
+    foot.appendChild(label);
+    foot.appendChild(open);
+    card.appendChild(foot);
+    return card;
+  }
+
+  function buildImageUrlCard(url) {
+    var card = document.createElement('div');
+    card.className = 'link-card image-card';
+    var img = document.createElement('img');
+    img.className = 'link-card-img';
+    img.src = url;
+    img.alt = '이미지 미리보기';
+    img.loading = 'lazy';
+    img.addEventListener('click', function () {
+      openLightbox({ type: 'image', src: url, alt: '이미지', caption: url });
+    });
+    img.addEventListener('error', function () {
+      if (card.parentNode) card.parentNode.removeChild(card);
+    });
+    card.appendChild(img);
+    return card;
+  }
+
+  function buildLinkPreviews(text, media) {
+    var urls = extractUrls(text);
+    if (!urls.length) return null;
+    var mediaIds = {};
+    (media || []).forEach(function (m) { if (m && m.driveId) mediaIds[m.driveId] = true; });
+    var cards = [];
+    var usedYt = {};
+    urls.forEach(function (url) {
+      if (cards.length >= 3) return;
+      var yt = parseYouTubeId(url);
+      if (yt) {
+        if (usedYt[yt]) return;
+        usedYt[yt] = true;
+        cards.push(buildYouTubeCard(yt));
+        return;
+      }
+      var did = parseDriveId(url);
+      if (did) {
+        if (mediaIds[did]) return;
+        cards.push(buildDriveCard(did, url));
+        return;
+      }
+      if (isDirectImageUrl(url)) {
+        cards.push(buildImageUrlCard(url));
+      }
+    });
+    if (!cards.length) return null;
+    var box = document.createElement('div');
+    box.className = 'msg-embeds';
+    cards.forEach(function (c) { box.appendChild(c); });
+    return box;
+  }
+
+  /* ---------- 라이트박스 ---------- */
+  function openLightbox(item) {
+    if (!item) return;
+    el.lightboxBody.textContent = '';
+    if (item.type === 'iframe') {
+      var frame = document.createElement('iframe');
+      frame.src = item.src;
+      frame.title = item.caption || '미리보기';
+      frame.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture');
+      frame.setAttribute('allowfullscreen', '');
+      el.lightboxBody.appendChild(frame);
+    } else {
+      var img = document.createElement('img');
+      img.src = item.src;
+      img.alt = item.alt || '사진 크게 보기';
+      el.lightboxBody.appendChild(img);
+    }
+    el.lightboxCaption.textContent = item.caption || '';
+    el.lightbox.classList.add('show');
+    el.lightbox.setAttribute('aria-hidden', 'false');
+    el.lightboxClose.focus();
+  }
+
+  function closeLightbox() {
+    if (!el.lightbox.classList.contains('show')) return;
+    el.lightbox.classList.remove('show');
+    el.lightbox.setAttribute('aria-hidden', 'true');
+    el.lightboxBody.textContent = '';
+    el.lightboxCaption.textContent = '';
+  }
+
+  /* ---------- 사진·영상 첨부 (선택·드래그·붙여넣기 → 업로드) ---------- */
+  function formatBytes(n) {
+    if (n == null || isNaN(n)) return '';
+    if (n < 1024) return n + 'B';
+    if (n < 1024 * 1024) return Math.round(n / 1024) + 'KB';
+    return (Math.round(n / 1024 / 1024 * 10) / 10) + 'MB';
+  }
+
+  function pendingKindFor(file) {
+    var type = String(file.type || '').toLowerCase();
+    if (/^image\/(jpeg|png|gif|webp)$/.test(type)) return 'image';
+    if (/^video\/(mp4|webm|quicktime|3gpp)$/.test(type)) return 'video';
+    var name = String(file.name || '').toLowerCase();
+    if (/\.(jpe?g|png|gif|webp)$/.test(name)) return 'image';
+    if (/\.(mp4|webm|mov|m4v|3gp)$/.test(name)) return 'video';
+    return '';
+  }
+
+  function addPendingFiles(fileList) {
+    if (!fileList || !fileList.length || state.uploading) return;
+    var list = Array.prototype.slice.call(fileList);
+    var errors = [];
+    var added = 0;
+    list.forEach(function (file) {
+      if (!file) return;
+      if (state.pending.length >= MAX_PENDING_FILES) {
+        errors.push('한 번에 ' + MAX_PENDING_FILES + '개까지 첨부할 수 있어요.');
+        return;
+      }
+      var kind = pendingKindFor(file);
+      if (!kind) {
+        errors.push('지원하지 않는 파일이에요: ' + (file.name || '') + ' (사진: JPG·PNG·GIF·WEBP, 영상: MP4·WEBM·MOV)');
+        return;
+      }
+      if (kind === 'video' && file.size > MAX_VIDEO_BYTES) {
+        errors.push('영상은 15MB 이하만 올릴 수 있어요. (' + (file.name || '') + ' ' + formatBytes(file.size) + ')');
+        return;
+      }
+      if (kind === 'image' && file.size > MAX_IMAGE_BYTES) {
+        errors.push('사진이 너무 커요. 25MB 이하 사진을 골라 주세요.');
+        return;
+      }
+      var mime = String(file.type || '').split(';')[0].trim().toLowerCase();
+      if (!mime) mime = kind === 'image' ? 'image/jpeg' : 'video/mp4';
+      state.pending.push({
+        id: 'p' + Date.now() + Math.random().toString(36).slice(2, 7),
+        kind: kind,
+        file: file,
+        name: file.name || (kind === 'image' ? '사진' : '영상'),
+        size: file.size || 0,
+        mimeType: mime,
+        previewUrl: kind === 'image' ? URL.createObjectURL(file) : ''
+      });
+      added++;
+    });
+    if (errors.length) showChatError(errors[0]);
+    else if (added) showChatError('');
+    renderPending();
+  }
+
+  function renderPending() {
+    var n = state.pending.length;
+    el.pendingBar.hidden = n === 0;
+    el.attachBtn.classList.toggle('has-files', n > 0);
+    el.pendingList.textContent = '';
+    if (!n) {
+      el.pendingSummary.textContent = '';
+      return;
+    }
+    el.pendingSummary.textContent = '첨부 ' + n + '개' + (state.uploading ? ' · 올리는 중...' : '');
+    state.pending.forEach(function (item) {
+      var chip = document.createElement('div');
+      chip.className = 'pending-chip' + (state.uploading ? ' uploading' : '');
+      if (item.kind === 'image' && item.previewUrl) {
+        var img = document.createElement('img');
+        img.className = 'pending-thumb';
+        img.src = item.previewUrl;
+        img.alt = item.name;
+        chip.appendChild(img);
+      } else {
+        var ic = document.createElement('div');
+        ic.className = 'pending-icon';
+        ic.textContent = '🎬';
+        chip.appendChild(ic);
+      }
+      var meta = document.createElement('div');
+      meta.className = 'pending-meta';
+      var nm = document.createElement('div');
+      nm.className = 'pending-name';
+      nm.textContent = item.name;
+      var sz = document.createElement('div');
+      sz.className = 'pending-size';
+      sz.textContent = (item.kind === 'video' ? '영상 · ' : '사진 · ') + formatBytes(item.size);
+      meta.appendChild(nm);
+      meta.appendChild(sz);
+      chip.appendChild(meta);
+      if (!state.uploading) {
+        var rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'pending-remove';
+        rm.textContent = '✕';
+        rm.setAttribute('aria-label', item.name + ' 첨부 취소');
+        rm.addEventListener('click', function () { removePending(item.id); });
+        chip.appendChild(rm);
+      }
+      el.pendingList.appendChild(chip);
+    });
+  }
+
+  function removePending(id) {
+    if (state.uploading) return;
+    var next = [];
+    state.pending.forEach(function (item) {
+      if (item.id === id) {
+        if (item.previewUrl) { try { URL.revokeObjectURL(item.previewUrl); } catch (e) {} }
+      } else {
+        next.push(item);
+      }
+    });
+    state.pending = next;
+    renderPending();
+  }
+
+  function clearPending() {
+    state.pending.forEach(function (item) {
+      if (item.previewUrl) { try { URL.revokeObjectURL(item.previewUrl); } catch (e) {} }
+    });
+    state.pending = [];
+    renderPending();
+  }
+
+  function readFileAsDataUrl(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(String(reader.result || '')); };
+      reader.onerror = function () { reject(new Error('read_failed')); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function compressImage(file) {
+    return new Promise(function (resolve, reject) {
+      if (file.type === 'image/gif' && file.size <= 5 * 1024 * 1024) {
+        // 움직이는 GIF는 원본 그대로 올린다.
+        readFileAsDataUrl(file).then(function (dataUrl) {
+          resolve({ base64: String(dataUrl).split(',')[1] || '', mimeType: 'image/gif', filename: file.name || '사진.gif' });
+        }).catch(reject);
+        return;
+      }
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          if (!w || !h) { try { URL.revokeObjectURL(url); } catch (e0) {} reject(new Error('decode_failed')); return; }
+          var scale = Math.min(1, IMAGE_MAX_DIM / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * scale));
+          var ch = Math.max(1, Math.round(h * scale));
+          var canvas = document.createElement('canvas');
+          canvas.width = cw;
+          canvas.height = ch;
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          var dataUrl = canvas.toDataURL('image/jpeg', IMAGE_JPEG_QUALITY);
+          var base64 = String(dataUrl).split(',')[1] || '';
+          try { URL.revokeObjectURL(url); } catch (e1) {}
+          if (!base64) { reject(new Error('decode_failed')); return; }
+          var name = String(file.name || '사진').replace(/\.[A-Za-z0-9]+$/, '') + '.jpg';
+          resolve({ base64: base64, mimeType: 'image/jpeg', filename: name });
+        } catch (e) {
+          try { URL.revokeObjectURL(url); } catch (e2) {}
+          reject(e);
+        }
+      };
+      img.onerror = function () {
+        try { URL.revokeObjectURL(url); } catch (e) {}
+        reject(new Error('decode_failed'));
+      };
+      img.src = url;
+    });
+  }
+
+  function normalizeVideoMime(item) {
+    var t = String(item.mimeType || '').toLowerCase();
+    if (/^video\/(mp4|webm|quicktime|3gpp)$/.test(t)) return t;
+    var n = String(item.name || '').toLowerCase();
+    if (/\.webm$/.test(n)) return 'video/webm';
+    if (/\.mov$/.test(n)) return 'video/quicktime';
+    if (/\.3gp$/.test(n)) return 'video/3gpp';
+    return 'video/mp4';
+  }
+
+  function prepareUpload(item) {
+    if (item.kind === 'image') return compressImage(item.file);
+    if (item.size > MAX_VIDEO_BYTES) return Promise.reject(new Error('file_too_large'));
+    return readFileAsDataUrl(item.file).then(function (dataUrl) {
+      return {
+        base64: String(dataUrl).split(',')[1] || '',
+        mimeType: normalizeVideoMime(item),
+        filename: item.name
+      };
+    });
+  }
+
+  function uploadPrepared(prepared, sender) {
+    return fetch(API_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        key: state.roomKey,
+        action: 'upload',
+        sender: sender,
+        filename: prepared.filename,
+        mimeType: prepared.mimeType,
+        base64Data: prepared.base64
+      })
+    }).then(function (res) { return res.json(); });
   }
 
   /* ---------- 참여자 명단 ---------- */
@@ -2091,10 +3100,11 @@
   }
 
   function sendMessage() {
-    if (state.sending) return;
+    if (state.sending || state.uploading) return;
     var text = el.msgInput.value.trim();
-    if (!text) {
-      showChatError('보낼 메시지를 입력해 주세요.');
+    var hasPending = state.pending.length > 0;
+    if (!text && !hasPending) {
+      showChatError('보낼 메시지나 사진·영상을 추가해 주세요.');
       el.msgInput.focus();
       return;
     }
@@ -2105,15 +3115,41 @@
 
     state.sending = true;
     el.sendBtn.disabled = true;
+    el.attachBtn.disabled = true;
     showChatError('');
 
-    fetch(API_URL, {
-      method: 'POST',
-      redirect: 'follow',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ key: state.roomKey, sender: state.sender, text: text })
-    })
-      .then(function (res) { return res.json(); })
+    var pendingSnapshot = state.pending.slice();
+    var mediaList = [];
+    var chain = Promise.resolve();
+
+    if (pendingSnapshot.length) {
+      state.uploading = true;
+      el.sendBtn.textContent = '올리는 중';
+      renderPending();
+      pendingSnapshot.forEach(function (item, idx) {
+        chain = chain.then(function () {
+          el.pendingSummary.textContent = '첨부 ' + pendingSnapshot.length + '개 · 올리는 중... (' + (idx + 1) + '/' + pendingSnapshot.length + ')';
+          return prepareUpload(item)
+            .then(function (prepared) { return uploadPrepared(prepared, state.sender); })
+            .then(function (data) {
+              if (!data || data.ok !== true) {
+                if (data && data.error === 'unauthorized') { handleUnauthorized(); throw new Error('unauthorized'); }
+                throw new Error((data && data.error) || 'upload_failed');
+              }
+              mediaList.push(data.media);
+            });
+        });
+      });
+    }
+
+    chain.then(function () {
+      return fetch(API_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ key: state.roomKey, sender: state.sender, text: text, media: mediaList })
+      });
+    }).then(function (res) { return res.json(); })
       .then(function (data) {
         if (!data || data.ok !== true) {
           if (data && data.error === 'unauthorized') {
@@ -2124,14 +3160,26 @@
         }
         el.msgInput.value = '';
         autoGrow();
+        clearPending();
         return fetchMessages(false);
       })
-      .catch(function () {
-        showChatError('메시지를 보내지 못했어요. 다시 시도해 주세요.');
+      .catch(function (err) {
+        var code = (err && err.message) ? err.message : '';
+        if (code === 'unauthorized') return;
+        if (code === 'file_too_large') showChatError('영상이 너무 커요. 15MB 이하만 올릴 수 있어요.');
+        else if (code === 'invalid_type') showChatError('지원하지 않는 파일 형식이에요. (사진: JPG·PNG·GIF·WEBP, 영상: MP4·WEBM·MOV)');
+        else if (code === 'decode_failed') showChatError('이 사진은 변환하지 못했어요. 다른 사진(JPG·PNG)으로 올려 주세요.');
+        else if (code === 'too_many_media') showChatError('첨부는 한 번에 4개까지 보낼 수 있어요.');
+        else if (pendingSnapshot.length) showChatError('사진·영상을 올리지 못했어요. 잠시 후 다시 시도해 주세요.');
+        else showChatError('메시지를 보내지 못했어요. 다시 시도해 주세요.');
       })
       .finally(function () {
         state.sending = false;
+        state.uploading = false;
         el.sendBtn.disabled = false;
+        el.attachBtn.disabled = false;
+        el.sendBtn.textContent = '전송';
+        renderPending();
         el.msgInput.focus();
       });
   }
@@ -2218,6 +3266,8 @@
     state.lastRenderedSignature = null;
     state.lastLoadedAt = null;
     clearNewMessageNotice();
+    closeLightbox();
+    clearPending();
     try {
       localStorage.removeItem(STORAGE_SENDER);
       localStorage.removeItem(STORAGE_KEY);
@@ -2388,6 +3438,74 @@
     sendMessage();
   });
 
+  /* ---------- 사진·영상 첨부 이벤트 ---------- */
+  el.attachBtn.addEventListener('click', function () {
+    if (state.uploading) return;
+    el.fileInput.click();
+  });
+
+  el.fileInput.addEventListener('change', function () {
+    if (el.fileInput.files && el.fileInput.files.length) {
+      addPendingFiles(el.fileInput.files);
+    }
+    el.fileInput.value = '';
+  });
+
+  function hasDraggedFiles(ev) {
+    var dt = ev.dataTransfer;
+    if (!dt) return false;
+    if (dt.types) {
+      for (var i = 0; i < dt.types.length; i++) {
+        if (dt.types[i] === 'Files') return true;
+      }
+    }
+    return false;
+  }
+
+  el.chatMain.addEventListener('dragenter', function (ev) {
+    if (!state.roomKey || !hasDraggedFiles(ev)) return;
+    ev.preventDefault();
+    state.dragDepth++;
+    el.chatMain.classList.add('drag-over');
+  });
+  el.chatMain.addEventListener('dragover', function (ev) {
+    if (!state.roomKey || !hasDraggedFiles(ev)) return;
+    ev.preventDefault();
+    if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'copy';
+  });
+  el.chatMain.addEventListener('dragleave', function (ev) {
+    if (!state.roomKey) return;
+    state.dragDepth = Math.max(0, state.dragDepth - 1);
+    if (state.dragDepth === 0) el.chatMain.classList.remove('drag-over');
+  });
+  el.chatMain.addEventListener('drop', function (ev) {
+    if (!state.roomKey) return;
+    ev.preventDefault();
+    state.dragDepth = 0;
+    el.chatMain.classList.remove('drag-over');
+    var dt = ev.dataTransfer;
+    if (dt && dt.files && dt.files.length) addPendingFiles(dt.files);
+  });
+
+  document.addEventListener('paste', function (ev) {
+    if (!state.roomKey || state.uploading) return;
+    var cd = ev.clipboardData;
+    if (!cd || !cd.files || !cd.files.length) return;
+    var files = [];
+    for (var i = 0; i < cd.files.length; i++) {
+      var f = cd.files[i];
+      if (f && /^(image|video)\//.test(f.type || '')) files.push(f);
+    }
+    if (!files.length) return;
+    ev.preventDefault();
+    addPendingFiles(files);
+  });
+
+  el.lightboxClose.addEventListener('click', closeLightbox);
+  el.lightbox.addEventListener('click', function (ev) {
+    if (ev.target === el.lightbox) closeLightbox();
+  });
+
   el.msgInput.addEventListener('input', autoGrow);
   el.msgInput.addEventListener('keydown', function (ev) {
     if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) {
@@ -2397,8 +3515,9 @@
   });
 
   document.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape' && el.inviteModal.classList.contains('show')) {
-      closeInviteModal();
+    if (ev.key === 'Escape') {
+      if (el.lightbox.classList.contains('show')) closeLightbox();
+      else if (el.inviteModal.classList.contains('show')) closeInviteModal();
     }
   });
 
