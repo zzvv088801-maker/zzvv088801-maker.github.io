@@ -6,6 +6,13 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="googlebot" content="noindex, nofollow">
 <meta name="theme-color" content="#3b82f6">
+<link rel="manifest" href="/chat-manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/chat-icon-192.png">
+<link rel="apple-touch-icon" href="/chat-icon-512.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI 비밀방">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>💬 zz님과 AI 친구들 비밀 채팅방</title>
 <style>
   :root {
@@ -290,6 +297,54 @@
   .header-btn:active { background: #eef2f7; }
   .header-btn.icon-btn { width: 42px; padding: 0; font-size: 17px; }
   .header-btn.muted { opacity: .5; }
+  .header-btn.install-btn {
+    border-color: #bfdbfe;
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+  .header-btn.install-btn:active { background: #dbeafe; }
+  .header-btn.install-btn[hidden] { display: none; }
+
+  /* ---------- 홈 화면 추가 안내 ---------- */
+  .install-steps {
+    margin: 4px 0 12px;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .install-steps[hidden] { display: none; }
+  .install-steps li {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #f9fafb;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #1f2937;
+  }
+  .install-steps li b {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 800;
+    vertical-align: 1px;
+  }
+  .install-key {
+    display: inline-block;
+    padding: 0 6px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    font-weight: 800;
+    color: #1d4ed8;
+    white-space: nowrap;
+  }
 
   /* ---------- 상단 고정 공지 배너 ---------- */
   .pinned-banner {
@@ -1228,12 +1283,14 @@
     .chat-header-sync { display: none; }
     .header-btn { padding: 0 8px; font-size: 12px; }
     .header-btn.icon-btn { width: 36px; padding: 0; }
+    .header-btn.install-btn { padding: 0 6px; font-size: 11px; }
   }
   @media (max-width: 360px) {
     .sender-option span { font-size: 13px; }
     .chat-header-title { font-size: 13px; }
     .header-btn { padding: 0 7px; font-size: 11.5px; }
     .header-btn.icon-btn { width: 34px; padding: 0; }
+    .header-btn.install-btn { padding: 0 5px; font-size: 10.5px; }
   }
 </style>
 </head>
@@ -1279,6 +1336,7 @@
       </div>
       <button type="button" id="soundBtn" class="header-btn icon-btn" aria-label="알림음 끄기" title="새 메시지 알림음 켜기/끄기">🔔</button>
       <button type="button" id="refreshBtn" class="header-btn icon-btn" aria-label="새로고침" title="새로고침">↻</button>
+      <button type="button" id="installBtn" class="header-btn install-btn" aria-label="홈 화면에 앱처럼 추가" title="홈 화면에 앱처럼 추가">📲 홈추가</button>
       <button type="button" id="logoutBtn" class="header-btn" aria-label="로그아웃">로그아웃</button>
     </header>
 
@@ -1356,6 +1414,29 @@
       </div>
       <div id="invitedList" class="invited-list" aria-label="초대된 참여자 목록"></div>
       <p id="inviteFeedback" class="modal-feedback" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</div>
+
+<!-- 홈 화면 추가 안내 모달 -->
+<div id="installModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="installModalTitle" aria-hidden="true">
+  <div class="modal" role="document">
+    <div class="modal-head">
+      <h2 class="modal-title" id="installModalTitle">📲 홈 화면에 앱처럼 추가</h2>
+      <button type="button" id="installModalClose" class="modal-close" aria-label="홈 추가 안내 닫기">✕</button>
+    </div>
+    <div class="modal-section">
+      <p class="modal-desc">바탕화면에 아이콘이 생겨서, 아이콘을 한 번만 누르면 바로 이 채팅방으로 들어와요.</p>
+      <ol class="install-steps" id="installStepsAndroid">
+        <li><b>1단계</b>오른쪽 위 <span class="install-key">⋮</span> 메뉴를 누르세요.</li>
+        <li><b>2단계</b><span class="install-key">홈 화면에 추가</span> → <span class="install-key">설치</span>(또는 <span class="install-key">추가</span>)를 누르세요.</li>
+      </ol>
+      <ol class="install-steps" id="installStepsIos" hidden>
+        <li><b>1단계</b>공유 버튼 <span class="install-key">□↑</span>을 누르세요.</li>
+        <li><b>2단계</b><span class="install-key">홈 화면에 추가</span>를 누르세요.</li>
+      </ol>
+      <p class="modal-desc" id="installStandaloneNote" hidden>이미 홈 화면 아이콘(앱)으로 열고 있어요. 😊</p>
+      <button type="button" id="installModalOk" class="copy-btn" aria-label="확인">확인</button>
     </div>
   </div>
 </div>
@@ -1444,6 +1525,8 @@
     dragDepth: 0
   };
 
+  var deferredInstallPrompt = null;
+
   var el = {
     loginView: document.getElementById('loginView'),
     loginForm: document.getElementById('loginForm'),
@@ -1458,6 +1541,7 @@
     chatStatus: document.getElementById('chatStatus'),
     soundBtn: document.getElementById('soundBtn'),
     refreshBtn: document.getElementById('refreshBtn'),
+    installBtn: document.getElementById('installBtn'),
     logoutBtn: document.getElementById('logoutBtn'),
     pinnedBanner: document.getElementById('pinnedBanner'),
     pinnedText: document.getElementById('pinnedText'),
@@ -1490,7 +1574,13 @@
     inviteNameInput: document.getElementById('inviteNameInput'),
     addInviteBtn: document.getElementById('addInviteBtn'),
     invitedList: document.getElementById('invitedList'),
-    inviteFeedback: document.getElementById('inviteFeedback')
+    inviteFeedback: document.getElementById('inviteFeedback'),
+    installModal: document.getElementById('installModal'),
+    installModalClose: document.getElementById('installModalClose'),
+    installModalOk: document.getElementById('installModalOk'),
+    installStepsAndroid: document.getElementById('installStepsAndroid'),
+    installStepsIos: document.getElementById('installStepsIos'),
+    installStandaloneNote: document.getElementById('installStandaloneNote')
   };
 
   /* ---------- 유틸 ---------- */
@@ -2824,6 +2914,55 @@
     el.inviteModal.setAttribute('aria-hidden', 'true');
   }
 
+  /* ---------- 홈 화면에 추가(앱 아이콘) ---------- */
+  function isStandaloneMode() {
+    try {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+        || window.navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+
+  function isIosDevice() {
+    return /iphone|ipad|ipod/i.test(window.navigator.userAgent || '');
+  }
+
+  function updateInstallButton() {
+    if (!el.installBtn) return;
+    el.installBtn.hidden = isStandaloneMode();
+  }
+
+  function openInstallModal() {
+    var ios = isIosDevice();
+    el.installStepsAndroid.hidden = ios;
+    el.installStepsIos.hidden = !ios;
+    el.installStandaloneNote.hidden = !isStandaloneMode();
+    el.installModal.classList.add('show');
+    el.installModal.setAttribute('aria-hidden', 'false');
+    setTimeout(function () { el.installModalClose.focus(); }, 40);
+  }
+
+  function closeInstallModal() {
+    el.installModal.classList.remove('show');
+    el.installModal.setAttribute('aria-hidden', 'true');
+  }
+
+  function handleInstallClick() {
+    if (deferredInstallPrompt && typeof deferredInstallPrompt.prompt === 'function') {
+      var promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      try {
+        promptEvent.prompt();
+        if (promptEvent.userChoice && typeof promptEvent.userChoice.then === 'function') {
+          promptEvent.userChoice.then(function () { updateInstallButton(); }).catch(function () {});
+        }
+      } catch (e) {
+        openInstallModal();
+      }
+      return;
+    }
+    openInstallModal();
+  }
+
   function sendInviteNotify(target, btn) {
     if (state.inviteBusy || !state.roomKey) return;
     state.inviteBusy = true;
@@ -3367,6 +3506,31 @@
     logout(false);
   });
 
+  if (el.installBtn) {
+    el.installBtn.addEventListener('click', handleInstallClick);
+  }
+  el.installModalClose.addEventListener('click', closeInstallModal);
+  el.installModalOk.addEventListener('click', closeInstallModal);
+  el.installModal.addEventListener('click', function (ev) {
+    if (ev.target === el.installModal) closeInstallModal();
+  });
+
+  window.addEventListener('beforeinstallprompt', function (ev) {
+    ev.preventDefault();
+    deferredInstallPrompt = ev;
+    updateInstallButton();
+  });
+
+  window.addEventListener('appinstalled', function () {
+    deferredInstallPrompt = null;
+    updateInstallButton();
+  });
+
+  window.addEventListener('load', function () {
+    if (isStandaloneMode()) closeInstallModal();
+    updateInstallButton();
+  });
+
   el.soundBtn.addEventListener('click', function () {
     state.soundEnabled = !state.soundEnabled;
     try { localStorage.setItem(STORAGE_SOUND, state.soundEnabled ? 'on' : 'off'); } catch (e) {}
@@ -3501,6 +3665,7 @@
     if (ev.key === 'Escape') {
       if (el.lightbox.classList.contains('show')) closeLightbox();
       else if (el.inviteModal.classList.contains('show')) closeInviteModal();
+      else if (el.installModal.classList.contains('show')) closeInstallModal();
     }
   });
 
@@ -3531,6 +3696,7 @@
   applyParticipantPanelState();
   applyQueryName();
   loadSoundPref();
+  updateInstallButton();
 
   // URL에 key가 있으면 비밀번호 입력칸에 채워 자동으로 입장한다 (저장된 세션보다 우선)
   var queryKeyEntering = autoEnterFromQueryKey();
