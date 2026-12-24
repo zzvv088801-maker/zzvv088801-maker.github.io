@@ -1849,9 +1849,10 @@ Object.keys(ITEM_INFO).forEach(function (key) {
         list.forEach(function (p) { photos.push(p); });
         renderPhotos();
         var broken = list.filter(function (p) { return !p.src; }).length;
-        var msg = photoCount.textContent + (skipped > 0 ? ' (최대 ' + MAX_PHOTOS + '장까지라서 ' + take.length + '장만 추가했어요)' : '');
-        if (broken > 0) msg += ' · 미리보기를 만들지 못한 사진은 문자로 직접 첨부해 주세요.';
-        showPhotoNote(msg);
+        var notes = [];
+        if (skipped > 0) notes.push('최대 ' + MAX_PHOTOS + '장까지라서 ' + take.length + '장만 추가했어요.');
+        if (broken > 0) notes.push('미리보기를 만들지 못한 사진은 문자로 직접 첨부해 주세요.');
+        showPhotoNote(notes.join(' '));
       });
     });
   }
