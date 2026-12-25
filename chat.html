@@ -4276,7 +4276,7 @@
         renderParticipants();
         renderPinnedBanner();
         updateStatus();
-        if (Date.now() - state.lastResourcesAt > 12000) fetchResources(true);
+        if (Date.now() - state.lastResourcesAt > ((el.resourceModal && el.resourceModal.classList.contains('show')) ? 5000 : 12000)) fetchResources(true);
         if (fresh.length) notifyNewMessages(fresh);
 
         if (showFeedback) {
