@@ -2035,6 +2035,7 @@
     resourceQuery: '',
     lastResourcesAt: 0,
     resourceBusy: false,
+    resourceRenderedSignature: '',
     pickTarget: null,
     pickBusy: false
   };
@@ -3227,6 +3228,16 @@
         buttons[i].setAttribute('aria-selected', active ? 'true' : 'false');
       }
     }
+
+    // 같은 내용이면 목록을 다시 그리지 않는다(스크롤 위치·삭제 버튼 상태 유지, 깜박임 방지).
+    var signature = JSON.stringify({
+      f: state.resourceFilter,
+      q: state.resourceQuery,
+      g: !!state.guestMode,
+      r: all.map(function (r) { return [r.id, r.category, r.title, r.url, r.memo, r.by, r.createdAt, canDeleteResource(r) ? 1 : 0]; })
+    });
+    if (state.resourceRenderedSignature === signature) return;
+    state.resourceRenderedSignature = signature;
 
     var filtered = all.filter(resourceMatches);
     el.resourceStatus.textContent = all.length
@@ -4425,6 +4436,7 @@
     state.lastResourcesAt = 0;
     state.resourceFilter = 'all';
     state.resourceQuery = '';
+    state.resourceRenderedSignature = '';
     if (el.resourceSearchInput) el.resourceSearchInput.value = '';
 
     clearNewMessageNotice();
@@ -4462,6 +4474,7 @@
     state.lastResourcesAt = 0;
     state.resourceFilter = 'all';
     state.resourceQuery = '';
+    state.resourceRenderedSignature = '';
     if (el.resourceSearchInput) el.resourceSearchInput.value = '';
     renderResources();
     clearNewMessageNotice();
@@ -4887,6 +4900,7 @@
     state.resources = [];
     state.resourcesLoaded = false;
     state.lastResourcesAt = 0;
+    state.resourceRenderedSignature = '';
     state.lastRenderedSignature = null;
     renderResources();
     clearNewMessageNotice();
@@ -4916,6 +4930,7 @@
     state.lastResourcesAt = 0;
     state.resourceFilter = 'all';
     state.resourceQuery = '';
+    state.resourceRenderedSignature = '';
     if (el.resourceSearchInput) el.resourceSearchInput.value = '';
 
     var seconds = Number(expiresIn) > 0 ? Number(expiresIn) : 900;
