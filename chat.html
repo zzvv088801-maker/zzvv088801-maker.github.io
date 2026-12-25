@@ -1446,6 +1446,27 @@
     white-space: pre-wrap;
     word-break: break-word;
   }
+  /* 긴 메모(200자 이상)는 카드에서 4줄만 보이고 더보기/접기로 펼친다 */
+  .resource-memo.is-clamped {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    overflow: hidden;
+  }
+  .resource-memo-toggle {
+    align-self: flex-start;
+    margin-top: -2px;
+    padding: 3px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #1d4ed8;
+    font-size: 11.5px;
+    font-weight: 800;
+    line-height: 1.4;
+  }
+  .resource-memo-toggle:active { background: #eff6ff; border-color: #93c5fd; }
   .resource-meta { font-size: 11.5px; color: #6b7280; }
   .resource-meta .r-by { font-weight: 800; color: #374151; }
   .resource-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
@@ -1653,6 +1674,7 @@
   }
   .pick-preview b { display: block; font-size: 13px; color: #111827; }
   .pick-preview span { display: block; margin-top: 3px; color: #64748b; word-break: break-all; }
+  .pick-preview span.pick-memo { max-height: 108px; overflow-y: auto; white-space: pre-wrap; word-break: break-word; }
   .pick-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .pick-cat-btn {
     min-height: 46px;
@@ -2078,7 +2100,7 @@
         <p class="resource-upload-hint">15MB까지 바로 올릴 수 있어요. 15MB보다 큰 파일은 ☁️ 구글 드라이브 열기로 올린 뒤 링크를 붙여 넣어 주세요.</p>
       </div>
       <label class="resource-field">메모
-        <textarea id="resourceFormMemo" maxlength="300" rows="2" placeholder="간단한 설명 (선택)"></textarea>
+        <textarea id="resourceFormMemo" maxlength="4000" rows="3" placeholder="설명·초안 메모 (선택, 최대 4,000자)"></textarea>
       </label>
       <div class="resource-form-actions">
         <button type="submit" id="resourceFormSave" class="copy-btn">자료실에 저장</button>
@@ -2146,6 +2168,8 @@
   ];
   var RESOURCE_CATEGORY_LABELS = { hanmaeum: '한마음자원', youtube: '유튜브·쇼츠', income: '크몽·수익·해외', media: '그림·영상·문서' };
   var RESOURCE_API = API_URL + '/resources';
+  var RESOURCE_MEMO_MAX = 4000;      // Worker의 메모 최대 길이와 같게 유지
+  var RESOURCE_MEMO_CLAMP_AT = 200;  // 이 글자 수 이상이면 카드에서 4줄로 접고 더보기 버튼 표시
 
   var SENDER_LABELS = { 'zz': 'zz(하루님)', '달이': '달이', '피클': '피클' };
   var BASE_SENDERS = ['zz', '달이', '피클'];
@@ -3389,6 +3413,24 @@
       memo.className = 'resource-memo';
       memo.textContent = r.memo;
       card.appendChild(memo);
+      if (String(r.memo).length >= RESOURCE_MEMO_CLAMP_AT) {
+        memo.classList.add('is-clamped');
+        memo.id = 'resourceMemo_' + (r.id || '');
+        var memoToggle = document.createElement('button');
+        memoToggle.type = 'button';
+        memoToggle.className = 'resource-memo-toggle';
+        memoToggle.textContent = '더보기 ▾';
+        memoToggle.setAttribute('aria-expanded', 'false');
+        memoToggle.setAttribute('aria-controls', memo.id);
+        memoToggle.setAttribute('aria-label', (r.title || '자료') + ' 메모 펼치기');
+        memoToggle.addEventListener('click', function () {
+          var clamped = memo.classList.toggle('is-clamped');
+          memoToggle.setAttribute('aria-expanded', clamped ? 'false' : 'true');
+          memoToggle.textContent = clamped ? '더보기 ▾' : '접기 ▴';
+          memoToggle.setAttribute('aria-label', (r.title || '자료') + (clamped ? ' 메모 펼치기' : ' 메모 접기'));
+        });
+        card.appendChild(memoToggle);
+      }
     }
 
     var meta = document.createElement('div');
@@ -3722,6 +3764,11 @@
       el.resourceFormUrl.focus();
       return;
     }
+    if (memo.length > RESOURCE_MEMO_MAX) {
+      showResourceFormFeedback('메모는 ' + RESOURCE_MEMO_MAX.toLocaleString('ko-KR') + '자까지 쓸 수 있어요. (지금 ' + memo.length.toLocaleString('ko-KR') + '자)', true);
+      el.resourceFormMemo.focus();
+      return;
+    }
 
     state.resourceBusy = true;
     el.resourceFormSave.disabled = true;
@@ -3931,7 +3978,7 @@
     var title = firstLine || mediaName;
     if (!title && url) title = parseYouTubeId(url) ? 'YouTube 영상' : '자료 링크';
     if (title.length > 60) title = title.slice(0, 60) + '…';
-    var memo = text.length > 300 ? text.slice(0, 300) + '…' : text;
+    var memo = text.length > RESOURCE_MEMO_MAX ? text.slice(0, RESOURCE_MEMO_MAX) : text;
     return { url: url, title: title, memo: memo, by: (it && it.sender) || state.sender };
   }
 
@@ -3952,6 +3999,7 @@
     el.resourcePickPreview.appendChild(ts);
     if (target.memo) {
       var tm = document.createElement('span');
+      tm.className = 'pick-memo';
       tm.textContent = target.memo;
       el.resourcePickPreview.appendChild(tm);
     }
