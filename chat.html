@@ -1292,6 +1292,82 @@
     .header-btn.icon-btn { width: 34px; padding: 0; }
     .header-btn.install-btn { padding: 0 5px; font-size: 10.5px; }
   }
+
+  /* ---------- 구경 전용 일회용 링크 모드 ---------- */
+  #guestErrorView {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 24px 18px;
+    overflow-y: auto;
+  }
+  .guest-error-card { text-align: center; }
+  .guest-error-icon { font-size: 40px; line-height: 1; margin-bottom: 10px; }
+  .guest-error-text {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.5;
+    color: #b45309;
+    word-break: keep-all;
+  }
+  .guest-error-hint {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+    word-break: keep-all;
+  }
+  .guest-banner {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
+    background: #fef3c7;
+    border-bottom: 1px solid #fcd34d;
+    color: #92400e;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    word-break: keep-all;
+    z-index: 6;
+  }
+  .guest-banner[hidden] { display: none; }
+  .guest-banner-text { flex: 1; min-width: 0; }
+  .guest-banner-time {
+    flex: none;
+    padding: 3px 8px;
+    border: 1px solid #fcd34d;
+    border-radius: 999px;
+    background: #ffffff;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .guest-expired-notice {
+    margin: 12px 12px 0;
+    padding: 12px 14px;
+    border: 1px solid #fca5a5;
+    border-radius: 12px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.5;
+    word-break: keep-all;
+    text-align: center;
+  }
+  .guest-expired-notice[hidden] { display: none; }
+  body.guest-mode .compose,
+  body.guest-mode #pendingBar,
+  body.guest-mode #inviteBtn,
+  body.guest-mode #logoutBtn,
+  body.guest-mode #soundBtn,
+  body.guest-mode #installBtn,
+  body.guest-mode #unpinBtn,
+  body.guest-mode #newMsgBadge { display: none !important; }
 </style>
 </head>
 <body>
@@ -1326,8 +1402,23 @@
     </div>
   </section>
 
+  <!-- 구경 전용 링크 안내 화면 (일회용 링크가 이미 사용됐거나 만료됐을 때) -->
+  <section id="guestErrorView" aria-label="구경 전용 링크 안내" style="display:none">
+    <div class="login-card guest-error-card">
+      <div class="guest-error-icon" aria-hidden="true">👀</div>
+      <h1 class="login-title">구경 전용 링크</h1>
+      <p id="guestErrorText" class="guest-error-text" role="alert">이미 사용되었거나 만료된 구경 링크예요.</p>
+      <p class="guest-error-hint">구경 링크는 일회용이에요. 한 번 들어가면 15분 동안만 볼 수 있고, 다시 열면 볼 수 없어요. 새 링크가 필요하면 방 주인에게 요청해 주세요.</p>
+    </div>
+  </section>
+
   <!-- 채팅 화면 -->
   <section id="chatView" aria-label="비밀 채팅방">
+    <div id="guestBanner" class="guest-banner" role="note" aria-label="구경 전용 안내" hidden>
+      <span id="guestBannerText" class="guest-banner-text">👀 구경 전용 (읽기만 가능 · 15분 뒤 자동 종료)</span>
+      <span id="guestTimeLeft" class="guest-banner-time">15:00</span>
+    </div>
+
     <header class="chat-header">
       <div class="chat-header-info">
         <h1 class="chat-header-title">💬 zz님과 AI 친구들 비밀 채팅방</h1>
@@ -1358,6 +1449,10 @@
 
       <div class="chat-main">
         <p id="chatError" class="chat-error" role="alert" aria-live="polite"></p>
+
+        <div id="guestExpiredNotice" class="guest-expired-notice" role="status" aria-live="polite" hidden>
+          ⏰ 구경 시간이 끝났어요 (15분 만료). 이 구경 링크는 일회용이라 다시 열어도 볼 수 없어요.
+        </div>
 
         <main id="messages" role="log" aria-label="채팅 메시지 목록" aria-live="polite"></main>
 
@@ -1403,6 +1498,14 @@
       <p class="modal-desc">지금 로그인한 비밀번호를 함께 넣어 초대 문구를 만들어요. 카카오톡·문자에 붙여넣어 보내세요. (미리보기에서는 비밀번호를 가려 둡니다)</p>
       <button type="button" id="copyInviteBtn" class="copy-btn" aria-label="초대 문구 복사">📋 초대 문구 복사</button>
       <div id="inviteTextPreview" class="copy-preview" aria-label="초대 문구 미리보기"></div>
+    </div>
+
+    <div class="modal-section">
+      <p class="modal-label">👀 구경 전용 일회용 링크 만들기</p>
+      <p class="modal-desc">비밀번호 없이 이 대화방을 <b>읽기만</b> 할 수 있는 1회용 링크를 만들어요. 한 번 들어가면 15분 동안만 볼 수 있고, 다시 열면 막혀요. (24시간 안에 안 쓰면 자동 만료)</p>
+      <button type="button" id="createGuestBtn" class="copy-btn" aria-label="구경 전용 일회용 링크 만들기">👀 구경 전용 일회용 링크 만들기</button>
+      <div id="guestLinkPreview" class="copy-preview" aria-label="구경 전용 링크 미리보기" hidden></div>
+      <p id="guestFeedback" class="modal-feedback" role="status" aria-live="polite"></p>
     </div>
 
     <div class="modal-section">
@@ -1522,7 +1625,13 @@
     audioCtx: null,
     pending: [],
     uploading: false,
-    dragDepth: 0
+    dragDepth: 0,
+    guestMode: false,
+    guestSession: null,
+    guestExpiresIn: 900,
+    guestExpiresAt: 0,
+    guestTimer: null,
+    guestBusy: false
   };
 
   var deferredInstallPrompt = null;
@@ -1580,7 +1689,16 @@
     installModalOk: document.getElementById('installModalOk'),
     installStepsAndroid: document.getElementById('installStepsAndroid'),
     installStepsIos: document.getElementById('installStepsIos'),
-    installStandaloneNote: document.getElementById('installStandaloneNote')
+    installStandaloneNote: document.getElementById('installStandaloneNote'),
+    guestErrorView: document.getElementById('guestErrorView'),
+    guestErrorText: document.getElementById('guestErrorText'),
+    guestBanner: document.getElementById('guestBanner'),
+    guestBannerText: document.getElementById('guestBannerText'),
+    guestTimeLeft: document.getElementById('guestTimeLeft'),
+    guestExpiredNotice: document.getElementById('guestExpiredNotice'),
+    createGuestBtn: document.getElementById('createGuestBtn'),
+    guestLinkPreview: document.getElementById('guestLinkPreview'),
+    guestFeedback: document.getElementById('guestFeedback')
   };
 
   /* ---------- 유틸 ---------- */
@@ -1891,10 +2009,12 @@
       });
       var changed = cleaned.join('|') !== state.invited.join('|');
       state.invited = cleaned;
-      saveInvitedCache(cleaned);
-      if (changed) renderLoginSenderOptions();
-      if (state.queryName && normalizeName(el.customSenderInput.value) === state.queryName && getLoginNames().indexOf(state.queryName) !== -1) {
-        setSelectedSender(state.queryName);
+      if (!state.guestMode) {
+        saveInvitedCache(cleaned);
+        if (changed) renderLoginSenderOptions();
+        if (state.queryName && normalizeName(el.customSenderInput.value) === state.queryName && getLoginNames().indexOf(state.queryName) !== -1) {
+          setSelectedSender(state.queryName);
+        }
       }
     }
   }
@@ -2025,24 +2145,27 @@
       timeEl.textContent = formatKstTime(date);
 
       var isPinned = pinnedId && pinnedId === it.id;
-      var pinBtn = document.createElement('button');
-      pinBtn.type = 'button';
-      pinBtn.className = 'pin-btn' + (isPinned ? ' active' : '');
-      pinBtn.textContent = '📌';
-      if (isPinned) {
-        pinBtn.disabled = true;
-        pinBtn.setAttribute('aria-label', labelFor(sender) + ' 메시지가 공지로 고정되어 있어요');
-        pinBtn.title = '공지로 고정됨';
-      } else {
-        pinBtn.setAttribute('aria-label', labelFor(sender) + ' 메시지를 공지로 고정');
-        pinBtn.title = '이 메시지를 공지로 고정';
-        pinBtn.addEventListener('click', function () { pinMessage(it.id); });
+      var pinBtn = null;
+      if (!state.guestMode) {
+        pinBtn = document.createElement('button');
+        pinBtn.type = 'button';
+        pinBtn.className = 'pin-btn' + (isPinned ? ' active' : '');
+        pinBtn.textContent = '📌';
+        if (isPinned) {
+          pinBtn.disabled = true;
+          pinBtn.setAttribute('aria-label', labelFor(sender) + ' 메시지가 공지로 고정되어 있어요');
+          pinBtn.title = '공지로 고정됨';
+        } else {
+          pinBtn.setAttribute('aria-label', labelFor(sender) + ' 메시지를 공지로 고정');
+          pinBtn.title = '이 메시지를 공지로 고정';
+          pinBtn.addEventListener('click', function () { pinMessage(it.id); });
+        }
       }
 
       if (mine) {
         row.appendChild(timeEl);
         row.appendChild(col);
-        row.appendChild(pinBtn);
+        if (pinBtn) row.appendChild(pinBtn);
       } else {
         var avatar = document.createElement('div');
         avatar.className = 'msg-avatar';
@@ -2052,7 +2175,7 @@
         row.appendChild(avatar);
         row.appendChild(col);
         row.appendChild(timeEl);
-        row.appendChild(pinBtn);
+        if (pinBtn) row.appendChild(pinBtn);
       }
       frag.appendChild(row);
     });
@@ -2740,11 +2863,13 @@
       return;
     }
     el.pinnedBanner.hidden = false;
+    el.unpinBtn.hidden = !!state.guestMode;
     el.pinnedText.textContent = labelFor(p.sender || '') + ': ' + p.text;
     el.pinnedText.setAttribute('title', p.text);
   }
 
   function pinMessage(messageId) {
+    if (state.guestMode) return;
     if (!messageId || state.pinBusy || !state.roomKey) return;
     state.pinBusy = true;
     fetch(API_URL, {
@@ -2777,6 +2902,7 @@
   }
 
   function unpinNotice() {
+    if (state.guestMode) return;
     if (!state.pinned || state.pinBusy || !state.roomKey) return;
     state.pinBusy = true;
     el.unpinBtn.disabled = true;
@@ -2897,7 +3023,7 @@
   }
 
   function openInviteModal() {
-    if (!state.sender) return;
+    if (state.guestMode || !state.sender) return;
     state.inviteReveal = false;
     showInviteFeedback('', false);
     el.inviteNameInput.value = '';
@@ -2964,6 +3090,7 @@
   }
 
   function sendInviteNotify(target, btn) {
+    if (state.guestMode) return;
     if (state.inviteBusy || !state.roomKey) return;
     state.inviteBusy = true;
     if (btn) { btn.disabled = true; btn.textContent = '남기는 중...'; }
@@ -2999,6 +3126,7 @@
   }
 
   function addInvitedName() {
+    if (state.guestMode) return;
     if (state.inviteBusy || !state.roomKey) return;
     var name = el.inviteNameInput.value.trim().replace(/\s+/g, ' ');
     if (!name) {
@@ -3168,14 +3296,16 @@
   }
 
   function fetchMessages(showFeedback) {
-    if (!state.roomKey || state.fetching) return Promise.resolve();
+    if ((!state.roomKey && !state.guestSession) || state.fetching) return Promise.resolve();
     state.fetching = true;
 
     if (showFeedback) el.refreshBtn.disabled = true;
 
-    var url = API_URL + '?key=' + encodeURIComponent(state.roomKey)
-      + '&viewer=' + encodeURIComponent(state.sender || '')
-      + '&t=' + Date.now();
+    var url = state.guestMode
+      ? API_URL + '?guest_session=' + encodeURIComponent(state.guestSession || '') + '&t=' + Date.now()
+      : API_URL + '?key=' + encodeURIComponent(state.roomKey)
+        + '&viewer=' + encodeURIComponent(state.sender || '')
+        + '&t=' + Date.now();
 
     return fetch(url, { method: 'GET', cache: 'no-store', redirect: 'follow' })
       .then(function (res) { return res.json(); })
@@ -3183,6 +3313,10 @@
         if (!data || data.ok !== true) {
           if (data && data.error === 'unauthorized') {
             handleUnauthorized();
+            return;
+          }
+          if (data && data.error === 'guest_expired') {
+            handleGuestExpired();
             return;
           }
           throw new Error((data && data.error) || 'fetch_failed');
@@ -3222,6 +3356,7 @@
   }
 
   function sendMessage() {
+    if (state.guestMode) return;
     if (state.sending || state.uploading) return;
     var text = el.msgInput.value.trim();
     var hasPending = state.pending.length > 0;
@@ -3542,6 +3677,10 @@
     openInviteModal();
   });
 
+  if (el.createGuestBtn) {
+    el.createGuestBtn.addEventListener('click', createGuestLink);
+  }
+
   el.inviteModalClose.addEventListener('click', closeInviteModal);
 
   el.inviteModal.addEventListener('click', function (ev) {
@@ -3676,7 +3815,7 @@
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) {
       clearNewMessageNotice();
-      if (state.roomKey) fetchMessages(false);
+      if (state.roomKey || state.guestSession) fetchMessages(false);
     }
   });
 
@@ -3690,7 +3829,193 @@
     events.forEach(function (name) { document.addEventListener(name, unlock, { passive: true }); });
   })();
 
+  /* ---------- 구경 전용 일회용 링크(guest) ---------- */
+  function takeGuestTokenFromUrl() {
+    var token = '';
+    try {
+      var url = new URL(window.location.href);
+      token = String(url.searchParams.get('guest') || '').trim();
+      if (!token) return '';
+      url.searchParams.delete('guest');
+      var qs = url.searchParams.toString();
+      history.replaceState(null, '', url.pathname + (qs ? '?' + qs : '') + url.hash);
+    } catch (e) { return ''; }
+    return token;
+  }
+
+  function showGuestError(msg) {
+    el.loginView.style.display = 'none';
+    el.chatView.classList.remove('active');
+    el.guestErrorView.style.display = 'flex';
+    el.guestErrorText.textContent = msg || '이미 사용되었거나 만료된 구경 링크예요.';
+  }
+
+  function startGuestFlow(token) {
+    el.loginView.style.display = 'none';
+    el.chatView.classList.remove('active');
+    el.guestErrorView.style.display = 'flex';
+    el.guestErrorText.textContent = '구경 링크를 확인하는 중이에요...';
+
+    fetch(API_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'redeem_guest', token: token })
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (data && data.ok === true && data.session) {
+          enterGuestChat(data.session, data.expiresIn);
+        } else {
+          showGuestError('이미 사용되었거나 만료된 구경 링크예요.');
+        }
+      })
+      .catch(function () {
+        showGuestError('구경 링크를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.');
+      });
+  }
+
+  function stopGuestCountdown() {
+    if (state.guestTimer) {
+      clearInterval(state.guestTimer);
+      state.guestTimer = null;
+    }
+  }
+
+  function updateGuestCountdown() {
+    if (!state.guestMode || !state.guestExpiresAt) return;
+    var remain = Math.max(0, Math.ceil((state.guestExpiresAt - Date.now()) / 1000));
+    var mins = Math.floor(remain / 60);
+    var secs = remain % 60;
+    el.guestTimeLeft.textContent = mins + ':' + pad2(secs);
+    if (remain <= 0) handleGuestExpired();
+  }
+
+  function startGuestCountdown() {
+    stopGuestCountdown();
+    state.guestTimer = setInterval(updateGuestCountdown, 1000);
+  }
+
+  function handleGuestExpired() {
+    if (!state.guestMode) return;
+    stopTimer();
+    stopGuestCountdown();
+    state.guestSession = null;
+    state.guestExpiresAt = 0;
+    state.messages = [];
+    state.notices = [];
+    state.pinned = null;
+    state.lastRenderedSignature = null;
+    clearNewMessageNotice();
+    el.messages.textContent = '';
+    el.pinnedBanner.hidden = true;
+    el.guestBanner.hidden = true;
+    el.guestExpiredNotice.hidden = false;
+    el.chatStatus.textContent = '구경 시간 종료';
+    showChatError('');
+  }
+
+  function enterGuestChat(session, expiresIn) {
+    state.guestMode = true;
+    state.guestSession = session;
+    state.sender = null;
+    state.roomKey = null;
+    state.messages = [];
+    state.notices = [];
+    state.pinned = null;
+    state.participants = [];
+    state.knownIds = null;
+    state.lastRenderedSignature = null;
+    state.lastLoadedAt = null;
+    state.soundEnabled = false;
+
+    var seconds = Number(expiresIn) > 0 ? Number(expiresIn) : 900;
+    state.guestExpiresIn = seconds;
+    state.guestExpiresAt = Date.now() + seconds * 1000;
+
+    clearNewMessageNotice();
+    el.guestErrorView.style.display = 'none';
+    el.loginView.style.display = 'none';
+    el.chatView.classList.add('active');
+    document.body.classList.add('guest-mode');
+    el.guestBanner.hidden = false;
+    el.guestExpiredNotice.hidden = true;
+    el.guestBannerText.textContent = '👀 구경 전용 (읽기만 가능 · ' + Math.round(seconds / 60) + '분 뒤 자동 종료)';
+    el.chatStatus.textContent = '불러오는 중...';
+    el.messages.textContent = '';
+    showChatError('');
+    renderPinnedBanner();
+    renderParticipants();
+    updateStatus();
+    updateGuestCountdown();
+    startGuestCountdown();
+
+    fetchMessages(false).then(function () {
+      if (state.guestSession) startTimer();
+    });
+  }
+
+  function showGuestFeedback(msg, isError) {
+    el.guestFeedback.textContent = msg || '';
+    el.guestFeedback.classList.toggle('error', !!isError);
+  }
+
+  function createGuestLink() {
+    if (state.guestBusy || state.guestMode || !state.roomKey) return;
+    state.guestBusy = true;
+    el.createGuestBtn.disabled = true;
+    el.createGuestBtn.textContent = '만드는 중...';
+    showGuestFeedback('', false);
+
+    fetch(API_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'create_guest', key: state.roomKey, ttlMinutes: 15 })
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (!data || data.ok !== true) {
+          if (data && data.error === 'unauthorized') { handleUnauthorized(); return; }
+          throw new Error((data && data.error) || 'create_guest_failed');
+        }
+        var link = PAGE_URL + '?guest=' + encodeURIComponent(data.token);
+        el.guestLinkPreview.textContent = link;
+        el.guestLinkPreview.hidden = false;
+        return copyTextToClipboard(link).then(function (ok) {
+          if (ok) {
+            showGuestFeedback('구경 전용 일회용 링크를 만들었어요. 복사됐어요! 친구에게 붙여넣어 보내세요. (1회 접속 15분 구경 · 24시간 안에 안 쓰면 만료)', false);
+            el.createGuestBtn.textContent = '✓ 복사 완료';
+            setTimeout(function () {
+              if (!el.createGuestBtn.disabled) el.createGuestBtn.textContent = '👀 구경 전용 일회용 링크 만들기';
+            }, 2200);
+          } else {
+            showGuestFeedback('링크를 만들었어요. 자동 복사가 안 됐으니 아래 링크를 길게 눌러 복사해 주세요.', true);
+          }
+        });
+      })
+      .catch(function () {
+        showGuestFeedback('구경 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.', true);
+      })
+      .finally(function () {
+        state.guestBusy = false;
+        el.createGuestBtn.disabled = false;
+        if (el.createGuestBtn.textContent === '만드는 중...') el.createGuestBtn.textContent = '👀 구경 전용 일회용 링크 만들기';
+      });
+  }
+
   /* ---------- 초기화 ---------- */
+  // ?guest=토큰 링크로 들어온 경우: 주소창에서 토큰을 즉시 지우고 구경 전용 흐름만 탄다.
+  // (저장된 로그인 정보로 자동 입장하지 않고, localStorage에도 아무것도 저장하지 않는다)
+  var guestTokenFromUrl = takeGuestTokenFromUrl();
+  if (guestTokenFromUrl) {
+    state.invited = loadInvitedCache();
+    applyParticipantPanelState();
+    updateInstallButton();
+    startGuestFlow(guestTokenFromUrl);
+    return;
+  }
+
   state.invited = loadInvitedCache();
   renderLoginSenderOptions();
   applyParticipantPanelState();
