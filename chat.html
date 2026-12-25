@@ -1280,10 +1280,11 @@
     display: flex;
     gap: 6px;
     overflow-x: auto;
-    margin: 10px -2px 0;
+    margin: 8px -2px 0;
     padding: 2px;
     -webkit-overflow-scrolling: touch;
   }
+  .resource-tabs[hidden] { display: none; }
   .resource-tab {
     flex: none;
     height: 32px;
@@ -1353,6 +1354,7 @@
     color: var(--muted);
   }
   .resource-list { display: flex; flex-direction: column; gap: 10px; }
+  .resource-list[hidden] { display: none; }
   .resource-card {
     display: flex;
     flex-direction: column;
@@ -1468,6 +1470,149 @@
     line-height: 1.6;
     color: var(--muted);
   }
+
+  /* ---------- 📁 자료실 v2: 폴더 보기·파일 올리기·고정·수정 ---------- */
+  .resource-view-toggle { display: flex; gap: 6px; margin-top: 10px; }
+  .resource-view-btn {
+    flex: 1;
+    height: 36px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: #fff;
+    color: #374151;
+    font-size: 12.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .resource-view-btn.active {
+    background: #fef3c7;
+    border-color: #fcd34d;
+    color: #92400e;
+  }
+  .resource-folder-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 2px;
+  }
+  .resource-folder-head[hidden] { display: none; }
+  .resource-back-btn {
+    flex: none;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    background: #f9fafb;
+    color: #374151;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .resource-folder-title { margin: 0; font-size: 15px; font-weight: 800; color: #111827; }
+  .resource-folder-count { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .resource-folders {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: 8px;
+  }
+  .resource-folders[hidden] { display: none; }
+  .resource-folder-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+    padding: 12px 11px 11px;
+    border: 1px solid #fde68a;
+    border-radius: 16px;
+    background: #fffbeb;
+    color: #92400e;
+    text-align: left;
+    box-shadow: 0 1px 3px rgba(0,0,0,.05);
+  }
+  .resource-folder-card:active { background: #fef3c7; }
+  .resource-folder-icon { font-size: 26px; line-height: 1; }
+  .resource-folder-name { font-size: 13.5px; font-weight: 800; color: #111827; word-break: keep-all; line-height: 1.3; }
+  .resource-folder-meta { font-size: 11.5px; font-weight: 800; color: #92400e; }
+  .resource-folder-summary {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #6b7280;
+    overflow-wrap: anywhere;
+  }
+  .resource-badges { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; }
+  .resource-pin-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 10.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .resource-card.is-pinned { border-color: #fcd34d; background: #fffdf5; }
+  .resource-pin,
+  .resource-copy,
+  .resource-edit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 0 10px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #f9fafb;
+    color: #374151;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .resource-pin.on { border-color: #fcd34d; background: #fffbeb; color: #92400e; }
+  .resource-edit { border-color: #ddd6fe; background: #f5f3ff; color: #5b21b6; }
+  .resource-pin:disabled, .resource-copy:disabled, .resource-edit:disabled { opacity: .55; }
+  .resource-form-mode { margin: 0; font-size: 12.5px; font-weight: 800; color: #1d4ed8; }
+  .resource-form-mode[hidden] { display: none; }
+  .resource-url-row { display: flex; align-items: stretch; gap: 6px; }
+  .resource-url-row input { flex: 1; min-width: 0; }
+  .resource-drive-link {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 9px;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 11.5px;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .resource-upload-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .resource-upload-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #fff;
+    color: #1f2937;
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+  .resource-upload-btn:disabled { opacity: .6; }
+  .resource-upload-hint { margin: 0; font-size: 11px; line-height: 1.45; color: #6b7280; }
 
   /* ---------- 메시지 머리말: 이름 옆 📁 담기 ---------- */
   .msg-head {
@@ -1605,6 +1750,15 @@
     .resource-btn { height: 34px; padding: 0 8px; font-size: 11.5px; }
     .invite-btn { padding: 0 9px; font-size: 12px; }
     .resource-tab { height: 30px; padding: 0 10px; font-size: 11.5px; }
+    .resource-view-btn { height: 33px; font-size: 12px; }
+    .resource-folder-card { padding: 10px 9px; border-radius: 14px; }
+    .resource-folder-icon { font-size: 22px; }
+    .resource-folder-name { font-size: 12.5px; }
+    .resource-open, .resource-view { min-height: 32px; padding: 0 9px; font-size: 11.5px; }
+    .resource-pin, .resource-copy, .resource-edit { min-height: 32px; padding: 0 9px; font-size: 11.5px; }
+    .resource-url-row { flex-direction: column; }
+    .resource-drive-link { min-height: 36px; }
+    .resource-form-actions .copy-btn { font-size: 13px; }
   }
   @media (max-width: 360px) {
     .sender-option span { font-size: 13px; }
@@ -1879,14 +2033,24 @@
       <input type="search" id="resourceSearchInput" placeholder="제목·메모·작성자 검색" aria-label="자료 검색" autocomplete="off">
       <button type="button" id="resourceAddToggleBtn" class="resource-add-btn" aria-label="새 자료 추가">+ 새 자료 추가</button>
     </div>
-    <div id="resourceTabs" class="resource-tabs" role="tablist" aria-label="자료 카테고리">
+    <div class="resource-view-toggle" role="group" aria-label="자료실 보기 방식">
+      <button type="button" id="resourceViewFolders" class="resource-view-btn active" aria-pressed="true">📁 폴더 보기</button>
+      <button type="button" id="resourceViewAll" class="resource-view-btn" aria-pressed="false">📋 전체 보기</button>
+    </div>
+    <div id="resourceTabs" class="resource-tabs" role="tablist" aria-label="자료 카테고리" hidden>
       <button type="button" class="resource-tab active" role="tab" aria-selected="true" data-cat="all">전체</button>
       <button type="button" class="resource-tab" role="tab" aria-selected="false" data-cat="hanmaeum">한마음자원</button>
       <button type="button" class="resource-tab" role="tab" aria-selected="false" data-cat="youtube">유튜브·쇼츠</button>
       <button type="button" class="resource-tab" role="tab" aria-selected="false" data-cat="income">크몽·수익·해외</button>
       <button type="button" class="resource-tab" role="tab" aria-selected="false" data-cat="media">그림·영상·문서</button>
     </div>
+    <div id="resourceFolderHead" class="resource-folder-head" hidden>
+      <button type="button" id="resourceFolderBack" class="resource-back-btn">← 폴더 목록</button>
+      <h3 id="resourceFolderTitle" class="resource-folder-title"></h3>
+      <span id="resourceFolderCount" class="resource-folder-count"></span>
+    </div>
     <form id="resourceForm" class="resource-form" hidden novalidate>
+      <p id="resourceFormMode" class="resource-form-mode" hidden>✏️ 자료 수정 중</p>
       <label class="resource-field">카테고리
         <select id="resourceFormCategory">
           <option value="hanmaeum">한마음자원</option>
@@ -1898,9 +2062,21 @@
       <label class="resource-field">제목
         <input type="text" id="resourceFormTitle" maxlength="120" placeholder="예: 한마음자원 공식 홈페이지" autocomplete="off">
       </label>
-      <label class="resource-field">링크(URL)
-        <input type="url" id="resourceFormUrl" maxlength="1000" placeholder="https://..." autocomplete="off" inputmode="url">
-      </label>
+      <div class="resource-field">
+        <label for="resourceFormUrl">링크(URL)</label>
+        <div class="resource-url-row">
+          <input type="url" id="resourceFormUrl" maxlength="1000" placeholder="https://..." autocomplete="off" inputmode="url">
+          <a class="resource-drive-link" id="resourceDriveOpenBtn" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer" aria-label="구글 드라이브 새 탭으로 열기">☁️ 구글 드라이브 열기</a>
+        </div>
+      </div>
+      <div class="resource-field">
+        <span>📎 파일 바로 올리기</span>
+        <div class="resource-upload-row">
+          <button type="button" id="resourceUploadBtn" class="resource-upload-btn">📎 파일 선택해서 올리기</button>
+          <input type="file" id="resourceFileInput" accept=".pdf,.doc,.docx,.hwp,.hwpx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar,.7z,image/*,video/*" hidden>
+        </div>
+        <p class="resource-upload-hint">15MB까지 바로 올릴 수 있어요. 15MB보다 큰 파일은 ☁️ 구글 드라이브 열기로 올린 뒤 링크를 붙여 넣어 주세요.</p>
+      </div>
       <label class="resource-field">메모
         <textarea id="resourceFormMemo" maxlength="300" rows="2" placeholder="간단한 설명 (선택)"></textarea>
       </label>
@@ -1911,6 +2087,7 @@
       <p id="resourceFormFeedback" class="modal-feedback" role="status" aria-live="polite"></p>
     </form>
     <p id="resourceStatus" class="resource-status" role="status" aria-live="polite"></p>
+    <div id="resourceFolders" class="resource-folders" aria-label="자료실 폴더 목록" hidden></div>
     <div id="resourceList" class="resource-list"></div>
   </div>
 </div>
@@ -1955,6 +2132,7 @@
   var MAX_NAME_LENGTH = 20;
   var MAX_VIDEO_BYTES = 15 * 1024 * 1024;
   var MAX_IMAGE_BYTES = 25 * 1024 * 1024;
+  var MAX_RESOURCE_FILE_BYTES = 15 * 1024 * 1024;
   var MAX_PENDING_FILES = 4;
   var IMAGE_MAX_DIM = 1600;
   var IMAGE_JPEG_QUALITY = 0.82;
@@ -2033,6 +2211,10 @@
     resourcesLoaded: false,
     resourceFilter: 'all',
     resourceQuery: '',
+    resourceView: 'folders',
+    resourceFolder: null,
+    resourceEditingId: null,
+    resourceUploadBusy: false,
     lastResourcesAt: 0,
     resourceBusy: false,
     resourceRenderedSignature: '',
@@ -2111,8 +2293,15 @@
     resourceModalClose: document.getElementById('resourceModalClose'),
     resourceSearchInput: document.getElementById('resourceSearchInput'),
     resourceAddToggleBtn: document.getElementById('resourceAddToggleBtn'),
+    resourceViewFolders: document.getElementById('resourceViewFolders'),
+    resourceViewAll: document.getElementById('resourceViewAll'),
     resourceTabs: document.getElementById('resourceTabs'),
+    resourceFolderHead: document.getElementById('resourceFolderHead'),
+    resourceFolderBack: document.getElementById('resourceFolderBack'),
+    resourceFolderTitle: document.getElementById('resourceFolderTitle'),
+    resourceFolderCount: document.getElementById('resourceFolderCount'),
     resourceForm: document.getElementById('resourceForm'),
+    resourceFormMode: document.getElementById('resourceFormMode'),
     resourceFormCategory: document.getElementById('resourceFormCategory'),
     resourceFormTitle: document.getElementById('resourceFormTitle'),
     resourceFormUrl: document.getElementById('resourceFormUrl'),
@@ -2120,7 +2309,10 @@
     resourceFormSave: document.getElementById('resourceFormSave'),
     resourceFormCancel: document.getElementById('resourceFormCancel'),
     resourceFormFeedback: document.getElementById('resourceFormFeedback'),
+    resourceUploadBtn: document.getElementById('resourceUploadBtn'),
+    resourceFileInput: document.getElementById('resourceFileInput'),
     resourceStatus: document.getElementById('resourceStatus'),
+    resourceFolders: document.getElementById('resourceFolders'),
     resourceList: document.getElementById('resourceList'),
     resourcePickModal: document.getElementById('resourcePickModal'),
     resourcePickClose: document.getElementById('resourcePickClose'),
@@ -3061,9 +3253,26 @@
     }
   }
 
-  function canDeleteResource(r) {
+  function resourcePinned(r) {
+    return !!(r && r.pinned === true);
+  }
+
+  // 구경 전용(guest) 모드에서는 읽기·링크 복사만 허용한다.
+  function canManageResource(r) {
     if (state.guestMode) return false;
     return state.sender === 'zz' || state.sender === r.by;
+  }
+
+  function canDeleteResource(r) {
+    return canManageResource(r);
+  }
+
+  function copyResourceLink(r) {
+    var url = String((r && r.url) || '').trim();
+    if (!url) { showToast('복사할 링크가 없어요.'); return; }
+    copyTextToClipboard(url).then(function (ok) {
+      showToast(ok ? '🔗 링크를 복사했어요.' : '복사하지 못했어요. 링크를 길게 눌러 직접 복사해 주세요.');
+    });
   }
 
   function postResourceRequest(payload) {
@@ -3103,17 +3312,27 @@
   }
 
   function buildResourceCard(r) {
+    var pinned = resourcePinned(r);
     var card = document.createElement('article');
-    card.className = 'resource-card';
+    card.className = 'resource-card' + (pinned ? ' is-pinned' : '');
     card.setAttribute('data-id', r.id || '');
     card.setAttribute('data-category', r.category || '');
 
     var head = document.createElement('div');
     head.className = 'resource-card-head';
+    var badges = document.createElement('div');
+    badges.className = 'resource-badges';
     var badge = document.createElement('span');
     badge.className = 'resource-badge cat-' + (r.category || 'media');
     badge.textContent = RESOURCE_CATEGORY_LABELS[r.category] || '기타';
-    head.appendChild(badge);
+    badges.appendChild(badge);
+    if (pinned) {
+      var pinBadge = document.createElement('span');
+      pinBadge.className = 'resource-pin-badge';
+      pinBadge.textContent = '📌 고정';
+      badges.appendChild(pinBadge);
+    }
+    head.appendChild(badges);
     if (canDeleteResource(r)) {
       var del = document.createElement('button');
       del.type = 'button';
@@ -3179,6 +3398,9 @@
     by.textContent = labelFor(r.by || '알 수 없음');
     meta.appendChild(by);
     meta.appendChild(document.createTextNode(' · ' + formatShortDateTime(r.createdAt)));
+    if (r.updatedAt && r.updatedAt !== r.createdAt) {
+      meta.appendChild(document.createTextNode(' · ✏️ 수정 ' + formatShortDateTime(r.updatedAt)));
+    }
     card.appendChild(meta);
 
     var actions = document.createElement('div');
@@ -3200,23 +3422,119 @@
       view.addEventListener('click', function () { openResourcePreview(r, info); });
       actions.appendChild(view);
     }
+    // 🔗 복사는 구경 전용(guest) 모드에서도 허용한다.
+    var copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'resource-copy';
+    copyBtn.textContent = '🔗 복사';
+    copyBtn.setAttribute('aria-label', (r.title || '자료') + ' 링크 복사');
+    copyBtn.addEventListener('click', function () { copyResourceLink(r); });
+    actions.appendChild(copyBtn);
+    if (canManageResource(r)) {
+      var pinBtn = document.createElement('button');
+      pinBtn.type = 'button';
+      pinBtn.className = 'resource-pin' + (pinned ? ' on' : '');
+      pinBtn.textContent = pinned ? '📌 고정 해제' : '📌 고정';
+      pinBtn.setAttribute('aria-pressed', pinned ? 'true' : 'false');
+      pinBtn.setAttribute('aria-label', (r.title || '자료') + (pinned ? ' 고정 해제' : ' 고정'));
+      pinBtn.addEventListener('click', function () { toggleResourcePin(r, pinBtn); });
+      actions.appendChild(pinBtn);
+
+      var editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'resource-edit';
+      editBtn.textContent = '✏️ 수정';
+      editBtn.setAttribute('aria-label', (r.title || '자료') + ' 수정');
+      editBtn.addEventListener('click', function () { openResourceEdit(r); });
+      actions.appendChild(editBtn);
+    }
     if (actions.childElementCount) card.appendChild(actions);
     return card;
   }
 
-  function resourceMatches(r) {
-    if (state.resourceFilter !== 'all' && r.category !== state.resourceFilter) return false;
-    var q = normalizeName(state.resourceQuery).toLowerCase();
+  function resourceQueryText() {
+    return normalizeName(state.resourceQuery || '').toLowerCase();
+  }
+
+  function resourceMatchesQuery(r, q) {
     if (!q) return true;
     var hay = [r.title, r.memo, r.by, labelFor(r.by || ''), RESOURCE_CATEGORY_LABELS[r.category] || ''].join(' ').toLowerCase();
     return hay.indexOf(q) !== -1;
   }
 
+  function resourceMatches(r) {
+    if (state.resourceFilter !== 'all' && r.category !== state.resourceFilter) return false;
+    return resourceMatchesQuery(r, resourceQueryText());
+  }
+
+  function buildFolderCard(cat, all) {
+    var items = all.filter(function (r) { return r.category === cat.id; });
+    var pinned = items.filter(resourcePinned);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'resource-folder-card';
+    btn.setAttribute('data-cat', cat.id);
+    btn.setAttribute('aria-label', '📁 ' + cat.label + ' 폴더, 자료 ' + items.length + '개');
+    var icon = document.createElement('span');
+    icon.className = 'resource-folder-icon';
+    icon.textContent = '📁';
+    icon.setAttribute('aria-hidden', 'true');
+    btn.appendChild(icon);
+    var name = document.createElement('span');
+    name.className = 'resource-folder-name';
+    name.textContent = cat.label;
+    btn.appendChild(name);
+    var meta = document.createElement('span');
+    meta.className = 'resource-folder-meta';
+    meta.textContent = '자료 ' + items.length + '개';
+    btn.appendChild(meta);
+    var summary = document.createElement('span');
+    summary.className = 'resource-folder-summary';
+    if (pinned.length) {
+      summary.textContent = '📌 ' + (pinned[0].title || '고정 자료') + (pinned.length > 1 ? ' 외 ' + (pinned.length - 1) + '개' : '');
+    } else if (items.length) {
+      summary.textContent = '최근: ' + (items[0].title || '자료');
+    } else {
+      summary.textContent = '아직 자료가 없어요';
+    }
+    btn.appendChild(summary);
+    btn.addEventListener('click', function () {
+      state.resourceFolder = cat.id;
+      state.resourceRenderedSignature = '';
+      renderResources();
+      try { el.resourceFolderBack.focus(); } catch (e) {}
+    });
+    return btn;
+  }
+
   function renderResources() {
     if (!el.resourceList) return;
     var all = Array.isArray(state.resources) ? state.resources : [];
+    var q = resourceQueryText();
+    var searching = !!q;
+    if (state.resourceView !== 'folders' && state.resourceView !== 'all') state.resourceView = 'folders';
+    var folderId = state.resourceFolder;
+    var folderCat = null;
+    if (folderId) {
+      for (var c = 0; c < RESOURCE_CATEGORIES.length; c++) {
+        if (RESOURCE_CATEGORIES[c].id === folderId) { folderCat = RESOURCE_CATEGORIES[c]; break; }
+      }
+      if (!folderCat) { state.resourceFolder = null; folderId = null; }
+    }
 
+    // 📁 폴더 보기 / 📋 전체 보기 전환 버튼 상태
+    if (el.resourceViewFolders && el.resourceViewAll) {
+      var inFolders = state.resourceView === 'folders';
+      el.resourceViewFolders.classList.toggle('active', inFolders);
+      el.resourceViewFolders.setAttribute('aria-pressed', inFolders ? 'true' : 'false');
+      el.resourceViewAll.classList.toggle('active', !inFolders);
+      el.resourceViewAll.setAttribute('aria-pressed', !inFolders ? 'true' : 'false');
+    }
+
+    // 카테고리 탭은 검색 중이 아닌 전체 보기에서만 보인다.
     if (el.resourceTabs) {
+      var showTabs = !searching && state.resourceView === 'all';
+      el.resourceTabs.hidden = !showTabs;
       var buttons = el.resourceTabs.querySelectorAll('.resource-tab');
       for (var i = 0; i < buttons.length; i++) {
         var cat = buttons[i].getAttribute('data-cat');
@@ -3229,22 +3547,65 @@
       }
     }
 
+    var showFolderOverview = !searching && state.resourceView === 'folders' && !folderId;
+    var showFolderDetail = !searching && state.resourceView === 'folders' && !!folderId;
+    if (el.resourceFolderHead) {
+      el.resourceFolderHead.hidden = !showFolderDetail;
+      if (showFolderDetail && folderCat) {
+        var folderItems = all.filter(function (r) { return r.category === folderCat.id; });
+        if (el.resourceFolderTitle) el.resourceFolderTitle.textContent = '📁 ' + folderCat.label;
+        if (el.resourceFolderCount) el.resourceFolderCount.textContent = '자료 ' + folderItems.length + '개';
+      }
+    }
+
     // 같은 내용이면 목록을 다시 그리지 않는다(스크롤 위치·삭제 버튼 상태 유지, 깜박임 방지).
     var signature = JSON.stringify({
+      v: state.resourceView,
+      d: state.resourceFolder || '',
       f: state.resourceFilter,
       q: state.resourceQuery,
       g: !!state.guestMode,
-      r: all.map(function (r) { return [r.id, r.category, r.title, r.url, r.memo, r.by, r.createdAt, canDeleteResource(r) ? 1 : 0]; })
+      r: all.map(function (r) { return [r.id, r.category, r.title, r.url, r.memo, r.by, r.createdAt, r.updatedAt || '', resourcePinned(r) ? 1 : 0, canManageResource(r) ? 1 : 0]; })
     });
     if (state.resourceRenderedSignature === signature) return;
     state.resourceRenderedSignature = signature;
 
-    var filtered = all.filter(resourceMatches);
-    el.resourceStatus.textContent = all.length
-      ? ('자료 ' + filtered.length + '개' + (filtered.length !== all.length ? ' / 전체 ' + all.length + '개' : '') + (state.guestMode ? ' · 구경 전용(읽기만 가능)' : ''))
-      : '';
+    var filtered = null;
+    var statusText = '';
+    if (searching) {
+      filtered = all.filter(function (r) { return resourceMatchesQuery(r, q); });
+      statusText = '🔎 “' + normalizeName(state.resourceQuery) + '” 검색 결과 ' + filtered.length + '개 / 전체 ' + all.length + '개';
+    } else if (showFolderOverview) {
+      statusText = '폴더 ' + RESOURCE_CATEGORIES.length + '개 · 자료 ' + all.length + '개';
+    } else if (showFolderDetail) {
+      filtered = all.filter(function (r) { return r.category === folderId; });
+      statusText = '📁 ' + folderCat.label + ' · 자료 ' + filtered.length + '개' + (filtered.length !== all.length ? ' / 전체 ' + all.length + '개' : '');
+    } else {
+      filtered = all.filter(resourceMatches);
+      statusText = all.length
+        ? ('자료 ' + filtered.length + '개' + (filtered.length !== all.length ? ' / 전체 ' + all.length + '개' : ''))
+        : '';
+    }
+    if (state.guestMode && statusText) statusText += ' · 구경 전용(읽기만 가능)';
+    if (el.resourceStatus) el.resourceStatus.textContent = statusText;
+
+    if (el.resourceFolders) {
+      el.resourceFolders.textContent = '';
+      el.resourceFolders.hidden = !showFolderOverview;
+      if (showFolderOverview) {
+        var ffrag = document.createDocumentFragment();
+        RESOURCE_CATEGORIES.forEach(function (cat) { ffrag.appendChild(buildFolderCard(cat, all)); });
+        el.resourceFolders.appendChild(ffrag);
+      }
+    }
 
     el.resourceList.textContent = '';
+    if (showFolderOverview) {
+      el.resourceList.hidden = true;
+      return;
+    }
+    el.resourceList.hidden = false;
+
     if (!all.length) {
       var empty = document.createElement('p');
       empty.className = 'resource-empty';
@@ -3254,10 +3615,12 @@
       el.resourceList.appendChild(empty);
       return;
     }
-    if (!filtered.length) {
+    if (!filtered || !filtered.length) {
       var none = document.createElement('p');
       none.className = 'resource-empty';
-      none.textContent = '조건에 맞는 자료가 없어요. 검색어나 카테고리를 바꿔 보세요.';
+      if (searching) none.textContent = '🔎 검색어에 맞는 자료가 없어요. 다른 검색어로 찾아보세요.';
+      else if (showFolderDetail) none.textContent = state.guestMode ? '이 폴더에는 아직 자료가 없어요.' : '이 폴더에는 아직 자료가 없어요. 위의 “+ 새 자료 추가”로 이 폴더에 첫 자료를 담아 보세요.';
+      else none.textContent = '조건에 맞는 자료가 없어요. 검색어나 카테고리를 바꿔 보세요.';
       el.resourceList.appendChild(none);
       return;
     }
@@ -3268,11 +3631,17 @@
 
   function openResourceModal() {
     if (!state.roomKey && !state.guestSession) return;
+    // 자료실을 열면 기본은 4개 폴더가 보이는 📁 폴더 보기 화면이다.
+    state.resourceView = 'folders';
+    state.resourceFolder = null;
+    state.resourceFilter = 'all';
+    state.resourceQuery = '';
+    if (el.resourceSearchInput) el.resourceSearchInput.value = '';
     el.resourceModal.classList.add('show');
     el.resourceModal.setAttribute('aria-hidden', 'false');
     el.resourceModalTitle.textContent = state.guestMode ? '📁 자료실 (구경 전용 · 읽기만)' : '📁 자료실';
     if (el.resourceAddToggleBtn) el.resourceAddToggleBtn.hidden = !!state.guestMode;
-    if (state.guestMode) closeResourceForm();
+    closeResourceForm();
     renderResources();
     fetchResources(false);
     setTimeout(function () { el.resourceModalClose.focus(); }, 40);
@@ -3293,8 +3662,11 @@
   function openResourceForm(prefill) {
     if (state.guestMode) return;
     var p = prefill || {};
+    state.resourceEditingId = null;
     el.resourceForm.hidden = false;
-    el.resourceFormCategory.value = p.category || (state.resourceFilter !== 'all' ? state.resourceFilter : 'hanmaeum');
+    if (el.resourceFormMode) el.resourceFormMode.hidden = true;
+    el.resourceFormSave.textContent = '자료실에 저장';
+    el.resourceFormCategory.value = p.category || (state.resourceFolder || (state.resourceFilter !== 'all' ? state.resourceFilter : 'hanmaeum'));
     el.resourceFormTitle.value = p.title || '';
     el.resourceFormUrl.value = p.url || '';
     el.resourceFormMemo.value = p.memo || '';
@@ -3303,15 +3675,39 @@
     try { el.resourceFormTitle.focus(); } catch (e) {}
   }
 
+  function openResourceEdit(r) {
+    if (state.guestMode || !canManageResource(r)) return;
+    state.resourceEditingId = r.id || null;
+    el.resourceForm.hidden = false;
+    el.resourceFormCategory.value = r.category || 'hanmaeum';
+    el.resourceFormTitle.value = r.title || '';
+    el.resourceFormUrl.value = r.url || '';
+    el.resourceFormMemo.value = r.memo || '';
+    if (el.resourceFormMode) {
+      el.resourceFormMode.hidden = false;
+      el.resourceFormMode.textContent = '✏️ 자료 수정 중 — 바꿀 내용을 고치고 “수정 저장”을 누르세요';
+    }
+    el.resourceFormSave.textContent = '수정 저장';
+    el.resourceAddToggleBtn.textContent = '▴ 닫기';
+    showResourceFormFeedback('', false);
+    try { el.resourceForm.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    try { el.resourceFormTitle.focus(); el.resourceFormTitle.select(); } catch (e) {}
+  }
+
   function closeResourceForm() {
     if (!el.resourceForm) return;
     el.resourceForm.hidden = true;
+    state.resourceEditingId = null;
+    if (el.resourceFormMode) el.resourceFormMode.hidden = true;
+    el.resourceFormSave.textContent = '자료실에 저장';
     el.resourceAddToggleBtn.textContent = '+ 새 자료 추가';
     showResourceFormFeedback('', false);
   }
 
   function submitResourceForm() {
     if (state.guestMode || state.resourceBusy || !state.roomKey) return;
+    var editingId = state.resourceEditingId;
+    var isEdit = !!editingId;
     var category = el.resourceFormCategory.value;
     var title = el.resourceFormTitle.value.trim();
     var url = el.resourceFormUrl.value.trim();
@@ -3329,31 +3725,32 @@
 
     state.resourceBusy = true;
     el.resourceFormSave.disabled = true;
-    showResourceFormFeedback('저장하는 중...', false);
+    showResourceFormFeedback(isEdit ? '수정 저장하는 중...' : '저장하는 중...', false);
 
-    postResourceRequest({
-      key: state.roomKey, action: 'add', category: category,
-      title: title, url: url, memo: memo, by: state.sender
-    })
+    var payload = isEdit
+      ? { key: state.roomKey, action: 'update', id: editingId, category: category, title: title, url: url, memo: memo }
+      : { key: state.roomKey, action: 'add', category: category, title: title, url: url, memo: memo, by: state.sender };
+
+    postResourceRequest(payload)
       .then(function (data) {
         if (!data || data.ok !== true) {
           if (data && data.error === 'unauthorized') { handleUnauthorized(); return; }
           if (data && data.error === 'invalid_title') throw new Error('제목을 1~120자로 입력해 주세요.');
           if (data && data.error === 'invalid_url') throw new Error('링크 주소가 올바르지 않아요.');
           if (data && data.error === 'invalid_category') throw new Error('카테고리를 골라 주세요.');
+          if (data && data.error === 'not_found') throw new Error('수정하려는 자료를 찾지 못했어요. 자료실을 새로고침해 주세요.');
           throw new Error('save_failed');
         }
         if (Array.isArray(data.resources)) {
           state.resources = data.resources;
           state.lastResourcesAt = Date.now();
         }
-        state.resourceFilter = 'all';
         state.resourceQuery = '';
         if (el.resourceSearchInput) el.resourceSearchInput.value = '';
         closeResourceForm();
-        el.resourceForm.reset();
+        if (!isEdit) el.resourceForm.reset();
         renderResources();
-        showToast(data.duplicate ? '📁 이미 자료실에 있는 자료예요.' : '📁 자료실에 저장했어요.');
+        showToast(isEdit ? '✏️ 자료를 수정했어요.' : (data.duplicate ? '📁 이미 자료실에 있는 자료예요.' : '📁 자료실에 저장했어요.'));
       })
       .catch(function (err) {
         var code = (err && err.message) ? err.message : '';
@@ -3362,6 +3759,118 @@
       .finally(function () {
         state.resourceBusy = false;
         el.resourceFormSave.disabled = false;
+      });
+  }
+
+  function toggleResourcePin(r, btn) {
+    if (state.guestMode || state.resourceBusy || !state.roomKey || !canManageResource(r)) return;
+    var next = !resourcePinned(r);
+    state.resourceBusy = true;
+    if (btn) btn.disabled = true;
+    postResourceRequest({ key: state.roomKey, action: 'update', id: r.id, pinned: next })
+      .then(function (data) {
+        if (!data || data.ok !== true) {
+          if (data && data.error === 'unauthorized') { handleUnauthorized(); return; }
+          throw new Error((data && data.error) || 'pin_failed');
+        }
+        if (Array.isArray(data.resources)) {
+          state.resources = data.resources;
+          state.lastResourcesAt = Date.now();
+        }
+        renderResources();
+        showToast(next ? '📌 맨 위에 고정했어요.' : '📌 고정을 풀었어요.');
+      })
+      .catch(function () {
+        showToast('고정 상태를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.');
+        if (btn && btn.isConnected) btn.disabled = false;
+      })
+      .finally(function () { state.resourceBusy = false; });
+  }
+
+  /* ---------- 📎 자료실 파일 바로 올리기 ---------- */
+  function guessResourceMime(file) {
+    var t = String((file && file.type) || '').split(';')[0].trim().toLowerCase();
+    if (t) return t;
+    var name = String((file && file.name) || '').toLowerCase();
+    var ext = name.indexOf('.') !== -1 ? name.split('.').pop() : '';
+    var map = {
+      pdf: 'application/pdf', txt: 'text/plain', csv: 'text/csv',
+      doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      hwp: 'application/x-hwp', hwpx: 'application/hwp+zip',
+      zip: 'application/zip', rar: 'application/vnd.rar', '7z': 'application/x-7z-compressed'
+    };
+    return map[ext] || 'application/octet-stream';
+  }
+
+  // 이미지·영상은 기존 prepareUpload와 같은 방식(이미지만 압축),
+  // PDF·문서·ZIP 같은 일반 파일은 캔버스 리사이즈 없이 원문 바이트를 그대로 base64로 올린다.
+  function prepareResourceUpload(file) {
+    var name = String((file && file.name) || '파일');
+    var kind = pendingKindFor(file);
+    if (kind === 'image') {
+      return compressImage(file).catch(function () {
+        return readFileAsDataUrl(file).then(function (dataUrl) {
+          return { base64: String(dataUrl).split(',')[1] || '', mimeType: guessResourceMime(file), filename: name };
+        });
+      });
+    }
+    if (kind === 'video') {
+      return readFileAsDataUrl(file).then(function (dataUrl) {
+        return {
+          base64: String(dataUrl).split(',')[1] || '',
+          mimeType: normalizeVideoMime({ mimeType: file.type, name: file.name }),
+          filename: name
+        };
+      });
+    }
+    return readFileAsDataUrl(file).then(function (dataUrl) {
+      return { base64: String(dataUrl).split(',')[1] || '', mimeType: guessResourceMime(file), filename: name };
+    });
+  }
+
+  function handleResourceFilePick(file) {
+    if (!file || state.guestMode || state.resourceUploadBusy) return;
+    if (el.resourceFileInput) el.resourceFileInput.value = '';
+    if (file.size > MAX_RESOURCE_FILE_BYTES) {
+      showResourceFormFeedback("15MB보다 큰 파일은 옆의 '구글 드라이브 열기'로 올린 뒤 링크를 붙여 넣어 주세요.", true);
+      showToast("15MB보다 큰 파일은 ☁️ 구글 드라이브 열기로 올려 주세요.");
+      return;
+    }
+    state.resourceUploadBusy = true;
+    if (el.resourceUploadBtn) { el.resourceUploadBtn.disabled = true; el.resourceUploadBtn.textContent = '⬆️ 올리는 중...'; }
+    showResourceFormFeedback('📎 ' + (file.name || '파일') + ' 올리는 중... (' + formatBytes(file.size) + ')', false);
+    prepareResourceUpload(file)
+      .then(function (prepared) { return uploadPrepared(prepared, state.sender); })
+      .then(function (data) {
+        if (!data || data.ok !== true) {
+          if (data && data.error === 'unauthorized') { handleUnauthorized(); throw new Error('unauthorized'); }
+          if (data && data.error === 'file_too_large') throw new Error('file_too_large');
+          if (data && data.error === 'invalid_type') throw new Error('invalid_type');
+          if (data && data.error === 'invalid_data') throw new Error('invalid_data');
+          throw new Error((data && data.error) || 'upload_failed');
+        }
+        var url = (data.media && data.media.url) ? data.media.url : '';
+        if (url) el.resourceFormUrl.value = url;
+        if (!el.resourceFormTitle.value.trim()) {
+          el.resourceFormTitle.value = String(file.name || '').slice(0, 120);
+        }
+        showResourceFormFeedback('✅ 파일을 올렸어요. 구글 드라이브 링크를 자동으로 채웠어요. 제목·카테고리를 확인하고 저장해 주세요.', false);
+        showToast('📎 파일을 올려 링크를 채웠어요.');
+      })
+      .catch(function (err) {
+        var code = (err && err.message) ? err.message : '';
+        if (code === 'unauthorized') return;
+        if (code === 'file_too_large') showResourceFormFeedback("15MB보다 큰 파일은 옆의 '구글 드라이브 열기'로 올린 뒤 링크를 붙여 넣어 주세요.", true);
+        else if (code === 'invalid_type') showResourceFormFeedback('지원하지 않는 파일 형식이에요. (PDF·문서·압축·이미지·영상 파일을 올려 주세요.)', true);
+        else if (code === 'invalid_data') showResourceFormFeedback('파일을 읽지 못했어요. 다른 파일로 다시 시도해 주세요.', true);
+        else showResourceFormFeedback('파일을 올리지 못했어요. 잠시 후 다시 시도하거나 ☁️ 구글 드라이브 열기로 올려 주세요.', true);
+      })
+      .finally(function () {
+        state.resourceUploadBusy = false;
+        if (el.resourceUploadBtn) { el.resourceUploadBtn.disabled = false; el.resourceUploadBtn.textContent = '📎 파일 선택해서 올리기'; }
+        if (el.resourceFileInput) el.resourceFileInput.value = '';
       });
   }
 
@@ -4436,6 +4945,9 @@
     state.lastResourcesAt = 0;
     state.resourceFilter = 'all';
     state.resourceQuery = '';
+    state.resourceView = 'folders';
+    state.resourceFolder = null;
+    state.resourceEditingId = null;
     state.resourceRenderedSignature = '';
     if (el.resourceSearchInput) el.resourceSearchInput.value = '';
 
@@ -4474,6 +4986,9 @@
     state.lastResourcesAt = 0;
     state.resourceFilter = 'all';
     state.resourceQuery = '';
+    state.resourceView = 'folders';
+    state.resourceFolder = null;
+    state.resourceEditingId = null;
     state.resourceRenderedSignature = '';
     if (el.resourceSearchInput) el.resourceSearchInput.value = '';
     renderResources();
@@ -4668,7 +5183,35 @@
     var btn = (ev.target && ev.target.closest) ? ev.target.closest('.resource-tab') : null;
     if (!btn) return;
     state.resourceFilter = btn.getAttribute('data-cat') || 'all';
+    state.resourceRenderedSignature = '';
     renderResources();
+  });
+  if (el.resourceViewFolders) el.resourceViewFolders.addEventListener('click', function () {
+    state.resourceView = 'folders';
+    state.resourceFolder = null;
+    state.resourceRenderedSignature = '';
+    renderResources();
+  });
+  if (el.resourceViewAll) el.resourceViewAll.addEventListener('click', function () {
+    state.resourceView = 'all';
+    state.resourceFolder = null;
+    state.resourceFilter = 'all';
+    state.resourceRenderedSignature = '';
+    renderResources();
+  });
+  if (el.resourceFolderBack) el.resourceFolderBack.addEventListener('click', function () {
+    state.resourceFolder = null;
+    state.resourceRenderedSignature = '';
+    renderResources();
+  });
+  if (el.resourceUploadBtn) el.resourceUploadBtn.addEventListener('click', function () {
+    if (state.resourceUploadBusy) return;
+    if (el.resourceFileInput) el.resourceFileInput.click();
+  });
+  if (el.resourceFileInput) el.resourceFileInput.addEventListener('change', function () {
+    if (el.resourceFileInput.files && el.resourceFileInput.files.length) {
+      handleResourceFilePick(el.resourceFileInput.files[0]);
+    }
   });
   el.resourcePickClose.addEventListener('click', closeResourcePick);
   el.resourcePickModal.addEventListener('click', function (ev) {
@@ -4900,6 +5443,9 @@
     state.resources = [];
     state.resourcesLoaded = false;
     state.lastResourcesAt = 0;
+    state.resourceView = 'folders';
+    state.resourceFolder = null;
+    state.resourceEditingId = null;
     state.resourceRenderedSignature = '';
     state.lastRenderedSignature = null;
     renderResources();
@@ -4930,6 +5476,9 @@
     state.lastResourcesAt = 0;
     state.resourceFilter = 'all';
     state.resourceQuery = '';
+    state.resourceView = 'folders';
+    state.resourceFolder = null;
+    state.resourceEditingId = null;
     state.resourceRenderedSignature = '';
     if (el.resourceSearchInput) el.resourceSearchInput.value = '';
 
