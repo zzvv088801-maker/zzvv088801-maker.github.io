@@ -1914,6 +1914,58 @@
   body.guest-mode #newMsgBadge,
   body.guest-mode #resourceAddToggleBtn,
   body.guest-mode .res-pick-btn { display: none !important; }
+
+  /* ---------- ⛶ 전체화면 읽기 모드 ---------- */
+  .header-btn.reading-btn {
+    border-color: #c7d2fe;
+    background: #eef2ff;
+    color: #3730a3;
+    font-size: 18px;
+  }
+  .header-btn.reading-btn:active { background: #e0e7ff; }
+
+  .reading-exit-btn { display: none; }
+
+  /* 전체화면 읽기: 위아래 바(헤더·공지·참여자 바·입력창)를 접고 메시지 영역만 화면 전체에 채운다 */
+  body.reading-fullscreen .chat-header,
+  body.reading-fullscreen #pinnedBanner,
+  body.reading-fullscreen #guestBanner,
+  body.reading-fullscreen .participant-panel,
+  body.reading-fullscreen .compose,
+  body.reading-fullscreen #pendingBar { display: none !important; }
+
+  body.reading-fullscreen #messages {
+    padding-top: calc(48px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+  body.reading-fullscreen .new-msg-badge { bottom: 16px; }
+
+  body.reading-fullscreen .reading-exit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    position: absolute;
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    right: 10px;
+    z-index: 20;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid rgba(255,255,255,.45);
+    border-radius: 999px;
+    background: rgba(17,24,39,.55);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0,0,0,.18);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  .reading-exit-btn:active { background: rgba(17,24,39,.78); }
+
+  @media (min-width: 900px) {
+    body.reading-fullscreen .app { max-width: 100%; }
+  }
 </style>
 </head>
 <body>
@@ -1973,6 +2025,7 @@
       </div>
       <button type="button" id="soundBtn" class="header-btn icon-btn" aria-label="알림음 끄기" title="새 메시지 알림음 켜기/끄기">🔔</button>
       <button type="button" id="refreshBtn" class="header-btn icon-btn" aria-label="새로고침" title="새로고침">↻</button>
+      <button type="button" id="readingBtn" class="header-btn icon-btn reading-btn" aria-label="전체화면으로 읽기" aria-pressed="false" title="전체화면으로 읽기">⛶</button>
       <button type="button" id="installBtn" class="header-btn install-btn" aria-label="홈 화면에 앱처럼 추가" title="홈 화면에 앱처럼 추가">📲 홈추가</button>
       <button type="button" id="logoutBtn" class="header-btn" aria-label="로그아웃">로그아웃</button>
     </header>
@@ -2002,6 +2055,7 @@
         </div>
 
         <main id="messages" role="log" aria-label="채팅 메시지 목록" aria-live="polite"></main>
+        <button type="button" id="readingExitBtn" class="reading-exit-btn" aria-label="전체화면 읽기 끝내고 원래 화면으로 돌아가기" title="원래 화면으로 돌아가기">✕ 나가기</button>
 
         <button type="button" id="newMsgBadge" class="new-msg-badge" hidden aria-label="새 메시지 보기">🔴 새 메시지</button>
 
@@ -2311,6 +2365,8 @@
     chatStatus: document.getElementById('chatStatus'),
     soundBtn: document.getElementById('soundBtn'),
     refreshBtn: document.getElementById('refreshBtn'),
+    readingBtn: document.getElementById('readingBtn'),
+    readingExitBtn: document.getElementById('readingExitBtn'),
     installBtn: document.getElementById('installBtn'),
     logoutBtn: document.getElementById('logoutBtn'),
     pinnedBanner: document.getElementById('pinnedBanner'),
@@ -3364,6 +3420,45 @@
     el.toast.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.toast.classList.remove('show'); }, 2600);
+  }
+
+  /* ---------- ⛶ 전체화면 읽기 모드 ---------- */
+  function isReadingFullscreen() {
+    return document.body.classList.contains('reading-fullscreen');
+  }
+
+  function setReadingFullscreen(on, silent) {
+    on = !!on;
+    if (on && !(state.roomKey || state.guestSession)) on = false;
+    var changed = isReadingFullscreen() !== on;
+    document.body.classList.toggle('reading-fullscreen', on);
+    if (el.readingBtn) {
+      el.readingBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      el.readingBtn.title = on ? '전체화면 읽기 켜짐' : '전체화면으로 읽기';
+    }
+    if (changed && !silent) {
+      showToast(on
+        ? '⛶ 전체화면 읽기 모드 · 화면을 한 번 누르면 원래대로 돌아와요'
+        : '원래 화면으로 돌아왔어요');
+    }
+  }
+
+  function toggleReadingFullscreen() {
+    setReadingFullscreen(!isReadingFullscreen());
+  }
+
+  // 메시지 영역의 빈 공간이나 말풍선 글자를 한 번 탭하면 전체화면 읽기를 켜고 끈다.
+  // 링크·버튼·입력창·사진·영상·음성·미리보기 카드·드래그 선택은 원래 동작을 위해 건드리지 않는다.
+  function shouldIgnoreReadingTap(ev) {
+    if (!ev || ev.defaultPrevented) return true;
+    var t = ev.target;
+    if (t && t.nodeType === 3) t = t.parentNode;
+    if (t && t.closest && t.closest('a, button, input, textarea, select, label, img, video, audio, iframe, svg, canvas, .msg-media, .link-card, .res-pick-btn, .pin-btn, .lightbox, .modal-backdrop')) return true;
+    try {
+      var sel = window.getSelection ? window.getSelection() : null;
+      if (sel && sel.rangeCount > 0 && !sel.isCollapsed && String(sel).trim()) return true;
+    } catch (e) {}
+    return false;
   }
 
   function formatShortDateTime(iso) {
@@ -5180,6 +5275,7 @@
     if (el.resourceSearchInput) el.resourceSearchInput.value = '';
 
     clearNewMessageNotice();
+    setReadingFullscreen(false, true);
     el.loginView.style.display = 'none';
     el.chatView.classList.add('active');
     el.chatStatus.textContent = '불러오는 중...';
@@ -5223,6 +5319,7 @@
     clearNewMessageNotice();
     closeLightbox();
     clearPending();
+    setReadingFullscreen(false, true);
     try {
       localStorage.removeItem(STORAGE_SENDER);
       localStorage.removeItem(STORAGE_KEY);
@@ -5333,6 +5430,24 @@
 
   el.refreshBtn.addEventListener('click', function () {
     fetchMessages(true);
+  });
+
+  if (el.readingBtn) {
+    el.readingBtn.addEventListener('click', function () {
+      toggleReadingFullscreen();
+    });
+  }
+  if (el.readingExitBtn) {
+    el.readingExitBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      setReadingFullscreen(false);
+    });
+  }
+  el.messages.addEventListener('click', function (ev) {
+    if (!(state.roomKey || state.guestSession)) return;
+    if (ev.button && ev.button !== 0) return;
+    if (shouldIgnoreReadingTap(ev)) return;
+    toggleReadingFullscreen();
   });
 
   el.logoutBtn.addEventListener('click', function () {
@@ -5566,6 +5681,7 @@
       else if (el.resourceModal.classList.contains('show')) closeResourceModal();
       else if (el.inviteModal.classList.contains('show')) closeInviteModal();
       else if (el.installModal.classList.contains('show')) closeInstallModal();
+      else if (isReadingFullscreen()) setReadingFullscreen(false);
     }
   });
 
@@ -5682,6 +5798,7 @@
     el.pinnedBanner.hidden = true;
     el.guestBanner.hidden = true;
     el.guestExpiredNotice.hidden = false;
+    setReadingFullscreen(false, true);
     el.chatStatus.textContent = '구경 시간 종료';
     showChatError('');
   }
@@ -5719,6 +5836,7 @@
     el.loginView.style.display = 'none';
     el.chatView.classList.add('active');
     document.body.classList.add('guest-mode');
+    setReadingFullscreen(false, true);
     el.guestBanner.hidden = false;
     el.guestExpiredNotice.hidden = true;
     el.guestBannerText.textContent = '👀 구경 전용 (읽기만 가능 · ' + Math.round(seconds / 60) + '분 뒤 자동 종료)';
