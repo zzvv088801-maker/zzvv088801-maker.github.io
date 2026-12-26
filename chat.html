@@ -833,8 +833,19 @@
     line-height: 1;
   }
   .pending-chip.uploading { opacity: .65; }
+  .pending-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .pending-chip.audio {
+    flex-direction: column;
+    align-items: stretch;
+    width: 236px;
+    max-width: 100%;
+    padding: 6px 28px 7px 6px;
+    gap: 4px;
+  }
+  .pending-chip.audio .pending-name { max-width: 170px; }
+  .pending-audio { display: block; width: 100%; max-width: 100%; }
   .chat-main.drag-over::after {
-    content: '📎 여기에 사진·영상을 놓으면 첨부돼요';
+    content: '📎 여기에 사진·영상·음성을 놓으면 첨부돼요';
     position: absolute;
     inset: 8px;
     display: flex;
@@ -923,6 +934,42 @@
     text-decoration: none;
     word-break: break-all;
   }
+  /* 🎙️ 말풍선 안 음성 플레이어 */
+  .media-audio {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: min(268px, 100%);
+    max-width: 100%;
+    padding: 6px 8px 5px;
+    border-radius: 10px;
+    background: rgba(255,255,255,.94);
+    color: #111827;
+    border: 1px solid rgba(17,24,39,.08);
+  }
+  .media-audio-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .media-audio-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .media-audio-player {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    margin: 2px 0;
+  }
+  .media-audio-error { font-size: 11.5px; font-weight: 600; color: #b91c1c; }
+  .media-audio .media-foot { margin-top: 1px; padding: 0; color: #4b5563; flex-wrap: wrap; justify-content: flex-start; gap: 4px 10px; }
+  .msg-row.mine .media-audio .media-foot { color: #4b5563; }
 
   /* ---------- 링크 미리보기 카드 (YouTube·이미지·Drive) ---------- */
   .msg-embeds { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; max-width: 100%; }
@@ -1961,14 +2008,14 @@
         <div id="pendingBar" class="pending-bar" hidden>
           <div class="pending-head">
             <span id="pendingSummary">첨부</span>
-            <span class="pending-hint">사진 자동 압축 · 영상 15MB까지</span>
+            <span class="pending-hint">사진 자동 압축 · 영상·음성 15MB까지</span>
           </div>
-          <div id="pendingList" class="pending-list" aria-label="첨부한 사진·영상"></div>
+          <div id="pendingList" class="pending-list" aria-label="첨부한 사진·영상·음성"></div>
         </div>
 
         <div class="compose">
-          <button type="button" id="attachBtn" class="attach-btn" aria-label="사진·영상 첨부" title="사진·영상 첨부">📎</button>
-          <input type="file" id="fileInput" accept="image/*,video/*" multiple hidden>
+          <button type="button" id="attachBtn" class="attach-btn" aria-label="사진·영상·음성 첨부" title="사진·영상·음성 첨부">📎</button>
+          <input type="file" id="fileInput" accept="image/*,video/*,audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.opus" multiple hidden>
           <textarea id="msgInput" rows="1" aria-label="메시지 입력" placeholder="메시지를 입력하세요"
                     maxlength="2000" enterkeyhint="send"></textarea>
           <button type="button" id="sendBtn" aria-label="전송">전송</button>
@@ -2095,7 +2142,7 @@
         <span>📎 파일 바로 올리기</span>
         <div class="resource-upload-row">
           <button type="button" id="resourceUploadBtn" class="resource-upload-btn">📎 파일 선택해서 올리기</button>
-          <input type="file" id="resourceFileInput" accept=".pdf,.doc,.docx,.hwp,.hwpx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar,.7z,image/*,video/*" hidden>
+          <input type="file" id="resourceFileInput" accept=".pdf,.doc,.docx,.hwp,.hwpx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar,.7z,image/*,video/*,audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.opus" hidden>
         </div>
         <p class="resource-upload-hint">15MB까지 바로 올릴 수 있어요. 15MB보다 큰 파일은 ☁️ 구글 드라이브 열기로 올린 뒤 링크를 붙여 넣어 주세요.</p>
       </div>
@@ -2153,6 +2200,7 @@
   var REFRESH_MS = 5000;
   var MAX_NAME_LENGTH = 20;
   var MAX_VIDEO_BYTES = 15 * 1024 * 1024;
+  var MAX_AUDIO_BYTES = 15 * 1024 * 1024;
   var MAX_IMAGE_BYTES = 25 * 1024 * 1024;
   var MAX_RESOURCE_FILE_BYTES = 15 * 1024 * 1024;
   var MAX_PENDING_FILES = 4;
@@ -2864,6 +2912,19 @@
   function driveViewUrl(id) {
     return 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view';
   }
+  function driveDownloadUrl(id) {
+    return 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(id);
+  }
+  // Drive 오디오 URL은 <audio>에서 바로 재생되지 않아(MEDIA_ERR_SRC_NOT_SUPPORTED 실측)
+  // Cloudflare Worker가 Range 요청까지 중계하는 /audio 주소로 재생한다.
+  function driveAudioUrl(id) {
+    var idq = encodeURIComponent(id);
+    if (state.guestMode && state.guestSession) {
+      return API_URL + '/audio?id=' + idq + '&guest_session=' + encodeURIComponent(state.guestSession);
+    }
+    if (state.roomKey) return API_URL + '/audio?id=' + idq + '&key=' + encodeURIComponent(state.roomKey);
+    return '';
+  }
 
   function buildMediaFallbackLink(name, url) {
     var a = document.createElement('a');
@@ -2876,9 +2937,9 @@
   }
 
   function buildMediaNode(m) {
-    var type = (m && m.type === 'video') ? 'video' : 'image';
+    var type = (m && (m.type === 'video' || m.type === 'audio')) ? m.type : 'image';
     var driveId = safeDriveId(m && m.driveId);
-    var name = String((m && m.name) || (type === 'video' ? '영상' : '사진'));
+    var name = String((m && m.name) || (type === 'video' ? '영상' : (type === 'audio' ? '음성' : '사진')));
     var sourceUrl = String((m && m.url) || '');
     var wrap = document.createElement('div');
     wrap.className = 'media-item ' + type;
@@ -2910,6 +2971,70 @@
         openLightbox({ type: 'image', src: img.src, alt: name, caption: name });
       });
       wrap.appendChild(img);
+      return wrap;
+    }
+
+    // 🎙️ 음성: Worker 프록시의 <audio> 플레이어 + 다운로드·Drive 열기 링크.
+    if (type === 'audio') {
+      var audioSrc = driveId ? driveAudioUrl(driveId) : (/^https?:\/\//i.test(sourceUrl) ? sourceUrl : '');
+      if (!audioSrc) {
+        wrap.appendChild(buildMediaFallbackLink(name, driveId ? driveViewUrl(driveId) : sourceUrl));
+        return wrap;
+      }
+      var audioBox = document.createElement('div');
+      audioBox.className = 'media-audio';
+      var aHead = document.createElement('div');
+      aHead.className = 'media-audio-head';
+      var aIcon = document.createElement('span');
+      aIcon.setAttribute('aria-hidden', 'true');
+      aIcon.textContent = '🎙️';
+      var aName = document.createElement('span');
+      aName.className = 'media-audio-name';
+      aName.textContent = name;
+      aHead.appendChild(aIcon);
+      aHead.appendChild(aName);
+      audioBox.appendChild(aHead);
+      var player = document.createElement('audio');
+      player.className = 'media-audio-player';
+      player.controls = true;
+      player.preload = 'metadata';
+      player.setAttribute('controls', '');
+      player.setAttribute('preload', 'metadata');
+      player.setAttribute('playsinline', '');
+      player.src = audioSrc;
+      player.addEventListener('error', function () {
+        if (audioBox.querySelector('.media-audio-error')) return;
+        var err = document.createElement('div');
+        err.className = 'media-audio-error';
+        err.textContent = '바로 재생이 안 돼요. 아래 링크로 열어 주세요.';
+        audioBox.appendChild(err);
+      });
+      audioBox.appendChild(player);
+      var aFoot = document.createElement('div');
+      aFoot.className = 'media-foot';
+      if (driveId) {
+        var dl = document.createElement('a');
+        dl.href = driveDownloadUrl(driveId);
+        dl.target = '_blank';
+        dl.rel = 'noopener noreferrer';
+        dl.textContent = '⬇ 다운로드';
+        aFoot.appendChild(dl);
+        var aOpen = document.createElement('a');
+        aOpen.href = driveViewUrl(driveId);
+        aOpen.target = '_blank';
+        aOpen.rel = 'noopener noreferrer';
+        aOpen.textContent = 'Drive에서 열기';
+        aFoot.appendChild(aOpen);
+      } else if (/^https?:\/\//i.test(sourceUrl)) {
+        var aExt = document.createElement('a');
+        aExt.href = sourceUrl;
+        aExt.target = '_blank';
+        aExt.rel = 'noopener noreferrer';
+        aExt.textContent = '새 창에서 열기';
+        aFoot.appendChild(aExt);
+      }
+      if (aFoot.childElementCount) audioBox.appendChild(aFoot);
+      wrap.appendChild(audioBox);
       return wrap;
     }
 
@@ -3846,7 +3971,9 @@
       xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
       hwp: 'application/x-hwp', hwpx: 'application/hwp+zip',
-      zip: 'application/zip', rar: 'application/vnd.rar', '7z': 'application/x-7z-compressed'
+      zip: 'application/zip', rar: 'application/vnd.rar', '7z': 'application/x-7z-compressed',
+      mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg',
+      aac: 'audio/aac', webm: 'audio/webm', flac: 'audio/flac', opus: 'audio/ogg'
     };
     return map[ext] || 'application/octet-stream';
   }
@@ -3910,7 +4037,7 @@
         var code = (err && err.message) ? err.message : '';
         if (code === 'unauthorized') return;
         if (code === 'file_too_large') showResourceFormFeedback("15MB보다 큰 파일은 옆의 '구글 드라이브 열기'로 올린 뒤 링크를 붙여 넣어 주세요.", true);
-        else if (code === 'invalid_type') showResourceFormFeedback('지원하지 않는 파일 형식이에요. (PDF·문서·압축·이미지·영상 파일을 올려 주세요.)', true);
+        else if (code === 'invalid_type') showResourceFormFeedback('지원하지 않는 파일 형식이에요. (PDF·문서·압축·이미지·영상·음성 파일을 올려 주세요.)', true);
         else if (code === 'invalid_data') showResourceFormFeedback('파일을 읽지 못했어요. 다른 파일로 다시 시도해 주세요.', true);
         else showResourceFormFeedback('파일을 올리지 못했어요. 잠시 후 다시 시도하거나 ☁️ 구글 드라이브 열기로 올려 주세요.', true);
       })
@@ -3966,6 +4093,9 @@
       if (m.type === 'video') {
         if (m.driveId) url = 'https://drive.google.com/file/d/' + safeDriveId(m.driveId) + '/preview';
         else url = String(m.url || '');
+      } else if (m.type === 'audio') {
+        if (m.driveId) url = driveViewUrl(safeDriveId(m.driveId));
+        else url = String(m.url || '');
       } else {
         if (m.driveId) url = driveImageUrl(safeDriveId(m.driveId));
         else url = String(m.url || '');
@@ -3986,7 +4116,7 @@
     if (state.guestMode || !state.roomKey) return;
     var target = buildPickTarget(it);
     if (!target.url) {
-      showToast('담을 링크나 사진·영상이 없어요.');
+      showToast('담을 링크나 사진·영상·음성이 없어요.');
       return;
     }
     state.pickTarget = target;
@@ -4072,9 +4202,11 @@
   function pendingKindFor(file) {
     var type = String(file.type || '').toLowerCase();
     if (/^image\/(jpeg|png|gif|webp)$/.test(type)) return 'image';
+    if (/^audio\//.test(type)) return 'audio';
     if (/^video\/(mp4|webm|quicktime|3gpp)$/.test(type)) return 'video';
     var name = String(file.name || '').toLowerCase();
     if (/\.(jpe?g|png|gif|webp)$/.test(name)) return 'image';
+    if (/\.(mp3|m4a|wav|ogg|oga|aac|webm|flac|opus)$/.test(name)) return 'audio';
     if (/\.(mp4|webm|mov|m4v|3gp)$/.test(name)) return 'video';
     return '';
   }
@@ -4092,11 +4224,15 @@
       }
       var kind = pendingKindFor(file);
       if (!kind) {
-        errors.push('지원하지 않는 파일이에요: ' + (file.name || '') + ' (사진: JPG·PNG·GIF·WEBP, 영상: MP4·WEBM·MOV)');
+        errors.push('지원하지 않는 파일이에요: ' + (file.name || '') + ' (사진: JPG·PNG·GIF·WEBP, 영상: MP4·WEBM·MOV, 음성: MP3·M4A·WAV·OGG·AAC·FLAC)');
         return;
       }
       if (kind === 'video' && file.size > MAX_VIDEO_BYTES) {
         errors.push('영상은 15MB 이하만 올릴 수 있어요. (' + (file.name || '') + ' ' + formatBytes(file.size) + ')');
+        return;
+      }
+      if (kind === 'audio' && file.size > MAX_AUDIO_BYTES) {
+        errors.push('음성은 15MB 이하만 올릴 수 있어요. (' + (file.name || '') + ' ' + formatBytes(file.size) + ')');
         return;
       }
       if (kind === 'image' && file.size > MAX_IMAGE_BYTES) {
@@ -4104,15 +4240,15 @@
         return;
       }
       var mime = String(file.type || '').split(';')[0].trim().toLowerCase();
-      if (!mime) mime = kind === 'image' ? 'image/jpeg' : 'video/mp4';
+      if (!mime) mime = kind === 'image' ? 'image/jpeg' : (kind === 'video' ? 'video/mp4' : '');
       state.pending.push({
         id: 'p' + Date.now() + Math.random().toString(36).slice(2, 7),
         kind: kind,
         file: file,
-        name: file.name || (kind === 'image' ? '사진' : '영상'),
+        name: file.name || (kind === 'image' ? '사진' : (kind === 'audio' ? '음성' : '영상')),
         size: file.size || 0,
         mimeType: mime,
-        previewUrl: kind === 'image' ? URL.createObjectURL(file) : ''
+        previewUrl: (kind === 'image' || kind === 'audio') ? URL.createObjectURL(file) : ''
       });
       added++;
     });
@@ -4132,19 +4268,23 @@
     }
     el.pendingSummary.textContent = '첨부 ' + n + '개' + (state.uploading ? ' · 올리는 중...' : '');
     state.pending.forEach(function (item) {
+      var isAudio = item.kind === 'audio';
       var chip = document.createElement('div');
-      chip.className = 'pending-chip' + (state.uploading ? ' uploading' : '');
+      chip.className = 'pending-chip' + (isAudio ? ' audio' : '') + (state.uploading ? ' uploading' : '');
+      var top = document.createElement('div');
+      top.className = 'pending-top';
       if (item.kind === 'image' && item.previewUrl) {
         var img = document.createElement('img');
         img.className = 'pending-thumb';
         img.src = item.previewUrl;
         img.alt = item.name;
-        chip.appendChild(img);
+        top.appendChild(img);
       } else {
         var ic = document.createElement('div');
         ic.className = 'pending-icon';
-        ic.textContent = '🎬';
-        chip.appendChild(ic);
+        ic.textContent = isAudio ? '🎙️' : '🎬';
+        if (isAudio) ic.style.background = '#fef3c7';
+        top.appendChild(ic);
       }
       var meta = document.createElement('div');
       meta.className = 'pending-meta';
@@ -4153,10 +4293,21 @@
       nm.textContent = item.name;
       var sz = document.createElement('div');
       sz.className = 'pending-size';
-      sz.textContent = (item.kind === 'video' ? '영상 · ' : '사진 · ') + formatBytes(item.size);
+      sz.textContent = (item.kind === 'video' ? '영상 · ' : (isAudio ? '음성 · ' : '사진 · ')) + formatBytes(item.size);
       meta.appendChild(nm);
       meta.appendChild(sz);
-      chip.appendChild(meta);
+      top.appendChild(meta);
+      chip.appendChild(top);
+      if (isAudio && item.previewUrl) {
+        var previewAudio = document.createElement('audio');
+        previewAudio.className = 'pending-audio';
+        previewAudio.controls = true;
+        previewAudio.preload = 'metadata';
+        previewAudio.setAttribute('controls', '');
+        previewAudio.setAttribute('preload', 'metadata');
+        previewAudio.src = item.previewUrl;
+        chip.appendChild(previewAudio);
+      }
       if (!state.uploading) {
         var rm = document.createElement('button');
         rm.type = 'button';
@@ -4256,8 +4407,36 @@
     return 'video/mp4';
   }
 
+  function normalizeAudioMime(item) {
+    var t = String(item.mimeType || '').split(';')[0].trim().toLowerCase();
+    if (t === 'audio/mp3') return 'audio/mpeg';
+    if (t === 'audio/m4a' || t === 'audio/x-m4a') return 'audio/mp4';
+    if (t === 'audio/x-wav' || t === 'audio/wave') return 'audio/wav';
+    if (t === 'audio/opus') return 'audio/ogg';
+    if (/^audio\/[a-z0-9.+-]+$/.test(t)) return t;
+    var n = String(item.name || '').toLowerCase();
+    if (/\.mp3$/.test(n)) return 'audio/mpeg';
+    if (/\.m4a$/.test(n)) return 'audio/mp4';
+    if (/\.wav$/.test(n)) return 'audio/wav';
+    if (/\.(ogg|oga|opus)$/.test(n)) return 'audio/ogg';
+    if (/\.aac$/.test(n)) return 'audio/aac';
+    if (/\.webm$/.test(n)) return 'audio/webm';
+    if (/\.flac$/.test(n)) return 'audio/flac';
+    return 'audio/mpeg';
+  }
+
   function prepareUpload(item) {
     if (item.kind === 'image') return compressImage(item.file);
+    if (item.kind === 'audio') {
+      if (item.size > MAX_AUDIO_BYTES) return Promise.reject(new Error('file_too_large'));
+      return readFileAsDataUrl(item.file).then(function (dataUrl) {
+        return {
+          base64: String(dataUrl).split(',')[1] || '',
+          mimeType: normalizeAudioMime(item),
+          filename: item.name
+        };
+      });
+    }
     if (item.size > MAX_VIDEO_BYTES) return Promise.reject(new Error('file_too_large'));
     return readFileAsDataUrl(item.file).then(function (dataUrl) {
       return {
@@ -4855,7 +5034,7 @@
     var text = el.msgInput.value.trim();
     var hasPending = state.pending.length > 0;
     if (!text && !hasPending) {
-      showChatError('보낼 메시지나 사진·영상을 추가해 주세요.');
+      showChatError('보낼 메시지나 사진·영상·음성을 추가해 주세요.');
       el.msgInput.focus();
       return;
     }
@@ -4917,11 +5096,11 @@
       .catch(function (err) {
         var code = (err && err.message) ? err.message : '';
         if (code === 'unauthorized') return;
-        if (code === 'file_too_large') showChatError('영상이 너무 커요. 15MB 이하만 올릴 수 있어요.');
-        else if (code === 'invalid_type') showChatError('지원하지 않는 파일 형식이에요. (사진: JPG·PNG·GIF·WEBP, 영상: MP4·WEBM·MOV)');
+        if (code === 'file_too_large') showChatError('영상·음성이 너무 커요. 15MB 이하만 올릴 수 있어요.');
+        else if (code === 'invalid_type') showChatError('지원하지 않는 파일 형식이에요. (사진: JPG·PNG·GIF·WEBP, 영상: MP4·WEBM·MOV, 음성: MP3·M4A·WAV·OGG·AAC·FLAC)');
         else if (code === 'decode_failed') showChatError('이 사진은 변환하지 못했어요. 다른 사진(JPG·PNG)으로 올려 주세요.');
         else if (code === 'too_many_media') showChatError('첨부는 한 번에 4개까지 보낼 수 있어요.');
-        else if (pendingSnapshot.length) showChatError('사진·영상을 올리지 못했어요. 잠시 후 다시 시도해 주세요.');
+        else if (pendingSnapshot.length) showChatError('사진·영상·음성을 올리지 못했어요. 잠시 후 다시 시도해 주세요.');
         else showChatError('메시지를 보내지 못했어요. 다시 시도해 주세요.');
       })
       .finally(function () {
@@ -5359,7 +5538,7 @@
     var files = [];
     for (var i = 0; i < cd.files.length; i++) {
       var f = cd.files[i];
-      if (f && /^(image|video)\//.test(f.type || '')) files.push(f);
+      if (f && /^(image|video|audio)\//.test(f.type || '')) files.push(f);
     }
     if (!files.length) return;
     ev.preventDefault();
