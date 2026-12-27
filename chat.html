@@ -7455,7 +7455,7 @@
       if (!t) return;
       var p = document.createElement('p');
       p.className = 'helper-line';
-      if (/^(\d+\)|[①②③]|원인 후보|해결 순서|결정된 것|할 일|보고\/참고|🩺|📝|🖼️|🔊|🔑|🔔|📨)/.test(t)) p.classList.add('helper-line-head');
+      if (/^(\[?\d+\)|[①②③]|\[?원인 후보\]?|\[?해결 순서\]?|\[?결정된 것\]?|\[?할 일\]?|\[?보고\/참고\]?|\[?(🩺|📝|🖼️|🔊|🔑|🔔|📨)|(원인 후보|해결 순서|결정된 것|할 일|보고\/참고))/.test(t)) p.classList.add('helper-line-head');
       else if (/^([-•·*]|\d+\.)\s?/.test(t)) p.classList.add('helper-line-item');
       p.textContent = t;
       el.helperAnswer.appendChild(p);
