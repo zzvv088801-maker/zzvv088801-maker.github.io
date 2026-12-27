@@ -11,5 +11,11 @@
 </head>
 <body>
 <iframe id="mobile-frame" title="모바일 미리보기" src="https://zzvv088801-maker.github.io/chat.html?name=zz&amp;key=hm7088chat&amp;v=12273"></iframe>
+<script>
+  (function () {
+    var g = new URLSearchParams(location.search).get('guest');
+    if (g) document.getElementById('mobile-frame').src = 'https://zzvv088801-maker.github.io/chat.html?guest=' + encodeURIComponent(g) + '&v=12273';
+  })();
+</script>
 </body>
 </html>
