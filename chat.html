@@ -7380,8 +7380,11 @@
       var steps = [];
       var lines = [];
       lines.push('🩺 지금 상태 점검 결과');
+      var recentLoadOk = (lastAge >= 0 && lastAge <= 20);
+      var serverTimedOutButRecent = (!ping.ok && ping.error === 'timeout' && recentLoadOk);
+      var serverBad = !ping.ok && !serverTimedOutButRecent;
       lines.push('• 인터넷 연결: ' + (online ? '연결됨' : '끊김'));
-      lines.push('• 채팅 서버: ' + (ping.ok ? '정상 (응답 ' + (ping.ms / 1000).toFixed(1) + '초)' : '응답 없음' + (ping.error === 'timeout' ? ' · 시간 초과' : (ping.error ? ' (' + ping.error + ')' : ''))));
+      lines.push('• 채팅 서버: ' + (ping.ok ? '정상 (응답 ' + (ping.ms / 1000).toFixed(1) + '초)' : (serverTimedOutButRecent ? '정상 (방금 새로고침 성공 · 추가 점검 응답이 8초를 넘김)' : '응답 없음' + (ping.error === 'timeout' ? ' · 시간 초과' : (ping.error ? ' (' + ping.error + ')' : '')))));
       lines.push('• 마지막 새로고침: ' + (lastAge >= 0 ? formatStatusTime() + ' (' + lastAge + '초 전)' : '아직 없음'));
       lines.push('• 자동 새로고침(5초): ' + (state.timer ? '작동 중' : '멈춤'));
       lines.push('• 불러온 글: ' + (state.messages ? state.messages.length : 0) + '개 (오늘 ' + todayCount + '개)');
@@ -7389,7 +7392,7 @@
       lines.push('• 설정 저장 공간: ' + (storageOk ? '정상' : '사용 불가 (시크릿 모드일 수 있어요)'));
 
       if (!online) { causes.push('인터넷 연결이 끊겨 있어요.'); steps.push('Wi-Fi나 모바일 데이터를 확인한 뒤 ↻ 새로고침을 눌러 주세요.'); }
-      if (!ping.ok) {
+      if (serverBad) {
         if (ping.error === 'timeout') causes.push('채팅 서버 응답이 8초 넘게 없어요. 잠시 느려졌거나 연결이 막혔을 수 있어요.');
         else if (ping.error === 'unauthorized') causes.push('저장된 입장 정보가 맞지 않아요.');
         else if (ping.error === 'guest_expired') causes.push('구경 전용 시간(15분)이 끝났어요.');
