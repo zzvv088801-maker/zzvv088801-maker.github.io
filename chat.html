@@ -2029,6 +2029,7 @@
   body.reading-fullscreen #guestBanner,
   body.reading-fullscreen .participant-panel,
   body.reading-fullscreen #projectLinksBar,
+  body.reading-fullscreen #helperWelcome,
   body.reading-fullscreen .compose,
   body.reading-fullscreen #pendingBar { display: none !important; }
 
@@ -2422,6 +2423,214 @@
   body.dark-mode .pick-preview { background: #0f172a; border-color: #475569; color: #cbd5e1; }
   body.dark-mode .pick-preview b { color: #f1f5f9; }
   body.dark-mode .pick-cat-btn { background: #0f172a; border-color: #475569; color: #e2e8f0; }
+
+  /* ---------- 🛎️ 안내 도우미 · 🔊 음성 읽기 · 📋 프로젝트 관리 ---------- */
+  #projectLinksBar { gap: 6px; overflow: hidden; }
+  .chat-tool-group { flex: none; display: flex; align-items: center; gap: 5px; }
+  .chat-tool-divider { flex: none; width: 1px; height: 18px; margin: 0 1px; background: var(--line); }
+  .tool-chip {
+    flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    height: 28px; padding: 0 10px; border: 1px solid #5eead4; border-radius: 999px;
+    background: #ccfbf1; color: #0f766e; font-size: 12px; font-weight: 800; line-height: 1;
+    white-space: nowrap; -webkit-tap-highlight-color: transparent; cursor: pointer;
+  }
+  .tool-chip:active { background: #99f6e4; }
+  .tool-chip:focus-visible { outline: 2px solid #0d9488; outline-offset: 1px; }
+  .tool-chip.voice-chip { border-color: #cbd5e1; background: #f8fafc; color: #475569; }
+  .tool-chip.voice-chip:active { background: #e2e8f0; }
+  .tool-chip.voice-chip.is-on { border-color: #86efac; background: #dcfce7; color: #166534; }
+  .tool-chip.voice-chip.is-on::after { content: ''; width: 6px; height: 6px; margin-left: 1px; border-radius: 50%; background: #16a34a; }
+  .project-links-scroll {
+    flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 6px;
+    overflow-x: auto; overflow-y: hidden; white-space: nowrap;
+    -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+    scrollbar-width: none; -ms-overflow-style: none;
+  }
+  .project-links-scroll::-webkit-scrollbar { display: none; }
+  body.guest-mode #helperBtn,
+  body.guest-mode #voiceBtn,
+  body.guest-mode .chat-tool-divider { display: none !important; }
+
+  /* 입장 인사 배너 (로컬 표시 · 방에 올라가지 않음) */
+  .helper-welcome {
+    flex: none; display: flex; align-items: flex-start; gap: 8px; margin: 8px 10px 0; padding: 9px 10px;
+    border: 1px solid #99f6e4; border-radius: 13px;
+    background: linear-gradient(135deg, #f0fdfa 0%, #ecfeff 100%);
+    color: #0f766e; box-shadow: 0 2px 8px rgba(13,148,136,.08);
+  }
+  .helper-welcome[hidden] { display: none; }
+  .helper-welcome-icon { flex: none; font-size: 19px; line-height: 1.2; }
+  .helper-welcome-body { flex: 1; min-width: 0; }
+  .helper-welcome-title { margin: 0; font-size: 13px; font-weight: 800; color: #0f766e; word-break: keep-all; }
+  .helper-welcome-text { margin: 2px 0 0; font-size: 11.8px; line-height: 1.45; color: #115e59; word-break: keep-all; }
+  .helper-welcome-text b { color: #0f766e; }
+  .helper-welcome-actions { flex: none; display: flex; align-items: center; gap: 4px; }
+  .helper-welcome-open {
+    height: 28px; padding: 0 9px; border: 1px solid #5eead4; border-radius: 999px;
+    background: #ffffff; color: #0f766e; font-size: 11.5px; font-weight: 800; white-space: nowrap;
+  }
+  .helper-welcome-open:active { background: #ccfbf1; }
+  .helper-welcome-close {
+    width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%;
+    background: rgba(15,118,110,.08); color: #0f766e; font-size: 12px; line-height: 1;
+  }
+
+  /* 도우미 모달 */
+  .helper-modal { max-width: 520px; padding: 14px 14px 16px; overflow-y: auto; }
+  .helper-tabs { display: flex; gap: 6px; margin: 10px 0 12px; padding: 3px; border-radius: 12px; background: #f1f5f9; }
+  .helper-tab {
+    flex: 1; height: 34px; padding: 0 8px; border: 0; border-radius: 9px; background: transparent;
+    color: #64748b; font-size: 13px; font-weight: 800; white-space: nowrap;
+  }
+  .helper-tab.active { background: #ffffff; color: #0f766e; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .helper-panel[hidden] { display: none; }
+  .helper-switch-row {
+    display: flex; align-items: center; gap: 10px; padding: 9px 10px;
+    border: 1px solid #99f6e4; border-radius: 12px; background: #f0fdfa;
+  }
+  .helper-switch-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .helper-switch-text b { font-size: 12.5px; color: #0f766e; }
+  .helper-switch-text small { font-size: 10.8px; color: #0f766e; opacity: .78; line-height: 1.35; word-break: keep-all; }
+  .helper-checkbox { flex: none; width: 22px; height: 22px; accent-color: #0d9488; }
+  .helper-quick-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .helper-quick-btn {
+    flex: 1 1 auto; height: 36px; padding: 0 11px; border: 1px solid #a5b4fc; border-radius: 10px;
+    background: #eef2ff; color: #3730a3; font-size: 12.5px; font-weight: 800; white-space: nowrap;
+  }
+  .helper-quick-btn:active { background: #e0e7ff; }
+  .helper-quick-btn:disabled { opacity: .55; }
+  .helper-ask-form { display: flex; align-items: stretch; gap: 6px; margin-top: 8px; }
+  .helper-ask-form textarea {
+    flex: 1; min-width: 0; min-height: 46px; max-height: 110px; padding: 9px 10px;
+    border: 1px solid var(--line); border-radius: 10px; background: #ffffff; color: var(--ink);
+    font-size: 13px; line-height: 1.4; resize: vertical;
+  }
+  .helper-ask-btn {
+    flex: none; padding: 0 12px; border: 0; border-radius: 10px; background: #0d9488;
+    color: #ffffff; font-size: 13px; font-weight: 800; white-space: nowrap;
+  }
+  .helper-ask-btn:active { background: #0f766e; }
+  .helper-ask-btn:disabled { opacity: .55; }
+  .helper-status { min-height: 16px; margin: 8px 2px 0; font-size: 11.5px; color: var(--muted); line-height: 1.4; word-break: keep-all; }
+  .helper-answer {
+    margin-top: 4px; padding: 10px 11px; border: 1px solid #99f6e4; border-radius: 12px;
+    background: #f0fdfa; color: #134e4a; font-size: 12.8px; line-height: 1.55;
+    max-height: 300px; overflow-y: auto; word-break: break-word;
+  }
+  .helper-answer[hidden] { display: none; }
+  .helper-answer-meta { margin: 0 0 6px; font-size: 10.8px; font-weight: 800; color: #0f766e; }
+  .helper-line { margin: 0 0 3px; }
+  .helper-line:last-child { margin-bottom: 0; }
+  .helper-line-head { margin-top: 8px; font-weight: 800; color: #0f766e; }
+  .helper-line-head:first-child { margin-top: 0; }
+  .helper-line-item { padding-left: 10px; text-indent: -10px; }
+  .helper-answer-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .helper-answer-actions[hidden] { display: none; }
+  .helper-share-btn { font-size: 12.5px; padding: 0 12px; height: 36px; }
+  .helper-share-btn:disabled { opacity: .55; }
+  .helper-share-hint { font-size: 10.8px; color: var(--muted); }
+
+  /* 프로젝트 관리 */
+  .project-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .project-count { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .project-add-btn {
+    height: 34px; padding: 0 11px; border: 0; border-radius: 10px; background: #0d9488;
+    color: #fff; font-size: 12.5px; font-weight: 800; white-space: nowrap;
+  }
+  .project-add-btn:active { background: #0f766e; }
+  .project-form { padding: 10px; border: 1px solid #99f6e4; border-radius: 12px; background: #f0fdfa; margin-bottom: 10px; }
+  .project-form[hidden] { display: none; }
+  .project-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; font-size: 12px; font-weight: 800; color: #0f766e; }
+  .project-field input, .project-field select, .project-field textarea {
+    width: 100%; padding: 8px 9px; border: 1px solid #cbd5e1; border-radius: 9px;
+    background: #fff; color: var(--ink); font-size: 13px; font-weight: 500;
+  }
+  .project-field textarea { resize: vertical; line-height: 1.4; }
+  .project-form-actions { display: flex; gap: 6px; }
+  .project-form-actions .copy-btn { flex: 1; height: 36px; font-size: 13px; }
+  .project-cancel-btn { flex: none; padding: 0 14px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #475569; font-size: 13px; font-weight: 700; }
+  .project-list { display: flex; flex-direction: column; gap: 8px; }
+  .project-empty { padding: 18px 10px; text-align: center; font-size: 12.5px; color: var(--muted); }
+  .project-card { padding: 10px 11px; border: 1px solid var(--line); border-radius: 12px; background: #ffffff; box-shadow: 0 1px 4px rgba(0,0,0,.04); }
+  .project-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .project-name { font-size: 13.5px; font-weight: 800; color: #111827; word-break: keep-all; line-height: 1.35; }
+  .project-status-badge { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; white-space: nowrap; border: 1px solid transparent; }
+  .project-status-badge.st-progress { background: #dbeafe; color: #1d4ed8; border-color: #bfdbfe; }
+  .project-status-badge.st-wait { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+  .project-status-badge.st-done { background: #dcfce7; color: #166534; border-color: #86efac; }
+  .project-status-badge.st-hold { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+  .project-memo { margin: 5px 0 0; font-size: 12px; line-height: 1.45; color: #4b5563; white-space: pre-wrap; word-break: break-word; }
+  .project-memo.empty { color: #9ca3af; }
+  .project-card-actions { display: flex; align-items: center; gap: 5px; margin-top: 8px; }
+  .project-status-select {
+    flex: 1; min-width: 0; height: 32px; padding: 0 7px; border: 1px solid var(--line); border-radius: 9px;
+    background: #f9fafb; color: #374151; font-size: 12px; font-weight: 700;
+  }
+  .project-edit-btn, .project-del-btn {
+    flex: none; height: 32px; padding: 0 9px; border: 1px solid var(--line); border-radius: 9px;
+    background: #f9fafb; color: #374151; font-size: 11.5px; font-weight: 700; white-space: nowrap;
+  }
+  .project-del-btn { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+  .project-edit-btn:active { background: #e5e7eb; }
+  .project-del-btn:active { background: #fee2e2; }
+
+  /* 도우미 · 프로젝트 다크 모드 */
+  body.dark-mode .tool-chip { border-color: #0f766e; background: #134e4a; color: #99f6e4; }
+  body.dark-mode .tool-chip:active { background: #115e59; }
+  body.dark-mode .tool-chip.voice-chip { border-color: #475569; background: #0f172a; color: #cbd5e1; }
+  body.dark-mode .tool-chip.voice-chip.is-on { border-color: #166534; background: #14532d; color: #bbf7d0; }
+  body.dark-mode .chat-tool-divider { background: #334155; }
+  body.dark-mode .helper-welcome { background: linear-gradient(135deg, #0f2e2b, #12343b); border-color: #0f766e; color: #99f6e4; }
+  body.dark-mode .helper-welcome-title,
+  body.dark-mode .helper-welcome-text b { color: #5eead4; }
+  body.dark-mode .helper-welcome-text { color: #99f6e4; }
+  body.dark-mode .helper-welcome-open { background: #134e4a; border-color: #0f766e; color: #5eead4; }
+  body.dark-mode .helper-welcome-close { background: rgba(94,234,212,.12); color: #5eead4; }
+  body.dark-mode .helper-tabs { background: #0f172a; }
+  body.dark-mode .helper-tab { color: #94a3b8; }
+  body.dark-mode .helper-tab.active { background: #1e293b; color: #5eead4; }
+  body.dark-mode .helper-switch-row { background: #0f172a; border-color: #0f766e; }
+  body.dark-mode .helper-switch-text b,
+  body.dark-mode .helper-switch-text small { color: #99f6e4; }
+  body.dark-mode .helper-quick-btn { background: #1e1b4b; border-color: #4f46e5; color: #c7d2fe; }
+  body.dark-mode .helper-ask-form textarea { background: #0f172a; border-color: #475569; color: #e5e7eb; }
+  body.dark-mode .helper-answer { background: #0f172a; border-color: #0f766e; color: #ccfbf1; }
+  body.dark-mode .helper-line-head,
+  body.dark-mode .helper-answer-meta { color: #5eead4; }
+  body.dark-mode .project-count { color: #94a3b8; }
+  body.dark-mode .project-form { background: #0f172a; border-color: #0f766e; }
+  body.dark-mode .project-field { color: #99f6e4; }
+  body.dark-mode .project-field input,
+  body.dark-mode .project-field select,
+  body.dark-mode .project-field textarea { background: #1e293b; border-color: #475569; color: #e5e7eb; }
+  body.dark-mode .project-cancel-btn { background: #1e293b; border-color: #475569; color: #cbd5e1; }
+  body.dark-mode .project-card { background: #1e293b; border-color: #334155; }
+  body.dark-mode .project-name { color: #f1f5f9; }
+  body.dark-mode .project-memo { color: #cbd5e1; }
+  body.dark-mode .project-memo.empty { color: #64748b; }
+  body.dark-mode .project-status-select,
+  body.dark-mode .project-edit-btn { background: #0f172a; border-color: #475569; color: #e2e8f0; }
+  body.dark-mode .project-del-btn { background: #3b1219; border-color: #7f1d1d; color: #fca5a5; }
+  body.dark-mode .project-status-badge.st-progress { background: #1e3a8a; color: #bfdbfe; border-color: #1d4ed8; }
+  body.dark-mode .project-status-badge.st-wait { background: #422006; color: #fde68a; border-color: #a16207; }
+  body.dark-mode .project-status-badge.st-done { background: #14532d; color: #bbf7d0; border-color: #166534; }
+  body.dark-mode .project-status-badge.st-hold { background: #334155; color: #cbd5e1; border-color: #475569; }
+
+  @media (max-width: 480px) {
+    .project-links-scroll { gap: 5px; }
+    .chat-tool-group { gap: 4px; }
+    .chat-tool-divider { margin: 0; }
+    .tool-chip { height: 27px; padding: 0 8px; font-size: 11.5px; }
+    .helper-welcome { margin: 6px 8px 0; padding: 8px; gap: 6px; }
+    .helper-welcome-title { font-size: 12.5px; }
+    .helper-welcome-text { font-size: 11.3px; }
+    .helper-welcome-open { padding: 0 8px; font-size: 11px; }
+    .helper-modal { padding: 12px 12px 14px; border-radius: 16px; }
+    .helper-tab { font-size: 12.5px; padding: 0 6px; }
+    .helper-quick-btn { font-size: 12px; padding: 0 10px; }
+    .helper-answer { max-height: 250px; }
+    .project-count { font-size: 11.3px; }
+  }
 </style>
 </head>
 <body>
@@ -2508,7 +2717,25 @@
       </aside>
 
       <div class="chat-main">
-        <nav id="projectLinksBar" class="project-links-bar" aria-label="프로젝트 바로가기"></nav>
+        <nav id="projectLinksBar" class="project-links-bar" aria-label="도우미 도구와 프로젝트 바로가기">
+          <div class="chat-tool-group" role="group" aria-label="도우미 도구">
+            <button type="button" id="helperBtn" class="tool-chip helper-chip" aria-haspopup="dialog" aria-label="안내 도우미 열기" title="안내 도우미 · 하루 요약 · 프로젝트 관리">🛎️ 도우미</button>
+            <button type="button" id="voiceBtn" class="tool-chip voice-chip" aria-pressed="false" aria-label="새 글 음성으로 읽기 켜기" title="새 글을 한국어 여성 음성으로 읽어 줘요">🔊 음성</button>
+          </div>
+          <span class="chat-tool-divider" aria-hidden="true"></span>
+          <div id="projectLinksScroll" class="project-links-scroll"></div>
+        </nav>
+        <div id="helperWelcome" class="helper-welcome" role="note" aria-label="안내 도우미 환영 인사" hidden>
+          <span class="helper-welcome-icon" aria-hidden="true">🛎️</span>
+          <div class="helper-welcome-body">
+            <p class="helper-welcome-title">어서오세요, <span id="helperWelcomeName">zz</span>님! 😊</p>
+            <p class="helper-welcome-text">오늘도 함께 이야기해요. 하루 요약이나 안 되는 것 원인 찾기가 필요하면 <b>🛎️ 도우미</b>를 불러 주세요.</p>
+          </div>
+          <div class="helper-welcome-actions">
+            <button type="button" id="helperWelcomeOpen" class="helper-welcome-open">도우미 열기</button>
+            <button type="button" id="helperWelcomeClose" class="helper-welcome-close" aria-label="환영 인사 닫기">✕</button>
+          </div>
+        </div>
         <p id="chatError" class="chat-error" role="alert" aria-live="polite"></p>
 
         <div id="guestExpiredNotice" class="guest-expired-notice" role="status" aria-live="polite" hidden>
@@ -2690,6 +2917,77 @@
   </div>
 </div>
 
+<!-- 🛎️ 안내 도우미 · 📋 프로젝트 관리 모달 -->
+<div id="helperModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="helperModalTitle" aria-hidden="true">
+  <div class="modal helper-modal" role="document">
+    <div class="modal-head">
+      <h2 class="modal-title" id="helperModalTitle">🛎️ 안내 도우미</h2>
+      <button type="button" id="helperModalClose" class="modal-close" aria-label="도우미 창 닫기">✕</button>
+    </div>
+    <div class="helper-tabs" role="tablist" aria-label="도우미 패널 탭">
+      <button type="button" class="helper-tab active" id="helperTabGuide" role="tab" aria-selected="true" aria-controls="helperPanelGuide" data-tab="guide">🛎️ 도우미</button>
+      <button type="button" class="helper-tab" id="helperTabProjects" role="tab" aria-selected="false" aria-controls="helperPanelProjects" data-tab="projects">📋 프로젝트 관리</button>
+    </div>
+
+    <section id="helperPanelGuide" class="helper-panel" role="tabpanel" aria-labelledby="helperTabGuide">
+      <label class="helper-switch-row">
+        <span class="helper-switch-text">
+          <b>입장 인사 (어서오세요)</b>
+          <small>채팅방에 들어올 때 배너로 환영해요 · 방에는 올라가지 않아요</small>
+        </span>
+        <input type="checkbox" id="helperGreetingToggle" class="helper-checkbox" checked aria-label="입장 인사 배너 켜기">
+      </label>
+
+      <div class="helper-quick-row">
+        <button type="button" id="helperDiagnoseBtn" class="helper-quick-btn">🩺 지금 안 되는 거 원인 찾기</button>
+        <button type="button" id="helperSummaryBtn" class="helper-quick-btn">📝 오늘 하루 요약</button>
+      </div>
+
+      <form id="helperAskForm" class="helper-ask-form" novalidate>
+        <textarea id="helperQuestionInput" rows="2" maxlength="500" placeholder="궁금한 점이나 오류 내용을 적어 주세요. 예) 새 글이 안 떠요, 사진이 안 보여요" aria-label="도우미에게 질문하기"></textarea>
+        <button type="submit" id="helperAskBtn" class="helper-ask-btn">물어보기</button>
+      </form>
+
+      <p id="helperStatus" class="helper-status" role="status" aria-live="polite"></p>
+      <div id="helperAnswer" class="helper-answer" hidden></div>
+      <div id="helperAnswerActions" class="helper-answer-actions" hidden>
+        <button type="button" id="helperShareBtn" class="copy-btn helper-share-btn">📤 채팅방에 올리기</button>
+        <span class="helper-share-hint">'안내 도우미' 이름으로 방에 공유해요</span>
+      </div>
+    </section>
+
+    <section id="helperPanelProjects" class="helper-panel" role="tabpanel" aria-labelledby="helperTabProjects" hidden>
+      <div class="project-toolbar">
+        <span id="projectCount" class="project-count">프로젝트 0개</span>
+        <button type="button" id="projectAddBtn" class="project-add-btn">＋ 프로젝트 추가</button>
+      </div>
+      <form id="projectForm" class="project-form" hidden novalidate>
+        <input type="hidden" id="projectFormId">
+        <label class="project-field">이름
+          <input type="text" id="projectNameInput" maxlength="60" placeholder="예: 쿠팡 파트너스 2호" autocomplete="off">
+        </label>
+        <label class="project-field">상태
+          <select id="projectStatusInput">
+            <option value="진행중">진행중</option>
+            <option value="대기">대기</option>
+            <option value="완료">완료</option>
+            <option value="보류">보류</option>
+          </select>
+        </label>
+        <label class="project-field">메모
+          <textarea id="projectMemoInput" rows="2" maxlength="500" placeholder="다음 할 일·링크·상태 메모 (선택)"></textarea>
+        </label>
+        <div class="project-form-actions">
+          <button type="submit" id="projectSaveBtn" class="copy-btn">프로젝트 추가</button>
+          <button type="button" id="projectCancelBtn" class="project-cancel-btn">취소</button>
+        </div>
+        <p id="projectFormFeedback" class="modal-feedback" role="status" aria-live="polite"></p>
+      </form>
+      <div id="projectList" class="project-list" aria-label="프로젝트 목록"></div>
+    </section>
+  </div>
+</div>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <!-- 사진 크게 보기 / 영상 미리보기 -->
@@ -2717,6 +3015,10 @@
   var STORAGE_SOUND = 'hm_secret_chat_sound';
   var STORAGE_SEASON = 'hm_secret_chat_season';   // 'snow' | 'blossom' | 'off'
   var STORAGE_THEME = 'hm_secret_chat_theme';     // 'light' | 'dark'
+  var STORAGE_VOICE = 'hm_secret_chat_voice';                    // 'on' | 'off' (기본 OFF)
+  var STORAGE_GREETING = 'hm_secret_chat_helper_greeting';       // 'on' | 'off' (기본 ON)
+  var STORAGE_PROJECTS = 'hm_secret_chat_projects_v1';
+  var HELPER_SENDER = '안내 도우미';
   var SEASON_MODES = ['snow', 'blossom', 'off'];
   var REFRESH_MS = 5000;
   var MAX_NAME_LENGTH = 20;
@@ -2763,7 +3065,8 @@
     '달이': { fg: '#854d0e', bg: '#fef08a', bd: '#facc15' },
     'zz': { fg: '#1e3a8a', bg: '#ffffff', bd: '#bfdbfe' },
     '제미나이': { fg: '#6d28d9', bg: '#ede9fe', bd: '#c4b5fd' },
-    '키링': { fg: '#be185d', bg: '#fce7f3', bd: '#f9a8d4' }
+    '키링': { fg: '#be185d', bg: '#fce7f3', bd: '#f9a8d4' },
+    '안내 도우미': { fg: '#0f766e', bg: '#ccfbf1', bd: '#5eead4' }
   };
   var senderColorCache = {};
 
@@ -2815,7 +3118,15 @@
     resourceBusy: false,
     resourceRenderedSignature: '',
     pickTarget: null,
-    pickBusy: false
+    pickBusy: false,
+    voiceEnabled: false,
+    greetingEnabled: true,
+    projects: [],
+    projectEditingId: null,
+    helperTab: 'guide',
+    helperBusy: false,
+    helperAnswerText: '',
+    helperRequestSeq: 0
   };
 
   var deferredInstallPrompt = null;
@@ -2932,6 +3243,40 @@
     resourcePickPreview: document.getElementById('resourcePickPreview'),
     resourcePickCats: document.getElementById('resourcePickCats'),
     resourcePickFeedback: document.getElementById('resourcePickFeedback'),
+    projectLinksScroll: document.getElementById('projectLinksScroll'),
+    helperBtn: document.getElementById('helperBtn'),
+    voiceBtn: document.getElementById('voiceBtn'),
+    helperWelcome: document.getElementById('helperWelcome'),
+    helperWelcomeName: document.getElementById('helperWelcomeName'),
+    helperWelcomeOpen: document.getElementById('helperWelcomeOpen'),
+    helperWelcomeClose: document.getElementById('helperWelcomeClose'),
+    helperModal: document.getElementById('helperModal'),
+    helperModalClose: document.getElementById('helperModalClose'),
+    helperTabGuide: document.getElementById('helperTabGuide'),
+    helperTabProjects: document.getElementById('helperTabProjects'),
+    helperPanelGuide: document.getElementById('helperPanelGuide'),
+    helperPanelProjects: document.getElementById('helperPanelProjects'),
+    helperGreetingToggle: document.getElementById('helperGreetingToggle'),
+    helperDiagnoseBtn: document.getElementById('helperDiagnoseBtn'),
+    helperSummaryBtn: document.getElementById('helperSummaryBtn'),
+    helperAskForm: document.getElementById('helperAskForm'),
+    helperQuestionInput: document.getElementById('helperQuestionInput'),
+    helperAskBtn: document.getElementById('helperAskBtn'),
+    helperStatus: document.getElementById('helperStatus'),
+    helperAnswer: document.getElementById('helperAnswer'),
+    helperAnswerActions: document.getElementById('helperAnswerActions'),
+    helperShareBtn: document.getElementById('helperShareBtn'),
+    projectCount: document.getElementById('projectCount'),
+    projectAddBtn: document.getElementById('projectAddBtn'),
+    projectForm: document.getElementById('projectForm'),
+    projectFormId: document.getElementById('projectFormId'),
+    projectNameInput: document.getElementById('projectNameInput'),
+    projectStatusInput: document.getElementById('projectStatusInput'),
+    projectMemoInput: document.getElementById('projectMemoInput'),
+    projectSaveBtn: document.getElementById('projectSaveBtn'),
+    projectCancelBtn: document.getElementById('projectCancelBtn'),
+    projectFormFeedback: document.getElementById('projectFormFeedback'),
+    projectList: document.getElementById('projectList'),
     toast: document.getElementById('toast')
   };
 
@@ -3908,7 +4253,7 @@
 
   /* ---------- 🔗 프로젝트 바로가기 칩 바 ---------- */
   function renderProjectLinks() {
-    var bar = el.projectLinksBar;
+    var bar = el.projectLinksScroll || el.projectLinksBar;
     if (!bar) return;
     bar.textContent = '';
     PROJECT_LINKS.forEach(function (item) {
@@ -5882,6 +6227,7 @@
         updateStatus();
         if (Date.now() - state.lastResourcesAt > ((el.resourceModal && el.resourceModal.classList.contains('show')) ? 5000 : 12000)) fetchResources(true);
         if (fresh.length) notifyNewMessages(fresh);
+        if (fresh.length) speakFreshMessages(fresh);
 
         if (showFeedback) {
           el.chatStatus.textContent = '새로고침 완료 ' + formatStatusTime() + ' · 5초마다 자동 새로고침';
@@ -6053,6 +6399,8 @@
     el.chatStatus.textContent = '불러오는 중...';
     el.messages.textContent = '';
     showChatError('');
+    closeHelperModal();
+    showHelperWelcome();
     renderPinnedBanner();
     renderParticipants();
     updateStatus();
@@ -6068,6 +6416,9 @@
     closeInviteModal();
     closeResourceModal();
     closeResourcePick();
+    closeHelperModal();
+    hideHelperWelcome();
+    stopSpeaking();
     state.sender = null;
     state.roomKey = null;
     state.messages = [];
@@ -6286,6 +6637,52 @@
     if (state.soundEnabled) playBeep();
   });
 
+  /* ---------- 🛎️ 안내 도우미 · 🔊 음성 · 📋 프로젝트 이벤트 ---------- */
+  if (el.helperBtn) el.helperBtn.addEventListener('click', function () { openHelperModal('guide'); });
+  if (el.voiceBtn) el.voiceBtn.addEventListener('click', function () { setVoiceEnabled(!state.voiceEnabled); });
+  if (el.helperWelcomeOpen) el.helperWelcomeOpen.addEventListener('click', function () { openHelperModal('guide'); });
+  if (el.helperWelcomeClose) el.helperWelcomeClose.addEventListener('click', hideHelperWelcome);
+  if (el.helperModalClose) el.helperModalClose.addEventListener('click', closeHelperModal);
+  if (el.helperModal) el.helperModal.addEventListener('click', function (ev) { if (ev.target === el.helperModal) closeHelperModal(); });
+  if (el.helperTabGuide) el.helperTabGuide.addEventListener('click', function () { setHelperTab('guide'); });
+  if (el.helperTabProjects) el.helperTabProjects.addEventListener('click', function () { setHelperTab('projects'); });
+  if (el.helperGreetingToggle) el.helperGreetingToggle.addEventListener('change', function () {
+    state.greetingEnabled = !!el.helperGreetingToggle.checked;
+    saveGreetingPref();
+    if (state.greetingEnabled) {
+      if (el.helperWelcome) showHelperWelcome();
+      showToast('입장 인사 배너를 켰어요.');
+    } else {
+      hideHelperWelcome();
+      showToast('입장 인사 배너를 껐어요.');
+    }
+  });
+  if (el.helperDiagnoseBtn) el.helperDiagnoseBtn.addEventListener('click', runHelperDiagnose);
+  if (el.helperSummaryBtn) el.helperSummaryBtn.addEventListener('click', runHelperSummary);
+  if (el.helperAskForm) el.helperAskForm.addEventListener('submit', function (ev) { ev.preventDefault(); runHelperAsk(); });
+  if (el.helperQuestionInput) el.helperQuestionInput.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); runHelperAsk(); }
+  });
+  if (el.helperShareBtn) el.helperShareBtn.addEventListener('click', shareHelperAnswer);
+  if (el.projectAddBtn) el.projectAddBtn.addEventListener('click', function () { openProjectForm(null); });
+  if (el.projectCancelBtn) el.projectCancelBtn.addEventListener('click', closeProjectForm);
+  if (el.projectForm) el.projectForm.addEventListener('submit', function (ev) { ev.preventDefault(); submitProjectForm(); });
+  if (el.projectList) {
+    el.projectList.addEventListener('change', function (ev) {
+      var t = ev.target;
+      if (t && t.classList && t.classList.contains('project-status-select')) {
+        updateProjectStatus(t.getAttribute('data-id'), t.value);
+      }
+    });
+    el.projectList.addEventListener('click', function (ev) {
+      var t = ev.target;
+      var edit = t && t.closest ? t.closest('.project-edit-btn') : null;
+      if (edit) { openProjectForm(edit.getAttribute('data-id')); return; }
+      var del = t && t.closest ? t.closest('.project-del-btn') : null;
+      if (del) deleteProject(del.getAttribute('data-id'));
+    });
+  }
+
   el.inviteBtn.addEventListener('click', function () {
     openInviteModal();
   });
@@ -6480,6 +6877,7 @@
       else if (el.resourcePickModal.classList.contains('show')) closeResourcePick();
       else if (el.resourceModal.classList.contains('show')) closeResourceModal();
       else if (el.inviteModal.classList.contains('show')) closeInviteModal();
+      else if (el.helperModal && el.helperModal.classList.contains('show')) closeHelperModal();
       else if (el.installModal.classList.contains('show')) closeInstallModal();
       else if (isReadingFullscreen()) setReadingFullscreen(false);
     }
@@ -6632,6 +7030,11 @@
     state.guestExpiresAt = Date.now() + seconds * 1000;
 
     clearNewMessageNotice();
+    closeHelperModal();
+    hideHelperWelcome();
+    stopSpeaking();
+    state.voiceEnabled = false;
+    updateVoiceButton();
     el.guestErrorView.style.display = 'none';
     el.loginView.style.display = 'none';
     el.chatView.classList.add('active');
@@ -6704,10 +7107,696 @@
       });
   }
 
+  /* ---------- 🛎️ 안내 도우미 · 🔊 음성 읽기 · 📋 프로젝트 관리 ---------- */
+  var PROJECT_STATUSES = [
+    { value: '진행중', cls: 'st-progress' },
+    { value: '대기', cls: 'st-wait' },
+    { value: '완료', cls: 'st-done' },
+    { value: '보류', cls: 'st-hold' }
+  ];
+  var DEFAULT_PROJECTS = [
+    { id: 'p_hanmaeum', name: '한마음자원 홍보', status: '진행중', memo: '고물 매입·방문 수거 사이트(zzvv088801-maker.github.io) 검색 노출·홍보' },
+    { id: 'p_youtube', name: '유튜브 쇼츠', status: '진행중', memo: '오늘의 반전 채널(@today_banjeon1) 쇼츠 제작·공개' },
+    { id: 'p_gumroad', name: 'Gumroad 스타터 키트', status: '진행중', memo: 'The Viral Shorts Starter Kit $5 · 공개 완료, 첫 판매 대기' },
+    { id: 'p_fiverr', name: '파이버 Dali Studio', status: '진행중', memo: '1호 유튜브 썸네일 판매중 · 2호 상품 준비' },
+    { id: 'p_kmong1', name: '크몽 1호 (달이썸네일)', status: '진행중', memo: '판매중 971620 · 비포/애프터 교체 완료' },
+    { id: 'p_kmong2', name: '크몽 2호', status: '대기', memo: '당근·플레이스 소개글 FAQ (제출 983303 · 승인 대기)' },
+    { id: 'p_flower', name: '착한전국꽃배달 공모전', status: '진행중', memo: 'AI CM송·숏폼 (~2027-01-10 접수) · 발표 2027-01-20 확인 예약' }
+  ];
+  var helperTts = {
+    synth: (typeof window !== 'undefined' && 'speechSynthesis' in window) ? window.speechSynthesis : null,
+    voice: null,
+    voices: []
+  };
+
+  /* ----- 입장 인사 (로컬 배너, 서버에 올리지 않음) ----- */
+  function loadGreetingPref() {
+    var on = true;
+    try { on = localStorage.getItem(STORAGE_GREETING) !== 'off'; } catch (e) { on = true; }
+    state.greetingEnabled = on;
+    if (el.helperGreetingToggle) el.helperGreetingToggle.checked = on;
+  }
+  function saveGreetingPref() {
+    try { localStorage.setItem(STORAGE_GREETING, state.greetingEnabled ? 'on' : 'off'); } catch (e) {}
+  }
+  function showHelperWelcome() {
+    if (!el.helperWelcome || state.guestMode || !state.greetingEnabled) return;
+    if (!state.sender) return;
+    if (el.helperWelcomeName) el.helperWelcomeName.textContent = state.sender;
+    el.helperWelcome.hidden = false;
+  }
+  function hideHelperWelcome() {
+    if (el.helperWelcome) el.helperWelcome.hidden = true;
+  }
+
+  /* ----- 🔊 한국어 여성 음성 (window.speechSynthesis) ----- */
+  function pickKoreanFemaleVoice(voices) {
+    if (!voices || !voices.length) return null;
+    var femaleRe = /(여성|female|woman|yuna|유나|sunhi|선히|heami|혜미|kyuri|규리|sora|소라|hyeri|혜리|jihyun|지현|seoyeon|서연|nara|나라)/i;
+    var maleRe = /(남성|male|man|injoon|인준|gook|민수|minsu|jimin|지민)/i;
+    var best = null;
+    var bestScore = -999;
+    for (var i = 0; i < voices.length; i++) {
+      var v = voices[i];
+      var lang = String(v.lang || '').toLowerCase();
+      if (lang.indexOf('ko') !== 0) continue;
+      var name = String(v.name || '');
+      var score = 0;
+      if (lang.indexOf('ko-kr') === 0) score += 2;
+      if (femaleRe.test(name)) score += 5;
+      if (maleRe.test(name)) score -= 5;
+      if (/google/i.test(name)) score += 2;
+      if (v.localService) score += 1;
+      if (v.default) score += 1;
+      if (score > bestScore) { bestScore = score; best = v; }
+    }
+    return best;
+  }
+  function loadTtsVoices() {
+    if (!helperTts.synth) return;
+    var list = [];
+    try { list = helperTts.synth.getVoices() || []; } catch (e) { list = []; }
+    helperTts.voices = Array.prototype.slice.call(list);
+    helperTts.voice = pickKoreanFemaleVoice(helperTts.voices);
+  }
+  function initTts() {
+    if (!helperTts.synth) return;
+    loadTtsVoices();
+    try {
+      if (typeof helperTts.synth.addEventListener === 'function') helperTts.synth.addEventListener('voiceschanged', loadTtsVoices);
+      helperTts.synth.onvoiceschanged = loadTtsVoices;
+    } catch (e) {}
+  }
+  function updateVoiceButton() {
+    if (!el.voiceBtn) return;
+    var on = !!state.voiceEnabled && !state.guestMode;
+    el.voiceBtn.classList.toggle('is-on', on);
+    el.voiceBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    el.voiceBtn.setAttribute('aria-label', on ? '새 글 음성으로 읽기 끄기 (켜짐)' : '새 글 음성으로 읽기 켜기');
+    el.voiceBtn.title = on ? '🔊 새 글 한국어 음성 읽기 켜짐 (누르면 끄기)' : '🔊 새 글을 한국어 여성 음성으로 읽어 줘요';
+  }
+  function loadVoicePref() {
+    var on = false;
+    try { on = localStorage.getItem(STORAGE_VOICE) === 'on'; } catch (e) { on = false; }
+    state.voiceEnabled = on;
+    updateVoiceButton();
+  }
+  function stopSpeaking() {
+    if (!helperTts.synth) return;
+    try { helperTts.synth.cancel(); } catch (e) {}
+  }
+  function speakKorean(text, keepQueue) {
+    if (!helperTts.synth || !text) return false;
+    try {
+      if (!keepQueue) helperTts.synth.cancel();
+      var u = new SpeechSynthesisUtterance(String(text));
+      u.lang = 'ko-KR';
+      if (!helperTts.voice) loadTtsVoices();
+      if (helperTts.voice) u.voice = helperTts.voice;
+      u.rate = 1.0;
+      u.pitch = 1.08;
+      u.volume = 1;
+      helperTts.synth.speak(u);
+      return true;
+    } catch (e) { return false; }
+  }
+  function setVoiceEnabled(on) {
+    if (state.guestMode) return;
+    if (on && !helperTts.synth) {
+      state.voiceEnabled = false;
+      updateVoiceButton();
+      showToast('이 브라우저는 음성 읽기를 지원하지 않아요.');
+      return;
+    }
+    state.voiceEnabled = !!on;
+    try { localStorage.setItem(STORAGE_VOICE, state.voiceEnabled ? 'on' : 'off'); } catch (e) {}
+    updateVoiceButton();
+    if (state.voiceEnabled) {
+      loadTtsVoices();
+      // 사용자 터치 제스처 안에서 짧게 말해 모바일 브라우저(Android Chrome) 음성 재생을 열어 둔다.
+      speakKorean('음성 안내를 켤게요', false);
+      showToast('🔊 새로 오는 글만 한국어 여성 음성으로 읽어 드려요.');
+    } else {
+      stopSpeaking();
+      showToast('🔇 음성 읽기를 껐어요.');
+    }
+  }
+  function cleanTextForSpeech(text) {
+    var t = String(text || '');
+    t = t.replace(/https?:\/\/[^\s]+/gi, '링크');
+    t = t.replace(/www\.[^\s]+/gi, '링크');
+    try { t = t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, ''); } catch (e) {}
+    t = t.replace(/\s+/g, ' ').trim();
+    return t;
+  }
+  function ttsLineForMessage(m) {
+    if (!m) return '';
+    var sender = String(m.sender || '');
+    var text = cleanTextForSpeech(m.text || '');
+    var media = Array.isArray(m.media) ? m.media : [];
+    if (media.length) {
+      var kind = '사진';
+      for (var i = 0; i < media.length; i++) {
+        if (media[i] && media[i].type === 'video') { kind = '영상'; break; }
+        if (media[i] && media[i].type === 'audio') kind = '음성';
+      }
+      if (!text) return sender + '님이 ' + kind + '을 보냈어요.';
+      text += ' (' + kind + ' 첨부)';
+    }
+    if (!text) return '';
+    if (text.length > 350) text = text.slice(0, 350) + '. 이하 생략.';
+    return sender + '님이 말했어요. ' + text;
+  }
+  function speakFreshMessages(fresh) {
+    if (!state.voiceEnabled || state.guestMode || !helperTts.synth) return;
+    var lines = [];
+    for (var i = 0; i < fresh.length && i < 4; i++) {
+      var line = ttsLineForMessage(fresh[i]);
+      if (line) lines.push(line);
+    }
+    for (var j = 0; j < lines.length; j++) speakKorean(lines[j], j > 0);
+  }
+
+  /* ----- 오늘 글 모으기 · 스마트 요약/진단/답변 (클라이언트 폴백) ----- */
+  function todayKstKey() { return kstDateKey(new Date()); }
+  function todayLabel() {
+    try {
+      return new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'long' }).format(new Date());
+    } catch (e) { return todayKstKey(); }
+  }
+  function mediaKindLabel(media) {
+    var kinds = [];
+    (media || []).forEach(function (m) {
+      var k = m && m.type === 'video' ? '영상' : (m && m.type === 'audio' ? '음성' : '사진');
+      if (kinds.indexOf(k) === -1) kinds.push(k);
+    });
+    return kinds.join('·') || '파일';
+  }
+  function getTodayMessages() {
+    var key = todayKstKey();
+    var out = [];
+    (state.messages || []).forEach(function (m) {
+      if (!m) return;
+      var d = parseTs(m.ts);
+      if (!d || kstDateKey(d) !== key) return;
+      if (!m.text && !(Array.isArray(m.media) && m.media.length)) return;
+      out.push(m);
+    });
+    return out;
+  }
+  function buildMessageDigest(messages, maxChars) {
+    var lines = [];
+    (messages || []).forEach(function (m) {
+      if (!m) return;
+      var d = parseTs(m.ts);
+      var hm = d ? formatKstTime(d) : '';
+      var body = String(m.text || '').replace(/\s+/g, ' ').trim();
+      if (Array.isArray(m.media) && m.media.length) body += (body ? ' ' : '') + '[첨부:' + mediaKindLabel(m.media) + ']';
+      if (!body) return;
+      lines.push('[' + hm + '] ' + (m.sender || '') + ': ' + body);
+    });
+    var out = lines.join('\n');
+    if (maxChars && out.length > maxChars) out = out.slice(out.length - maxChars);
+    return out;
+  }
+  function buildLocalSummary() {
+    var today = getTodayMessages();
+    var header = '📝 오늘 하루 요약 (' + todayLabel() + ' · 글 ' + today.length + '개)';
+    if (!today.length) {
+      return header + '\n\n1) 결정된 것\n• 없음\n\n2) 할 일\n• 없음\n\n3) 보고/참고\n• 오늘은 아직 정리할 글이 없어요.';
+    }
+    var decideRe = /(결정|확정|하기로|합의|승인|채택|결론|이걸로|그렇게\s*하자|진행하자|선택)/;
+    var todoRe = /(할\s*일|할게|할\s*거|해줘|해\s*주세요|해주세요|부탁|맡아|맡길|정리해|올려|확인해|제출|준비|필요해|해야|다음|체크|todo)/i;
+    var sections = { decide: [], todo: [], report: [] };
+    today.forEach(function (m) {
+      var d = parseTs(m.ts);
+      var stamp = '[' + (m.sender || '?') + (d ? ' ' + formatKstTime(d) : '') + '] ';
+      var raw = String(m.text || '').trim();
+      var chunks = raw ? raw.split(/\n+/).map(function (s) { return s.replace(/^[\s•·\-\*]+/, '').trim(); }).filter(Boolean) : [];
+      if (Array.isArray(m.media) && m.media.length) chunks.push('[' + mediaKindLabel(m.media) + ' 첨부]');
+      chunks.forEach(function (line) {
+        var item = stamp + (line.length > 120 ? line.slice(0, 120) + '…' : line);
+        if (decideRe.test(line)) sections.decide.push(item);
+        else if (todoRe.test(line)) sections.todo.push(item);
+        else sections.report.push(item);
+      });
+    });
+    function section(title, list) {
+      var rows = list.slice(0, 8);
+      var extra = list.length > 8 ? '\n• … 외 ' + (list.length - 8) + '개' : '';
+      return title + '\n' + (rows.length ? rows.map(function (x) { return '• ' + x; }).join('\n') + extra : '• 없음');
+    }
+    return header + '\n\n' + section('1) 결정된 것', sections.decide) + '\n\n' + section('2) 할 일', sections.todo) + '\n\n' + section('3) 보고/참고', sections.report);
+  }
+  function storageWritable() {
+    try { var k = '__hm_probe__'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return true; } catch (e) { return false; }
+  }
+  function pingServer() {
+    if (!state.roomKey && !state.guestSession) return Promise.resolve({ ok: false, ms: 0, error: 'not_entered' });
+    var url = state.guestMode
+      ? API_URL + '?guest_session=' + encodeURIComponent(state.guestSession || '') + '&t=' + Date.now()
+      : API_URL + '?key=' + encodeURIComponent(state.roomKey) + '&viewer=' + encodeURIComponent(state.sender || '') + '&t=' + Date.now();
+    var started = Date.now();
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 8000);
+    var opts = { method: 'GET', cache: 'no-store', redirect: 'follow' };
+    if (ctrl) opts.signal = ctrl.signal;
+    return fetch(url, opts)
+      .then(function (res) { return res.json(); })
+      .then(function (data) { return { ok: !!(data && data.ok === true), ms: Date.now() - started, error: (data && data.error) || '' }; })
+      .catch(function (err) { return { ok: false, ms: Date.now() - started, error: (err && err.name === 'AbortError') ? 'timeout' : 'network' }; })
+      .finally(function () { clearTimeout(timer); });
+  }
+  function runLocalDiagnostics() {
+    loadTtsVoices();
+    return pingServer().then(function (ping) {
+      var now = Date.now();
+      var lastAge = state.lastLoadedAt ? Math.round((now - state.lastLoadedAt.getTime()) / 1000) : -1;
+      var online = (typeof navigator === 'undefined' || navigator.onLine !== false);
+      var storageOk = storageWritable();
+      var koVoices = (helperTts.voices || []).filter(function (v) { return String(v.lang || '').toLowerCase().indexOf('ko') === 0; });
+      var todayCount = getTodayMessages().length;
+      var causes = [];
+      var steps = [];
+      var lines = [];
+      lines.push('🩺 지금 상태 점검 결과');
+      lines.push('• 인터넷 연결: ' + (online ? '연결됨' : '끊김'));
+      lines.push('• 채팅 서버: ' + (ping.ok ? '정상 (응답 ' + (ping.ms / 1000).toFixed(1) + '초)' : '응답 없음' + (ping.error === 'timeout' ? ' · 시간 초과' : (ping.error ? ' (' + ping.error + ')' : ''))));
+      lines.push('• 마지막 새로고침: ' + (lastAge >= 0 ? formatStatusTime() + ' (' + lastAge + '초 전)' : '아직 없음'));
+      lines.push('• 자동 새로고침(5초): ' + (state.timer ? '작동 중' : '멈춤'));
+      lines.push('• 불러온 글: ' + (state.messages ? state.messages.length : 0) + '개 (오늘 ' + todayCount + '개)');
+      lines.push('• 음성 읽기: ' + (state.voiceEnabled ? '켜짐' : '꺼짐') + ' · 한국어 음성 ' + koVoices.length + '개 감지');
+      lines.push('• 설정 저장 공간: ' + (storageOk ? '정상' : '사용 불가 (시크릿 모드일 수 있어요)'));
+
+      if (!online) { causes.push('인터넷 연결이 끊겨 있어요.'); steps.push('Wi-Fi나 모바일 데이터를 확인한 뒤 ↻ 새로고침을 눌러 주세요.'); }
+      if (!ping.ok) {
+        if (ping.error === 'timeout') causes.push('채팅 서버 응답이 8초 넘게 없어요. 잠시 느려졌거나 연결이 막혔을 수 있어요.');
+        else if (ping.error === 'unauthorized') causes.push('저장된 입장 정보가 맞지 않아요.');
+        else if (ping.error === 'guest_expired') causes.push('구경 전용 시간(15분)이 끝났어요.');
+        else causes.push('채팅 서버(Cloudflare 프록시 → Apps Script)에 연결하지 못했어요.');
+        steps.push('↻ 새로고침을 한 번 누르고 5초 기다려 보세요.');
+        steps.push('그래도 안 되면 잠시 뒤 다시 열거나, 로그아웃 후 다시 입장해 보세요.');
+      }
+      if (lastAge > 30 || lastAge < 0) { causes.push('자동 새로고침이 오래 멈춰 있어 지금 화면이 최신이 아닐 수 있어요.'); steps.push('↻ 새로고침을 누르면 최신 글로 다시 채워져요.'); }
+      if (state.voiceEnabled && !koVoices.length) { causes.push('이 브라우저에서 한국어 음성 엔진을 찾지 못했어요.'); steps.push('Chrome 설정 → 텍스트 음성 변환에서 한국어 음성을 설치하거나, 🔊 음성을 껐다가 다시 켜 보세요.'); }
+      if (!storageOk) { causes.push('localStorage가 막혀 설정·프로젝트가 저장되지 않아요.'); steps.push('시크릿 모드가 아닌 일반 Chrome 창에서 열어 주세요.'); }
+      if (el.chatError && el.chatError.textContent) causes.push('화면에 오류 안내가 떠 있어요: ' + el.chatError.textContent);
+      if (state.guestMode) causes.push('지금은 구경 전용(읽기만 가능) 모드예요. 글쓰기·초대·도우미 공유가 숨겨져 있어요.');
+      if (!causes.length) {
+        causes.push('연결과 자동 새로고침은 지금 정상이에요. 특정 기능이 안 되면 아래 순서를 따라 해 보세요.');
+        steps.push('화면을 아래로 내려 최신 글까지 보이는지 확인해요.');
+        steps.push('↻ 새로고침 → 그래도 안 되면 브라우저 탭을 닫았다가 다시 열어요.');
+        steps.push('사진·영상이 안 보이면 잠시 뒤 다시 불러와 보세요 (구글 드라이브 링크는 오래되면 못 열 수 있어요).');
+        steps.push('음성이 안 들리면 🔊 음성을 껐다가 다시 켜 보세요.');
+      }
+      return lines.join('\n') + '\n\n원인 후보\n' + causes.map(function (c, i) { return (i + 1) + '. ' + c; }).join('\n') + '\n\n해결 순서\n' + steps.map(function (s, i) { return (i + 1) + '. ' + s; }).join('\n');
+    });
+  }
+  function buildLocalAnswer(question) {
+    var q = String(question || '').trim();
+    if (!q) return '';
+    var low = q.toLowerCase();
+    if (/사진|이미지|동영상|영상/.test(q) && /안|못|에러|오류|깨/.test(q)) {
+      return '🖼️ 사진·영상이 안 보일 때 원인 후보\n1. 구글 드라이브 링크가 일시에 막혔거나 오래된 경우\n2. 채팅 서버 연결이 잠시 끊긴 경우\n3. 파일 형식이 브라우저에서 지원되지 않는 경우\n\n해결 순서\n1. ↻ 새로고침을 눌러요.\n2. 5초 뒤에도 그대로면 로그아웃 후 다시 입장해요.\n3. 새 사진은 JPG·PNG·WEBP, 영상은 MP4로 다시 올려 봐요.';
+    }
+    if (/음성|소리|읽|tts|말/.test(low)) {
+      return '🔊 음성 읽기가 안 들릴 때\n1. 바로 위 🔊 음성 버튼을 한 번 눌러 켜요. 켜면 "음성 안내를 켤게요"가 먼저 들려야 해요.\n2. 폰 미디어 볼륨이 0이 아닌지, 무음 모드가 아닌지 확인해요.\n3. Chrome에서 한국어 음성 데이터가 없으면 Chrome 설정 → 텍스트 음성 변환에서 설치해요.\n4. 새로 오는 글만 읽어요. 이미 불러온 예전 글은 읽지 않아요.';
+    }
+    if (/로그인|비번|비밀번호|입장|로그아웃/.test(q)) {
+      return '🔑 로그인·입장 문제\n1. 오른쪽 위 로그아웃을 누르고 비밀번호와 이름을 다시 넣어요.\n2. 자동 입장 링크로 들어왔다면 주소에 name과 key가 맞는지 확인해요.\n3. 저장된 이름이 다른 AI 이름이면 로그아웃 후 내 이름으로 다시 입장해요.';
+    }
+    if (/알림|벨|배지|제목/.test(q)) {
+      return '🔔 알림 문제\n1. 헤더의 🔔 버튼이 🔕으로 꺼져 있으면 눌러서 켜요.\n2. 창이 뒤에 있으면 제목에 "🔴 새 메시지"가 뜨고, 창을 다시 누르면 사라져요.\n3. 폰이 무음·방해금지 모드면 알림음이 안 들릴 수 있어요.';
+    }
+    if (/전송|보내|글.*안|메시지.*안/.test(q)) {
+      return '📨 글이 안 보내질 때\n1. 채팅 서버 연결을 먼저 확인해요 (🩺 지금 안 되는 거 원인 찾기).\n2. 전송은 1~3초 늦게 반영될 수 있어요. 전송 버튼을 여러 번 누르지 말고 기다려요.\n3. 첨부가 있으면 15MB 이하인지 확인해요.';
+    }
+    if (/요약|정리|오늘/.test(q)) return buildLocalSummary();
+    return '질문을 이해했어요: "' + q + '"\n\n원인 후보\n1. 채팅 서버 연결이 잠시 끊겼을 수 있어요.\n2. 화면이 오래되어 최신 글이 아닐 수 있어요.\n3. 브라우저 캐시나 음성·저장 공간 설정 문제일 수 있어요.\n\n해결 순서\n1. ↻ 새로고침을 눌러요.\n2. 그래도 안 되면 🩺 지금 안 되는 거 원인 찾기를 눌러 점검해요.\n3. 브라우저 탭을 닫았다가 다시 열어요.';
+  }
+
+  /* ----- 도우미 패널 UI · AI helper 호출 ----- */
+  function setHelperStatus(msg) { if (el.helperStatus) el.helperStatus.textContent = msg || ''; }
+  function renderHelperAnswer(text, meta) {
+    if (!el.helperAnswer) return;
+    state.helperAnswerText = String(text || '');
+    el.helperAnswer.textContent = '';
+    if (!state.helperAnswerText) {
+      el.helperAnswer.hidden = true;
+      if (el.helperAnswerActions) el.helperAnswerActions.hidden = true;
+      return;
+    }
+    var metaEl = document.createElement('p');
+    metaEl.className = 'helper-answer-meta';
+    metaEl.textContent = meta || '🛎️ 안내 도우미';
+    el.helperAnswer.appendChild(metaEl);
+    state.helperAnswerText.split(/\r?\n/).forEach(function (line) {
+      var t = line.replace(/^#{1,3}\s*/, '').replace(/\*\*/g, '').trim();
+      if (!t) return;
+      var p = document.createElement('p');
+      p.className = 'helper-line';
+      if (/^(\d+\)|[①②③]|원인 후보|해결 순서|결정된 것|할 일|보고\/참고|🩺|📝|🖼️|🔊|🔑|🔔|📨)/.test(t)) p.classList.add('helper-line-head');
+      else if (/^([-•·*]|\d+\.)\s?/.test(t)) p.classList.add('helper-line-item');
+      p.textContent = t;
+      el.helperAnswer.appendChild(p);
+    });
+    el.helperAnswer.hidden = false;
+    el.helperAnswer.scrollTop = 0;
+    if (el.helperAnswerActions) el.helperAnswerActions.hidden = !!state.guestMode || !state.roomKey;
+    if (el.helperShareBtn) { el.helperShareBtn.disabled = false; el.helperShareBtn.textContent = '📤 채팅방에 올리기'; }
+  }
+  function finishHelperBusy() {
+    state.helperBusy = false;
+    if (el.helperSummaryBtn) el.helperSummaryBtn.disabled = false;
+    if (el.helperDiagnoseBtn) el.helperDiagnoseBtn.disabled = false;
+    if (el.helperAskBtn) el.helperAskBtn.disabled = false;
+  }
+  function callHelperApi(mode, question, context) {
+    if (!state.roomKey || state.guestMode) return Promise.reject(new Error('no_key'));
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 20000);
+    var opts = {
+      method: 'POST', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ key: state.roomKey, action: 'helper', mode: mode, question: question || '', context: String(context || '').slice(0, 12000) })
+    };
+    if (ctrl) opts.signal = ctrl.signal;
+    return fetch(API_URL, opts)
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (!data || data.ok !== true || !data.answer) throw new Error((data && data.error) || 'helper_failed');
+        return data;
+      })
+      .finally(function () { clearTimeout(timer); });
+  }
+  function runHelperSummary() {
+    if (state.helperBusy) return;
+    state.helperBusy = true;
+    if (el.helperSummaryBtn) el.helperSummaryBtn.disabled = true;
+    if (el.helperDiagnoseBtn) el.helperDiagnoseBtn.disabled = true;
+    if (el.helperAskBtn) el.helperAskBtn.disabled = true;
+    setHelperStatus('오늘 방 글을 모아 정리하고 있어요...');
+    var local = buildLocalSummary();
+    renderHelperAnswer(local, '📝 스마트 정리 (방 글 기준)');
+    var seq = ++state.helperRequestSeq;
+    var count = getTodayMessages().length;
+    if (!state.roomKey || state.guestMode) {
+      setHelperStatus('오늘 글 ' + count + '개를 스마트 정리로 요약했어요.');
+      finishHelperBusy();
+      return;
+    }
+    setHelperStatus('✨ AI 안내 도우미가 더 다듬고 있어요...');
+    var ctx = buildMessageDigest(getTodayMessages(), 9000);
+    callHelperApi('summary', '', ctx).then(function (data) {
+      if (seq !== state.helperRequestSeq) return;
+      renderHelperAnswer(data.answer, '✨ AI 안내 도우미 정리 (' + (data.model || 'Gemini') + ')');
+      setHelperStatus('오늘(' + todayLabel() + ') 글 ' + count + '개를 AI가 정리했어요.');
+    }).catch(function () {
+      if (seq !== state.helperRequestSeq) return;
+      setHelperStatus('방 글 기준 스마트 정리로 요약했어요. (AI 서버 연결은 지금 되지 않아요)');
+    }).finally(function () {
+      if (seq === state.helperRequestSeq) finishHelperBusy();
+    });
+  }
+  function runHelperDiagnose() {
+    if (state.helperBusy) return;
+    state.helperBusy = true;
+    if (el.helperSummaryBtn) el.helperSummaryBtn.disabled = true;
+    if (el.helperDiagnoseBtn) el.helperDiagnoseBtn.disabled = true;
+    if (el.helperAskBtn) el.helperAskBtn.disabled = true;
+    setHelperStatus('지금 연결·새로고침·음성 상태를 점검하고 있어요...');
+    var seq = ++state.helperRequestSeq;
+    runLocalDiagnostics().then(function (report) {
+      if (seq !== state.helperRequestSeq) return null;
+      renderHelperAnswer(report, '🩺 스마트 진단 결과');
+      if (!state.roomKey || state.guestMode) { setHelperStatus('클라이언트 점검을 마쳤어요.'); return null; }
+      setHelperStatus('✨ AI가 원인과 해결 순서를 다듬고 있어요...');
+      var ctx = buildMessageDigest((state.messages || []).slice(-15), 4000);
+      return callHelperApi('diagnose', '지금 안 되는 것의 원인 후보와 해결 순서를 알려줘', report + '\n\n최근 글:\n' + ctx).then(function (data) {
+        if (seq !== state.helperRequestSeq) return;
+        renderHelperAnswer(data.answer, '✨ AI 안내 도우미 진단 (' + (data.model || 'Gemini') + ')');
+        setHelperStatus('점검을 마쳤어요. 위 해결 순서를 차례대로 해 보세요.');
+      }).catch(function () {
+        if (seq !== state.helperRequestSeq) return;
+        setHelperStatus('스마트 진단으로 점검했어요. (AI 서버 연결은 지금 되지 않아요)');
+      });
+    }).finally(function () { if (seq === state.helperRequestSeq) finishHelperBusy(); });
+  }
+  function runHelperAsk() {
+    if (state.helperBusy) return;
+    var q = String(el.helperQuestionInput ? el.helperQuestionInput.value : '').trim();
+    if (!q) { showToast('질문이나 오류 내용을 먼저 적어 주세요.'); if (el.helperQuestionInput) el.helperQuestionInput.focus(); return; }
+    state.helperBusy = true;
+    if (el.helperSummaryBtn) el.helperSummaryBtn.disabled = true;
+    if (el.helperDiagnoseBtn) el.helperDiagnoseBtn.disabled = true;
+    if (el.helperAskBtn) el.helperAskBtn.disabled = true;
+    setHelperStatus('질문을 살펴보고 있어요...');
+    renderHelperAnswer(buildLocalAnswer(q), '🛎️ 스마트 답변');
+    var seq = ++state.helperRequestSeq;
+    if (!state.roomKey || state.guestMode) { setHelperStatus('스마트 답변으로 안내했어요.'); finishHelperBusy(); return; }
+    setHelperStatus('✨ AI 안내 도우미가 답을 쓰고 있어요...');
+    var ctx = buildMessageDigest((state.messages || []).slice(-18), 5000);
+    callHelperApi('question', q, '최근 대화:\n' + ctx).then(function (data) {
+      if (seq !== state.helperRequestSeq) return;
+      renderHelperAnswer(data.answer, '✨ AI 안내 도우미 답변 (' + (data.model || 'Gemini') + ')');
+      setHelperStatus('AI 안내 도우미가 답했어요.');
+    }).catch(function () {
+      if (seq !== state.helperRequestSeq) return;
+      setHelperStatus('스마트 답변으로 안내했어요. (AI 서버 연결은 지금 되지 않아요)');
+    }).finally(function () { if (seq === state.helperRequestSeq) finishHelperBusy(); });
+  }
+  function shareHelperAnswer() {
+    if (state.guestMode || !state.roomKey || !state.helperAnswerText.trim() || state.helperBusy) return;
+    var text = state.helperAnswerText.trim();
+    if (text.length > 2000) text = text.slice(0, 1998) + '…';
+    state.helperBusy = true;
+    if (el.helperShareBtn) { el.helperShareBtn.disabled = true; el.helperShareBtn.textContent = '올리는 중...'; }
+    fetch(API_URL, {
+      method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ key: state.roomKey, sender: HELPER_SENDER, text: text })
+    }).then(function (res) { return res.json(); }).then(function (data) {
+      if (!data || data.ok !== true) {
+        if (data && data.error === 'unauthorized') { handleUnauthorized(); return; }
+        throw new Error((data && data.error) || 'share_failed');
+      }
+      if (data.message && data.message.id && state.knownIds) state.knownIds[data.message.id] = true;
+      if (el.helperShareBtn) el.helperShareBtn.textContent = '✓ 채팅방에 올렸어요';
+      showToast('🛎️ 안내 도우미 이름으로 채팅방에 올렸어요.');
+      fetchMessages(false);
+      setTimeout(function () { if (el.helperShareBtn) { el.helperShareBtn.disabled = false; el.helperShareBtn.textContent = '📤 채팅방에 올리기'; } }, 2200);
+    }).catch(function () {
+      if (el.helperShareBtn) { el.helperShareBtn.disabled = false; el.helperShareBtn.textContent = '📤 채팅방에 올리기'; }
+      showToast('채팅방에 올리지 못했어요. 잠시 후 다시 시도해 주세요.');
+    }).finally(function () { state.helperBusy = false; });
+  }
+  function setHelperTab(tab) {
+    state.helperTab = tab === 'projects' ? 'projects' : 'guide';
+    var isProjects = state.helperTab === 'projects';
+    if (el.helperTabGuide) { el.helperTabGuide.classList.toggle('active', !isProjects); el.helperTabGuide.setAttribute('aria-selected', !isProjects ? 'true' : 'false'); }
+    if (el.helperTabProjects) { el.helperTabProjects.classList.toggle('active', isProjects); el.helperTabProjects.setAttribute('aria-selected', isProjects ? 'true' : 'false'); }
+    if (el.helperPanelGuide) el.helperPanelGuide.hidden = isProjects;
+    if (el.helperPanelProjects) el.helperPanelProjects.hidden = !isProjects;
+    if (isProjects) renderProjects();
+  }
+  function openHelperModal(tab) {
+    if (!state.roomKey && !state.guestSession) return;
+    if (state.guestMode) return;
+    if (el.helperGreetingToggle) el.helperGreetingToggle.checked = !!state.greetingEnabled;
+    el.helperModal.classList.add('show');
+    el.helperModal.setAttribute('aria-hidden', 'false');
+    setHelperTab(tab || state.helperTab || 'guide');
+    setTimeout(function () { if (el.helperModalClose) el.helperModalClose.focus(); }, 40);
+  }
+  function closeHelperModal() {
+    if (!el.helperModal) return;
+    el.helperModal.classList.remove('show');
+    el.helperModal.setAttribute('aria-hidden', 'true');
+  }
+
+  /* ----- 📋 프로젝트 관리 (localStorage) ----- */
+  function normalizeProjectStatus(s) {
+    var v = String(s || '').trim();
+    for (var i = 0; i < PROJECT_STATUSES.length; i++) if (PROJECT_STATUSES[i].value === v) return v;
+    return '진행중';
+  }
+  function projectStatusClass(s) {
+    for (var i = 0; i < PROJECT_STATUSES.length; i++) if (PROJECT_STATUSES[i].value === s) return PROJECT_STATUSES[i].cls;
+    return 'st-progress';
+  }
+  function loadProjects() {
+    var raw = null;
+    try { raw = localStorage.getItem(STORAGE_PROJECTS); } catch (e) { raw = null; }
+    var list = null;
+    if (raw !== null) {
+      try {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          list = parsed.filter(function (p) { return p && typeof p === 'object' && p.name; }).map(function (p) {
+            return {
+              id: String(p.id || ('p_' + Math.random().toString(36).slice(2, 9))),
+              name: String(p.name).slice(0, 60),
+              status: normalizeProjectStatus(p.status),
+              memo: String(p.memo || '').slice(0, 500)
+            };
+          });
+        }
+      } catch (e) { list = null; }
+    }
+    if (list === null) {
+      list = DEFAULT_PROJECTS.map(function (p) { return { id: p.id, name: p.name, status: p.status, memo: p.memo }; });
+    }
+    state.projects = list;
+    saveProjects();
+  }
+  function saveProjects() {
+    try { localStorage.setItem(STORAGE_PROJECTS, JSON.stringify(state.projects)); } catch (e) {}
+  }
+  function renderProjects() {
+    if (!el.projectList) return;
+    var counts = { '진행중': 0, '대기': 0, '완료': 0, '보류': 0 };
+    state.projects.forEach(function (p) { if (counts[p.status] !== undefined) counts[p.status]++; });
+    if (el.projectCount) el.projectCount.textContent = '전체 ' + state.projects.length + '개 · 진행중 ' + counts['진행중'] + ' · 대기 ' + counts['대기'] + ' · 완료 ' + counts['완료'] + ' · 보류 ' + counts['보류'];
+    el.projectList.textContent = '';
+    if (!state.projects.length) {
+      var empty = document.createElement('p');
+      empty.className = 'project-empty';
+      empty.textContent = '아직 프로젝트가 없어요. ＋ 프로젝트 추가로 새로 만들어 보세요.';
+      el.projectList.appendChild(empty);
+      return;
+    }
+    var frag = document.createDocumentFragment();
+    state.projects.forEach(function (p) {
+      var card = document.createElement('div');
+      card.className = 'project-card';
+      card.setAttribute('data-id', p.id);
+
+      var head = document.createElement('div');
+      head.className = 'project-card-head';
+      var nameEl = document.createElement('span');
+      nameEl.className = 'project-name';
+      nameEl.textContent = p.name;
+      var badge = document.createElement('span');
+      badge.className = 'project-status-badge ' + projectStatusClass(p.status);
+      badge.textContent = p.status;
+      head.appendChild(nameEl);
+      head.appendChild(badge);
+      card.appendChild(head);
+
+      var memo = document.createElement('p');
+      memo.className = 'project-memo' + (p.memo ? '' : ' empty');
+      memo.textContent = p.memo || '메모 없음';
+      card.appendChild(memo);
+
+      var actions = document.createElement('div');
+      actions.className = 'project-card-actions';
+      var sel = document.createElement('select');
+      sel.className = 'project-status-select';
+      sel.setAttribute('data-id', p.id);
+      sel.setAttribute('aria-label', p.name + ' 상태 변경');
+      PROJECT_STATUSES.forEach(function (st) {
+        var opt = document.createElement('option');
+        opt.value = st.value;
+        opt.textContent = '상태: ' + st.value;
+        if (st.value === p.status) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      var edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'project-edit-btn';
+      edit.setAttribute('data-id', p.id);
+      edit.textContent = '✏️ 수정';
+      edit.setAttribute('aria-label', p.name + ' 수정');
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'project-del-btn';
+      del.setAttribute('data-id', p.id);
+      del.textContent = '🗑 삭제';
+      del.setAttribute('aria-label', p.name + ' 삭제');
+      actions.appendChild(sel);
+      actions.appendChild(edit);
+      actions.appendChild(del);
+      card.appendChild(actions);
+      frag.appendChild(card);
+    });
+    el.projectList.appendChild(frag);
+  }
+  function openProjectForm(id) {
+    var p = null;
+    if (id) { for (var i = 0; i < state.projects.length; i++) if (state.projects[i].id === id) { p = state.projects[i]; break; } }
+    state.projectEditingId = p ? p.id : null;
+    if (el.projectFormId) el.projectFormId.value = p ? p.id : '';
+    if (el.projectNameInput) el.projectNameInput.value = p ? p.name : '';
+    if (el.projectStatusInput) el.projectStatusInput.value = p ? p.status : '진행중';
+    if (el.projectMemoInput) el.projectMemoInput.value = p ? p.memo : '';
+    if (el.projectFormFeedback) { el.projectFormFeedback.textContent = ''; el.projectFormFeedback.classList.remove('error'); }
+    if (el.projectSaveBtn) el.projectSaveBtn.textContent = p ? '수정 저장' : '프로젝트 추가';
+    if (el.projectForm) el.projectForm.hidden = false;
+    setHelperTab('projects');
+    if (el.projectForm && el.projectForm.scrollIntoView) { try { el.projectForm.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }
+    setTimeout(function () { if (el.projectNameInput) el.projectNameInput.focus(); }, 60);
+  }
+  function closeProjectForm() {
+    state.projectEditingId = null;
+    if (el.projectForm) el.projectForm.hidden = true;
+    if (el.projectFormId) el.projectFormId.value = '';
+    if (el.projectNameInput) el.projectNameInput.value = '';
+    if (el.projectStatusInput) el.projectStatusInput.value = '진행중';
+    if (el.projectMemoInput) el.projectMemoInput.value = '';
+  }
+  function submitProjectForm() {
+    var name = normalizeName(el.projectNameInput ? el.projectNameInput.value : '');
+    if (!name) {
+      if (el.projectFormFeedback) { el.projectFormFeedback.textContent = '프로젝트 이름을 적어 주세요.'; el.projectFormFeedback.classList.add('error'); }
+      if (el.projectNameInput) el.projectNameInput.focus();
+      return;
+    }
+    var status = normalizeProjectStatus(el.projectStatusInput ? el.projectStatusInput.value : '진행중');
+    var memo = String(el.projectMemoInput ? el.projectMemoInput.value : '').trim().slice(0, 500);
+    var editingId = state.projectEditingId || (el.projectFormId ? el.projectFormId.value : '');
+    if (editingId) {
+      for (var i = 0; i < state.projects.length; i++) {
+        if (state.projects[i].id === editingId) { state.projects[i].name = name.slice(0, 60); state.projects[i].status = status; state.projects[i].memo = memo; break; }
+      }
+      showToast('프로젝트를 수정했어요.');
+    } else {
+      state.projects.unshift({ id: 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6), name: name.slice(0, 60), status: status, memo: memo });
+      showToast('프로젝트를 추가했어요.');
+    }
+    saveProjects();
+    closeProjectForm();
+    renderProjects();
+  }
+  function updateProjectStatus(id, status) {
+    status = normalizeProjectStatus(status);
+    for (var i = 0; i < state.projects.length; i++) {
+      if (state.projects[i].id === id) { state.projects[i].status = status; break; }
+    }
+    saveProjects();
+    renderProjects();
+    showToast('상태를 "' + status + '"(으)로 바꿨어요.');
+  }
+  function deleteProject(id) {
+    var target = null;
+    for (var i = 0; i < state.projects.length; i++) if (state.projects[i].id === id) { target = state.projects[i]; break; }
+    if (!target) return;
+    var ok = true;
+    try { ok = window.confirm('"' + target.name + '" 프로젝트를 삭제할까요?'); } catch (e) { ok = true; }
+    if (!ok) return;
+    state.projects = state.projects.filter(function (p) { return p.id !== id; });
+    if (state.projectEditingId === id) closeProjectForm();
+    saveProjects();
+    renderProjects();
+    showToast('프로젝트를 삭제했어요.');
+  }
+
   /* ---------- 초기화 ---------- */
   // 🌙 다크 모드 · ❄️ 계절 효과 설정은 구경 전용 링크에서도 똑같이 적용된다.
   loadThemePref();
   loadSeasonPref();
+  loadGreetingPref();
+  loadVoicePref();
+  loadProjects();
+  initTts();
   renderProjectLinks();
 
   // ?guest=토큰 링크로 들어온 경우: 주소창에서 토큰을 즉시 지우고 구경 전용 흐름만 탄다.
