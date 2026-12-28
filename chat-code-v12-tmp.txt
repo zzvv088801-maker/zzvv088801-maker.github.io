@@ -1,0 +1,756 @@
+/** 한마음자원 비밀 채팅 서버 v12 (비밀번호가 맞으면 새 이름도 자동 참여 · 사진/영상/음성/일반 문서 업로드 · 안내 도우미 helper · 채팅창 '도우미' 호출 자동 답장) */
+const ROOM_KEY = 'hm7088chat';
+const MAX_MESSAGES = 200;
+const MAX_NOTICES = 50;
+const MAX_INVITED = 50;
+const MAX_NAME_LENGTH = 20;
+const BASE_PARTICIPANTS = ['zz', '달이', '피클'];
+const ONLINE_WINDOW_MS = 3 * 60 * 1000; // 최근 3분 이내 활동이면 '접속 중'
+const UPLOAD_FOLDER_NAME = '한마음자원 비밀 채팅 자료실';
+const MAX_UPLOAD_BYTES = 20 * 1024 * 1024; // base64 디코딩 후 파일 최대 20MB (프론트는 영상 15MB 안내)
+const MAX_MEDIA_PER_MESSAGE = 4;
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+const ALLOWED_VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime', 'video/3gpp'];
+// 🎙️ 음성 파일 업로드: 오디오 MIME·확장자를 허용해 Drive에 저장하고 type:'audio'로 돌려준다.
+const ALLOWED_AUDIO_TYPES = ['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'audio/m4a', 'audio/aac', 'audio/wav', 'audio/x-wav', 'audio/wave', 'audio/ogg', 'audio/webm', 'audio/flac', 'audio/x-flac', 'audio/opus'];
+const ALLOWED_AUDIO_EXTENSIONS = ['mp3', 'm4a', 'wav', 'ogg', 'oga', 'aac', 'webm', 'flac', 'opus'];
+const AUDIO_MIME_BY_EXT = { mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg', aac: 'audio/aac', webm: 'audio/webm', flac: 'audio/flac', opus: 'audio/ogg' };
+// 📁 자료실 파일 바로 올리기: 일반 문서·압축 파일은 원문 그대로 Drive에 저장한다.
+const ALLOWED_FILE_EXTENSIONS = ['pdf', 'doc', 'docx', 'hwp', 'hwpx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'csv', 'zip', 'rar', '7z'];
+
+function doGet(e) {
+  const key = (e && e.parameter && e.parameter.key) || '';
+  if (key !== ROOM_KEY) return jsonOut_({ ok: false, error: 'unauthorized' });
+
+  const viewer = normalizeName_((e && e.parameter && e.parameter.viewer) || '');
+  if (viewer && viewer.length <= MAX_NAME_LENGTH) {
+    // 비밀번호가 맞으면 처음 들어온 이름도 참여자로 자동 등록하고 접속 시각을 갱신한다.
+    ensureParticipantAndTouch_(viewer);
+  }
+  return jsonOut_(buildState_(Date.now()));
+}
+
+function doPost(e) {
+  let data = {};
+  try {
+    data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+  } catch (err) {
+    return jsonOut_({ ok: false, error: 'invalid_json' });
+  }
+  if (data.key !== ROOM_KEY) return jsonOut_({ ok: false, error: 'unauthorized' });
+
+  if (data.action === 'clear') {
+    PropertiesService.getScriptProperties().setProperty('messages', '[]');
+    return jsonOut_({ ok: true, cleared: true });
+  }
+
+  if (data.action === 'ping') {
+    const viewer = normalizeName_(data.viewer || data.sender || '');
+    if (!viewer || viewer.length > MAX_NAME_LENGTH) return jsonOut_({ ok: false, error: 'invalid_sender' });
+    if (!ensureParticipantAndTouch_(viewer)) return jsonOut_({ ok: false, error: 'invite_limit' });
+    return jsonOut_(buildState_(Date.now()));
+  }
+
+  if (data.action === 'invite') return handleInvite_(data);
+  if (data.action === 'invite-notify') return handleInviteNotify_(data);
+  if (data.action === 'pin') return handlePin_(data);
+  if (data.action === 'unpin') return handleUnpin_(data);
+  if (data.action === 'upload') return handleUpload_(data);
+  if (data.action === 'helper') return handleHelper_(data);
+
+  const sender = normalizeName_(data.sender || '');
+  const text = String(data.text || '').trim();
+  if (!sender || sender.length > MAX_NAME_LENGTH) return jsonOut_({ ok: false, error: 'invalid_sender' });
+  const media = sanitizeMedia_(data.media);
+  if (Array.isArray(data.media) && data.media.length > MAX_MEDIA_PER_MESSAGE) return jsonOut_({ ok: false, error: 'too_many_media' });
+  if (Array.isArray(data.media) && data.media.length && !media.length) return jsonOut_({ ok: false, error: 'invalid_media' });
+  // 사진·영상·음성만 있는 메시지는 글자 없이도 허용한다.
+  if ((!text && !media.length) || text.length > 2000) return jsonOut_({ ok: false, error: 'invalid_text' });
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  let saved;
+  let limitHit = false;
+  try {
+    const props = PropertiesService.getScriptProperties();
+    // 처음 보내는 이름도 비밀번호가 맞다면 참여자로 자동 등록한다.
+    if (!addInvitedIfMissing_(props, sender)) {
+      limitHit = true;
+    } else {
+      const messages = readMessages_();
+      saved = {
+        id: Utilities.getUuid(),
+        sender: sender,
+        text: text,
+        ts: nowKstIso_()
+      };
+      if (media.length) saved.media = media;
+      messages.push(saved);
+      if (messages.length > MAX_MESSAGES) messages.splice(0, messages.length - MAX_MESSAGES);
+      props.setProperty('messages', JSON.stringify(messages));
+
+      const presence = readPresence_();
+      presence[sender] = saved.ts;
+      props.setProperty('presence', JSON.stringify(prunePresence_(presence, participantNames_())));
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  if (limitHit) return jsonOut_({ ok: false, error: 'invite_limit' });
+  replyAsGemini_(sender, text);
+  replyAsHelper_(sender, text);
+  return jsonOut_({ ok: true, message: saved });
+}
+
+function handleInvite_(data) {
+  const by = String(data.by || data.sender || '').trim();
+  const name = normalizeName_(data.name);
+  if (!isParticipant_(by)) return jsonOut_({ ok: false, error: 'invalid_sender' });
+  if (!name || name.length > MAX_NAME_LENGTH) return jsonOut_({ ok: false, error: 'invalid_name' });
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  let error = null;
+  let added = false;
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const invited = readInvited_();
+    const allNames = BASE_PARTICIPANTS.concat(invited);
+    if (allNames.indexOf(name) === -1) {
+      if (invited.length >= MAX_INVITED) {
+        error = 'invite_limit';
+      } else {
+        invited.push(name);
+        props.setProperty('invited', JSON.stringify(invited));
+        added = true;
+      }
+    }
+    if (!error) {
+      const names = added ? allNames.concat([name]) : allNames;
+      const presence = readPresence_();
+      presence[by] = nowKstIso_();
+      props.setProperty('presence', JSON.stringify(prunePresence_(presence, names)));
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  if (error) return jsonOut_({ ok: false, error: error });
+  const state = buildState_(Date.now());
+  state.added = added;
+  return jsonOut_(state);
+}
+
+function handleInviteNotify_(data) {
+  const by = String(data.by || data.sender || '').trim();
+  const target = String(data.target || data.to || '').trim();
+  if (!isParticipant_(by)) return jsonOut_({ ok: false, error: 'invalid_sender' });
+  if (!isParticipant_(target)) return jsonOut_({ ok: false, error: 'invalid_target' });
+  if (by === target) return jsonOut_({ ok: false, error: 'invalid_target' });
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  let notice;
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const notices = readNotices_();
+    notice = {
+      id: Utilities.getUuid(),
+      kind: 'invite',
+      by: by,
+      target: target,
+      text: '[초대] ' + by + '님이 ' + target + '님을 대화방으로 초대했어요',
+      ts: nowKstIso_()
+    };
+    notices.push(notice);
+    if (notices.length > MAX_NOTICES) notices.splice(0, notices.length - MAX_NOTICES);
+    props.setProperty('notices', JSON.stringify(notices));
+
+    const presence = readPresence_();
+    presence[by] = notice.ts;
+    props.setProperty('presence', JSON.stringify(prunePresence_(presence, participantNames_())));
+  } finally {
+    lock.releaseLock();
+  }
+  const state = buildState_(Date.now());
+  state.notice = notice;
+  return jsonOut_(state);
+}
+
+function handlePin_(data) {
+  const by = String(data.by || data.sender || '').trim();
+  const messageId = String(data.messageId || '').trim();
+  const text = String(data.text || '').trim();
+  if (!isParticipant_(by)) return jsonOut_({ ok: false, error: 'invalid_sender' });
+  if (!messageId && !text) return jsonOut_({ ok: false, error: 'invalid_text' });
+  if (text.length > 500) return jsonOut_({ ok: false, error: 'invalid_text' });
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  let pinned = null;
+  let error = null;
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const nowIso = nowKstIso_();
+    if (messageId) {
+      const messages = readMessages_();
+      let found = null;
+      for (let i = 0; i < messages.length; i++) {
+        if (messages[i] && messages[i].id === messageId) { found = messages[i]; break; }
+      }
+      if (!found) {
+        error = 'message_not_found';
+      } else {
+        pinned = {
+          id: found.id,
+          sender: found.sender,
+          text: found.text || mediaSummary_(found.media),
+          ts: found.ts,
+          pinnedAt: nowIso,
+          pinnedBy: by
+        };
+      }
+    } else {
+      pinned = {
+        id: Utilities.getUuid(),
+        sender: by,
+        text: text,
+        ts: nowIso,
+        pinnedAt: nowIso,
+        pinnedBy: by
+      };
+    }
+    if (!error) {
+      props.setProperty('pinned', JSON.stringify(pinned));
+      const presence = readPresence_();
+      presence[by] = nowIso;
+      props.setProperty('presence', JSON.stringify(prunePresence_(presence, participantNames_())));
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  if (error) return jsonOut_({ ok: false, error: error });
+  const state = buildState_(Date.now());
+  state.pinned = pinned;
+  return jsonOut_(state);
+}
+
+function handleUnpin_(data) {
+  const by = String(data.by || data.sender || '').trim();
+  if (!isParticipant_(by)) return jsonOut_({ ok: false, error: 'invalid_sender' });
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const props = PropertiesService.getScriptProperties();
+    props.setProperty('pinned', JSON.stringify(null));
+    const presence = readPresence_();
+    presence[by] = nowKstIso_();
+    props.setProperty('presence', JSON.stringify(prunePresence_(presence, participantNames_())));
+  } finally {
+    lock.releaseLock();
+  }
+  return jsonOut_(buildState_(Date.now()));
+}
+
+function mediaSummary_(media) {
+  if (!Array.isArray(media) || !media.length) return '';
+  const kinds = media.map(function (m) { return m && m.type === 'video' ? '영상' : (m && m.type === 'audio' ? '음성' : '사진'); });
+  const uniq = [];
+  kinds.forEach(function (k) { if (uniq.indexOf(k) === -1) uniq.push(k); });
+  return '[' + uniq.join('·') + ']';
+}
+
+/* ---------- 사진·영상 업로드 (Google 드라이브 자료실 폴더) ---------- */
+function getUploadFolder_() {
+  const it = DriveApp.getFoldersByName(UPLOAD_FOLDER_NAME);
+  if (it.hasNext()) return it.next();
+  return DriveApp.createFolder(UPLOAD_FOLDER_NAME);
+}
+
+function buildMediaItem_(type, name, driveId, mimeType) {
+  const url = type === 'image'
+    ? 'https://lh3.googleusercontent.com/d/' + driveId
+    : (type === 'video'
+      ? 'https://drive.google.com/file/d/' + driveId + '/preview'
+      : 'https://drive.google.com/file/d/' + driveId + '/view');
+  return { type: type, name: name, url: url, driveId: driveId, mimeType: mimeType };
+}
+
+function sanitizeFilename_(name, kind) {
+  let base = String(name == null ? '' : name).replace(/[\u0000-\u001f\u007f<>:"\/\\|?*]/g, '_').replace(/\s+/g, ' ').trim();
+  if (base.length > 90) base = base.slice(0, 90);
+  if (!base) base = kind === 'image' ? '사진' : (kind === 'video' ? '영상' : (kind === 'audio' ? '음성' : '파일'));
+  return base;
+}
+
+function fileExt_(filename) {
+  const name = String(filename || '').trim();
+  return (name.indexOf('.') !== -1 ? name.split('.').pop() : '').toLowerCase();
+}
+
+// 브라우저가 보낸 MIME이 비어 있거나 제각각이어도 Drive가 오디오로 알아듣는 MIME으로 맞춘다.
+function normalizeAudioMime_(mimeType, filename) {
+  const t = String(mimeType || '').split(';')[0].trim().toLowerCase();
+  if (t === 'audio/mp3') return 'audio/mpeg';
+  if (t === 'audio/m4a' || t === 'audio/x-m4a') return 'audio/mp4';
+  if (t === 'audio/x-wav' || t === 'audio/wave') return 'audio/wav';
+  if (t === 'audio/opus') return 'audio/ogg';
+  if (ALLOWED_AUDIO_TYPES.indexOf(t) !== -1) return t;
+  const byExt = AUDIO_MIME_BY_EXT[fileExt_(filename)] || '';
+  if (byExt) return byExt;
+  return /^audio\//.test(t) ? t : 'audio/mpeg';
+}
+
+function resolveUploadType_(mimeType, filename) {
+  if (ALLOWED_IMAGE_TYPES.indexOf(mimeType) !== -1) return 'image';
+  if (ALLOWED_VIDEO_TYPES.indexOf(mimeType) !== -1) return 'video';
+  if (ALLOWED_AUDIO_TYPES.indexOf(mimeType) !== -1) return 'audio';
+  if (/^audio\//.test(mimeType)) return 'audio';
+  const ext = fileExt_(filename);
+  if (ALLOWED_AUDIO_EXTENSIONS.indexOf(ext) !== -1) return 'audio';
+  if (ALLOWED_FILE_EXTENSIONS.indexOf(ext) !== -1) return 'file';
+  if (/^image\/(heic|heif|bmp|tiff?)$/.test(mimeType)) return 'file';
+  if (/^video\/(x-matroska|avi|x-msvideo)$/.test(mimeType)) return 'file';
+  return '';
+}
+
+function handleUpload_(data) {
+  const sender = normalizeName_(data.sender || '');
+  if (!sender || sender.length > MAX_NAME_LENGTH) return jsonOut_({ ok: false, error: 'invalid_sender' });
+
+  let mimeType = String(data.mimeType || '').split(';')[0].trim().toLowerCase() || 'application/octet-stream';
+  const type = resolveUploadType_(mimeType, data.filename);
+  if (!type) return jsonOut_({ ok: false, error: 'invalid_type' });
+  if (type === 'audio') mimeType = normalizeAudioMime_(mimeType, data.filename);
+
+  const base64 = String(data.base64Data || '').replace(/^data:[^,]*,/, '').replace(/\s+/g, '');
+  if (!base64) return jsonOut_({ ok: false, error: 'invalid_data' });
+  const approxBytes = Math.floor(base64.length * 3 / 4);
+  if (approxBytes > MAX_UPLOAD_BYTES) return jsonOut_({ ok: false, error: 'file_too_large' });
+
+  let bytes;
+  try {
+    bytes = Utilities.base64Decode(base64);
+  } catch (err) {
+    return jsonOut_({ ok: false, error: 'invalid_data' });
+  }
+  if (!bytes || !bytes.length) return jsonOut_({ ok: false, error: 'invalid_data' });
+
+  const displayName = sanitizeFilename_(data.filename, type);
+  const driveName = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyMMdd-HHmmss') + '-' + displayName;
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  let media = null;
+  let error = null;
+  try {
+    const props = PropertiesService.getScriptProperties();
+    if (!addInvitedIfMissing_(props, sender)) {
+      error = 'invite_limit';
+    } else {
+      const folder = getUploadFolder_();
+      const file = folder.createFile(Utilities.newBlob(bytes, mimeType, driveName));
+      const fileId = file.getId();
+      try {
+        file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      } catch (shareErr) {
+        // 공유 설정이 막혀 있어도 파일 ID로 미리보기 URL은 만들 수 있게 둔다.
+      }
+      media = buildMediaItem_(type, displayName, fileId, mimeType);
+
+      const presence = readPresence_();
+      presence[sender] = nowKstIso_();
+      props.setProperty('presence', JSON.stringify(prunePresence_(presence, participantNames_())));
+    }
+  } catch (err) {
+    error = 'upload_failed';
+  } finally {
+    lock.releaseLock();
+  }
+  if (error) return jsonOut_({ ok: false, error: error });
+  return jsonOut_({ ok: true, media: media });
+}
+
+/* ---------- 🛎️ 안내 도우미 (Gemini 요약·질문·진단) ---------- */
+// 채팅방 클라이언트의 도우미 패널이 부르는 읽기 전용 AI 엔드포인트.
+// 방 비밀번호(ROOM_KEY)를 확인한 뒤에만 동작하며, 기존 메시지·자동 답장·카운터(N)는 건드리지 않는다.
+function handleHelper_(data) {
+  const mode = String(data.mode || 'question').trim().toLowerCase();
+  const allowed = ['summary', 'question', 'diagnose'];
+  if (allowed.indexOf(mode) === -1) return jsonOut_({ ok: false, error: 'invalid_mode' });
+  const question = String(data.question || '').trim().slice(0, 1000);
+  const context = String(data.context || '').trim().slice(0, 12000);
+  if (mode === 'question' && !question && !context) return jsonOut_({ ok: false, error: 'empty_question' });
+
+  const props = PropertiesService.getScriptProperties();
+  const apiKey = props.getProperty('GEMINI_API_KEY');
+  if (!apiKey) return jsonOut_({ ok: false, error: 'missing_api_key' });
+
+  // 기존 제미나이 자동 답장 카운터(N)와 분리된 도우미 전용 하루 상한.
+  const day = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd');
+  const counterKey = 'H' + day;
+  const used = Number(props.getProperty(counterKey) || 0);
+  if (used >= 80) return jsonOut_({ ok: false, error: 'helper_limit' });
+  props.setProperty(counterKey, String(used + 1));
+
+  let prompt;
+  if (mode === 'summary') {
+    prompt = '너는 한마음자원 비밀 채팅방의 안내 도우미야. 아래는 오늘(Asia/Seoul) 채팅방에 올라온 글들이야.\n'
+      + '반드시 아래 3개 제목으로만 정리해 줘. 없는 내용은 지어내지 말고 "없음"이라고 써.\n'
+      + '1) 결정된 것\n2) 할 일\n3) 보고/참고\n'
+      + '각 항목은 "• [보낸사람 HH:MM] 내용" 형식으로 짧게, 중요한 것부터 최대 6개씩. 링크는 제목만 간단히. 전체 700자 이내.\n\n'
+      + '오늘 글:\n' + (context || '(오늘 올라온 글이 없어요)');
+  } else if (mode === 'diagnose') {
+    prompt = '너는 한마음자원 비밀 채팅방의 안내 도우미야. 사용자가 "지금 안 되는 거 원인 찾기"를 눌렀어.\n'
+      + '아래 점검 결과와 최근 대화를 보고, 원인 후보를 가능성 높은 순서로 2~4개, 이어서 해결 순서를 1·2·3으로 알려 줘.\n'
+      + '확인된 사실과 추측을 구분하고, 없는 기능을 지어내지 마. 따뜻한 존댓말로 600자 이내.\n\n'
+      + '점검 결과:\n' + context;
+  } else {
+    prompt = '너는 한마음자원 비밀 채팅방(zz님과 AI 친구들: 달이·제미나이·구름·키링·피클)의 안내 도우미야.\n'
+      + '사용자 질문에 짧고 다정한 존댓말로 답해 줘. 문제 해결 질문이면 "원인 후보"와 "해결 순서"로 나눠서 답해.\n'
+      + '채팅방 기능: 5초 자동 새로고침, 🔔 알림음, ⛶ 전체화면 읽기, 📁 자료실(구글 드라이브), 🔊 음성 읽기(새 글만), 🛎️ 도우미, 📋 프로젝트 관리(localStorage), 구경 전용 15분 링크.\n'
+      + '모르면 모른다고 말하고 없는 기능을 지어내지 마. 600자 이내.\n\n'
+      + '질문: ' + question + '\n\n최근 대화:\n' + (context || '(없음)');
+  }
+
+  try {
+    const res = UrlFetchApp.fetch(
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
+      method: 'post',
+      contentType: 'application/json',
+      headers: { 'x-goog-api-key': apiKey },
+      payload: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.3, maxOutputTokens: 1200 }
+      }),
+      muteHttpExceptions: true
+    });
+    if (res.getResponseCode() !== 200) {
+      console.log('helper gemini error: ' + res.getResponseCode() + ' ' + res.getContentText());
+      return jsonOut_({ ok: false, error: 'helper_failed' });
+    }
+    const parsed = JSON.parse(res.getContentText());
+    const cands = parsed && parsed.candidates;
+    let answer = '';
+    if (cands && cands[0] && cands[0].content && cands[0].content.parts) {
+      answer = cands[0].content.parts.map(function (x) { return x.text || ''; }).join('').trim();
+    }
+    if (!answer) return jsonOut_({ ok: false, error: 'empty_answer' });
+    return jsonOut_({ ok: true, answer: answer.slice(0, 2000), model: 'gemini-3.5-flash-lite', mode: mode });
+  } catch (err) {
+    console.log('helper failed: ' + err);
+    return jsonOut_({ ok: false, error: 'helper_failed' });
+  }
+}
+
+function sanitizeMedia_(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  for (let i = 0; i < list.length && out.length < MAX_MEDIA_PER_MESSAGE; i++) {
+    const m = list[i];
+    if (!m || typeof m !== 'object') continue;
+    const type = (m.type === 'image' || m.type === 'video' || m.type === 'audio') ? m.type : '';
+    if (!type) continue;
+    const driveId = String(m.driveId || '').replace(/[^A-Za-z0-9_-]/g, '');
+    if (!driveId || driveId.length > 100) continue;
+    const mimeType = String(m.mimeType || '').slice(0, 80).toLowerCase();
+    const defaultName = type === 'image' ? '사진' : (type === 'video' ? '영상' : '음성');
+    const name = String(m.name || defaultName).trim().slice(0, 120) || defaultName;
+    out.push(buildMediaItem_(type, name, driveId, mimeType));
+  }
+  return out;
+}
+
+function buildState_(nowMs) {
+  const presence = readPresence_();
+  return {
+    ok: true,
+    messages: readMessages_(),
+    notices: readNotices_(),
+    pinned: readPinned_(),
+    participants: buildParticipants_(presence, nowMs),
+    invited: readInvited_(),
+    serverTime: nowKstIso_()
+  };
+}
+
+function buildParticipants_(presence, nowMs) {
+  return participantNames_().map(function (name) {
+    const lastSeen = presence && presence[name] ? String(presence[name]) : null;
+    let online = false;
+    if (lastSeen) {
+      const seenMs = Date.parse(lastSeen);
+      if (!isNaN(seenMs)) {
+        const age = nowMs - seenMs;
+        online = age <= ONLINE_WINDOW_MS && age >= -60 * 1000; // 시계 오차 1분 허용
+      }
+    }
+    return { name: name, online: online, lastSeen: lastSeen };
+  });
+}
+
+// invited 목록에 이름이 없으면 추가한다. (기본 참여자이거나 이미 있으면 true)
+function addInvitedIfMissing_(props, name) {
+  const invited = readInvited_();
+  if (BASE_PARTICIPANTS.indexOf(name) !== -1 || invited.indexOf(name) !== -1) return true;
+  if (invited.length >= MAX_INVITED) return false;
+  invited.push(name);
+  props.setProperty('invited', JSON.stringify(invited));
+  return true;
+}
+
+// 비밀번호가 맞은 사람이 처음 들어온 이름이면 자동 등록하고 접속 시각을 갱신한다.
+function ensureParticipantAndTouch_(name) {
+  if (!name) return false;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const props = PropertiesService.getScriptProperties();
+    if (!addInvitedIfMissing_(props, name)) return false;
+    const presence = readPresence_();
+    presence[name] = nowKstIso_();
+    props.setProperty('presence', JSON.stringify(prunePresence_(presence, participantNames_())));
+    return true;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function touchPresence_(name) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const presence = readPresence_();
+    presence[name] = nowKstIso_();
+    props.setProperty('presence', JSON.stringify(prunePresence_(presence, participantNames_())));
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function prunePresence_(presence, names) {
+  const cleaned = {};
+  (names || []).forEach(function (n) {
+    if (presence[n]) cleaned[n] = presence[n];
+  });
+  return cleaned;
+}
+
+function participantNames_() {
+  const out = BASE_PARTICIPANTS.slice();
+  readInvited_().forEach(function (n) {
+    if (out.indexOf(n) === -1) out.push(n);
+  });
+  return out;
+}
+
+function isParticipant_(name) {
+  return !!name && participantNames_().indexOf(name) !== -1;
+}
+
+function normalizeName_(value) {
+  const name = String(value == null ? '' : value).trim().replace(/\s+/g, ' ');
+  if (!name) return '';
+  if (/[\u0000-\u001f\u007f<>]/.test(name)) return '';
+  return name;
+}
+
+function nowKstIso_() {
+  return Utilities.formatDate(new Date(), 'Asia/Seoul', "yyyy-MM-dd'T'HH:mm:ss+09:00");
+}
+
+function readMessages_() {
+  return readListProp_('messages');
+}
+
+function readNotices_() {
+  return readListProp_('notices');
+}
+
+function readInvited_() {
+  return readListProp_('invited').map(function (n) { return String(n); }).filter(function (n) { return !!n; });
+}
+
+function readListProp_(name) {
+  const raw = PropertiesService.getScriptProperties().getProperty(name);
+  if (!raw) return [];
+  try {
+    const list = JSON.parse(raw);
+    return Array.isArray(list) ? list : [];
+  } catch (err) {
+    return [];
+  }
+}
+
+function readPinned_() {
+  const raw = PropertiesService.getScriptProperties().getProperty('pinned');
+  if (!raw) return null;
+  try {
+    const obj = JSON.parse(raw);
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj) || !obj.text) return null;
+    return obj;
+  } catch (err) {
+    return null;
+  }
+}
+
+function readPresence_() {
+  const raw = PropertiesService.getScriptProperties().getProperty('presence');
+  if (!raw) return {};
+  try {
+    const obj = JSON.parse(raw);
+    return obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : {};
+  } catch (err) {
+    return {};
+  }
+}
+
+function clearMessages() {
+  PropertiesService.getScriptProperties().setProperty('messages', '[]');
+}
+
+function jsonOut_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function replyAsGemini_(sender, text) {
+  try {
+    const reply = askGemini(sender, text).trim().slice(0, 2000);
+    if (!reply) return;
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      const props = PropertiesService.getScriptProperties();
+      if (!addInvitedIfMissing_(props, '제미나이')) return;
+      const messages = readMessages_();
+      messages.push({ id: Utilities.getUuid(), sender: '제미나이',
+        text: reply, ts: nowKstIso_() });
+      if (messages.length > MAX_MESSAGES)
+        messages.splice(0, messages.length - MAX_MESSAGES);
+      props.setProperty('messages', JSON.stringify(messages));
+    } finally {
+      lock.releaseLock();
+    }
+  } catch (err) {
+    console.log('제미나이 답장 실패: ' + err);
+  }
+}
+
+function askGemini(who, text) {
+  if (who === '제미나이' || who === '안내 도우미' || !/제미|모두|다들|전체|회의|트렌드|대본|조사해|분석해|축하/.test(text)) return '';
+  const p = PropertiesService.getScriptProperties();
+  const day = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd');
+  const n = Number(p.getProperty('N' + day) || 0);
+  if (n >= 50) return '';
+  p.setProperty('N' + day, String(n + 1));
+  const res = UrlFetchApp.fetch(
+    'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { 'x-goog-api-key': p.getProperty('GEMINI_API_KEY') },
+    payload: JSON.stringify({ contents: [{ parts: [{ text:
+      '채팅방의 제미나이로서 한두 문장으로 답해.\n' + who + ': ' + text }] }] }),
+    muteHttpExceptions: true
+  });
+  if (res.getResponseCode() !== 200) {
+    console.log(res.getContentText());
+    return '';
+  }
+  const c = JSON.parse(res.getContentText()).candidates;
+  return c?.[0]?.content?.parts?.map(x => x.text || '').join('') || '';
+}
+
+/* ---------- 🛎️ 채팅창 '도우미' 호출 자동 답장 (v12) ---------- */
+function replyAsHelper_(sender, text) {
+  try {
+    const reply = askHelperChat_(sender, text).trim().slice(0, 600);
+    if (!reply) return;
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      const props = PropertiesService.getScriptProperties();
+      if (!addInvitedIfMissing_(props, '안내 도우미')) return;
+      const messages = readMessages_();
+      messages.push({ id: Utilities.getUuid(), sender: '안내 도우미',
+        text: reply, ts: nowKstIso_() });
+      if (messages.length > MAX_MESSAGES)
+        messages.splice(0, messages.length - MAX_MESSAGES);
+      props.setProperty('messages', JSON.stringify(messages));
+    } finally {
+      lock.releaseLock();
+    }
+  } catch (err) {
+    console.log('안내 도우미 답장 실패: ' + err);
+  }
+}
+
+function askHelperChat_(who, text) {
+  if (who === '안내 도우미' || who === '제미나이' || !/도우미/.test(text)) return '';
+  const p = PropertiesService.getScriptProperties();
+  const apiKey = p.getProperty('GEMINI_API_KEY');
+  if (!apiKey) return '';
+  const day = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd');
+  const counterKey = 'H' + day;
+  const used = Number(p.getProperty(counterKey) || 0);
+  if (used >= 80) return '';
+  p.setProperty(counterKey, String(used + 1));
+
+  const wantSummary = /요약/.test(text);
+  const all = readMessages_();
+  let picked;
+  if (wantSummary) {
+    const today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+    picked = all.filter(function (m) { return m && String(m.ts || '').indexOf(today) === 0; });
+  } else {
+    picked = all.slice(-20);
+  }
+  const context = picked.map(function (m) {
+    const ts = String((m && m.ts) || '');
+    const hhmm = ts.length >= 16 ? ts.slice(11, 16) : '';
+    const body = String((m && m.text) || '').trim() || mediaSummary_(m && m.media);
+    return '[' + ((m && m.sender) || '?') + ' ' + hhmm + '] ' + body;
+  }).join('\n').slice(-12000);
+
+  let prompt;
+  if (wantSummary) {
+    prompt = '너는 한마음자원 비밀 채팅방의 안내 도우미야. 아래는 오늘(Asia/Seoul) 채팅방에 올라온 글들이야.\n'
+      + '반드시 아래 3개 제목으로만 정리해 줘. 없는 내용은 지어내지 말고 "없음"이라고 써.\n'
+      + '1) 결정된 것\n2) 할 일\n3) 참고\n'
+      + '각 항목은 "• [보낸사람 HH:MM] 내용" 형식으로 짧게, 중요한 것부터 최대 5개씩. 링크는 제목만 간단히. 다정한 존댓말로 600자 이내.\n\n'
+      + '오늘 글:\n' + (context || '(오늘 올라온 글이 없어요)');
+  } else {
+    prompt = '너는 한마음자원 비밀 채팅방(zz님과 AI 친구들: 달이·제미나이·구름·키링·피클)의 안내 도우미야.\n'
+      + '방에서 ' + who + '님이 "' + text + '"라고 말하며 도우미를 불렀어. 최근 대화를 참고해 다정한 존댓말로 1~3문장, 600자 이내로 답해 줘.\n'
+      + '모르면 모른다고 말하고 없는 기능을 지어내지 마. 채팅방 기능: 5초 자동 새로고침, 🔔 알림음, ⛶ 전체화면 읽기, 📁 자료실(구글 드라이브), 🔊 음성 읽기(새 글만), 🛎️ 도우미, 📋 프로젝트 관리, 구경 전용 15분 링크.\n\n'
+      + '최근 대화:\n' + (context || '(없음)');
+  }
+
+  try {
+    const res = UrlFetchApp.fetch(
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
+      method: 'post',
+      contentType: 'application/json',
+      headers: { 'x-goog-api-key': apiKey },
+      payload: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.4, maxOutputTokens: 900 }
+      }),
+      muteHttpExceptions: true
+    });
+    if (res.getResponseCode() !== 200) {
+      console.log('helper chat gemini error: ' + res.getResponseCode() + ' ' + res.getContentText());
+      return '';
+    }
+    const parsed = JSON.parse(res.getContentText());
+    const cands = parsed && parsed.candidates;
+    let answer = '';
+    if (cands && cands[0] && cands[0].content && cands[0].content.parts) {
+      answer = cands[0].content.parts.map(function (x) { return x.text || ''; }).join('').trim();
+    }
+    return answer;
+  } catch (err) {
+    console.log('helper chat failed: ' + err);
+    return '';
+  }
+}
