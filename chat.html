@@ -2631,6 +2631,179 @@
     .helper-answer { max-height: 250px; }
     .project-count { font-size: 11.3px; }
   }
+
+  /* ---------- 📝 메모장 (URL 없는 순수 메모) ---------- */
+  .tool-chip.memo-chip { border-color: #fcd34d; background: #fffbeb; color: #92400e; }
+  .tool-chip.memo-chip:active { background: #fef3c7; }
+  body.dark-mode .tool-chip.memo-chip { border-color: #a16207; background: #422006; color: #fde68a; }
+  body.dark-mode .tool-chip.memo-chip:active { background: #78350f; }
+
+  #resourceModeTabs { display: flex; gap: 6px; margin-top: 8px; padding: 3px; border-radius: 12px; background: #f1f5f9; }
+  .resource-mode-tab {
+    flex: 1; height: 34px; padding: 0 8px; border: 0; border-radius: 9px; background: transparent;
+    color: #64748b; font-size: 13px; font-weight: 800; white-space: nowrap;
+  }
+  .resource-mode-tab.active { background: #ffffff; color: #1d4ed8; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  body.dark-mode #resourceModeTabs { background: #0f172a; }
+  body.dark-mode .resource-mode-tab { color: #94a3b8; }
+  body.dark-mode .resource-mode-tab.active { background: #1e293b; color: #93c5fd; }
+
+  #resourceModal.mode-memo .modal { max-height: 92vh; max-height: 92dvh; }
+  #resourceModal.mode-memo .resource-toolbar,
+  #resourceModal.mode-memo .resource-view-toggle,
+  #resourceModal.mode-memo .resource-tabs,
+  #resourceModal.mode-memo .resource-folder-head,
+  #resourceModal.mode-memo .resource-form,
+  #resourceModal.mode-memo .resource-status,
+  #resourceModal.mode-memo .resource-folders,
+  #resourceModal.mode-memo .resource-list { display: none !important; }
+  #resourceModal:not(.mode-memo) .memo-view { display: none !important; }
+  .memo-view { margin-top: 10px; }
+  .memo-list-screen[hidden], .memo-editor[hidden] { display: none; }
+  .memo-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .memo-status { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; color: var(--muted); line-height: 1.35; }
+  .memo-new-btn {
+    flex: none; height: 38px; padding: 0 14px; border: 0; border-radius: 11px;
+    background: var(--accent); color: #fff; font-size: 13px; font-weight: 800; white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(37,99,235,.28);
+  }
+  .memo-new-btn:active { filter: brightness(.94); }
+  .memo-new-btn[hidden] { display: none; }
+  .memo-filter-tabs {
+    display: flex; gap: 6px; overflow-x: auto; margin: 8px -2px 0; padding: 2px;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .memo-filter-tabs::-webkit-scrollbar { display: none; }
+  .memo-filter-tab { height: 30px; padding: 0 10px; font-size: 11.5px; }
+  .memo-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 9px;
+  }
+  .memo-card {
+    display: flex; flex-direction: column; align-items: stretch; gap: 5px;
+    min-width: 0; min-height: 136px; padding: 10px 10px 9px;
+    border: 1px solid #e2e8f0; border-radius: 15px; background: #ffffff;
+    text-align: left; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: background .12s, border-color .12s, transform .08s;
+  }
+  .memo-card:active { background: #f8fafc; transform: scale(.985); }
+  .memo-card.is-pinned { border-color: #fcd34d; background: #fffdf5; }
+  .memo-card.is-pinned:active { background: #fef9e6; }
+  .memo-card-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
+  .memo-badge { padding: 1px 7px; font-size: 10px; }
+  .memo-card-pin { flex: none; font-size: 12px; line-height: 1; }
+  .memo-card-title {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+    font-size: 13.5px; font-weight: 800; line-height: 1.35; color: #111827; word-break: break-word;
+  }
+  .memo-card-preview {
+    flex: 1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden;
+    font-size: 11.8px; line-height: 1.45; color: #4b5563; white-space: pre-wrap; word-break: break-word;
+  }
+  .memo-card-preview.is-empty { color: #9ca3af; }
+  .memo-card-foot {
+    font-size: 10.5px; font-weight: 700; color: #6b7280; line-height: 1.3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .memo-empty {
+    grid-column: 1 / -1; margin: 0; padding: 26px 10px; text-align: center;
+    font-size: 13px; line-height: 1.6; color: var(--muted);
+  }
+
+  .memo-editor { display: flex; flex-direction: column; gap: 8px; }
+  .memo-editor-head { display: flex; align-items: center; gap: 6px; }
+  .memo-back-btn {
+    flex: none; height: 34px; padding: 0 11px; border: 1px solid #cbd5e1; border-radius: 999px;
+    background: #f9fafb; color: #374151; font-size: 12px; font-weight: 800; white-space: nowrap;
+  }
+  .memo-back-btn:active { background: #e5e7eb; }
+  .memo-editor-mode {
+    flex: 1; min-width: 0; margin: 0; font-size: 12px; font-weight: 800; color: #64748b;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .memo-pin-btn, .memo-delete-btn {
+    flex: none; height: 34px; padding: 0 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 800; white-space: nowrap;
+  }
+  .memo-pin-btn { border: 1px solid #e5e7eb; background: #f9fafb; color: #374151; }
+  .memo-pin-btn.on { border-color: #fcd34d; background: #fffbeb; color: #92400e; }
+  .memo-delete-btn { border: 1px solid #fecaca; background: #fff5f5; color: #b91c1c; }
+  .memo-delete-btn.confirm { background: #dc2626; border-color: #dc2626; color: #fff; }
+  .memo-pin-btn[hidden], .memo-delete-btn[hidden], .memo-save-btn[hidden] { display: none; }
+  .memo-field {
+    display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #374151;
+  }
+  .memo-field input, .memo-field select, .memo-field textarea {
+    width: 100%; padding: 9px 10px; border: 1.5px solid #cbd5e1; border-radius: 10px;
+    background: #ffffff; font-size: 14px; font-weight: 500; color: var(--ink);
+  }
+  .memo-field input:focus, .memo-field select:focus, .memo-field textarea:focus {
+    outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.13);
+  }
+  .memo-field input:read-only, .memo-field textarea:read-only { background: #f8fafc; }
+  .memo-field select:disabled { background: #f8fafc; color: #374151; opacity: 1; }
+  .memo-field textarea {
+    resize: vertical; min-height: 230px; height: clamp(220px, 34dvh, 340px);
+    line-height: 1.55; padding: 11px 12px; font-size: 14.5px;
+  }
+  .memo-count-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: -2px; font-size: 11.5px; font-weight: 700; color: #6b7280;
+  }
+  .memo-meta-info { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .memo-char-count { flex: none; font-variant-numeric: tabular-nums; }
+  .memo-char-count.is-near { color: #b45309; }
+  .memo-editor-actions { display: flex; gap: 8px; }
+  .memo-save-btn {
+    flex: 1; height: 44px; border: 0; border-radius: 12px; background: var(--accent); color: #fff;
+    font-size: 14.5px; font-weight: 800; box-shadow: 0 2px 8px rgba(37,99,235,.25);
+  }
+  .memo-save-btn:active { filter: brightness(.94); }
+  .memo-save-btn:disabled { opacity: .6; }
+
+  body.dark-mode .memo-card { background: #1e293b; border-color: #334155; box-shadow: none; }
+  body.dark-mode .memo-card:active { background: #263449; }
+  body.dark-mode .memo-card.is-pinned { background: #231d0c; border-color: #a16207; }
+  body.dark-mode .memo-card.is-pinned:active { background: #2c240d; }
+  body.dark-mode .memo-card-title { color: #f1f5f9; }
+  body.dark-mode .memo-card-preview { color: #cbd5e1; }
+  body.dark-mode .memo-card-preview.is-empty { color: #64748b; }
+  body.dark-mode .memo-card-foot { color: #94a3b8; }
+  body.dark-mode .memo-back-btn { background: #0f172a; border-color: #475569; color: #e2e8f0; }
+  body.dark-mode .memo-editor-mode { color: #94a3b8; }
+  body.dark-mode .memo-pin-btn { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+  body.dark-mode .memo-pin-btn.on { border-color: #a16207; background: #422006; color: #fde68a; }
+  body.dark-mode .memo-delete-btn { background: #3b1219; border-color: #7f1d1d; color: #fca5a5; }
+  body.dark-mode .memo-delete-btn.confirm { background: #dc2626; border-color: #dc2626; color: #fff; }
+  body.dark-mode .memo-field { color: #cbd5e1; }
+  body.dark-mode .memo-field input,
+  body.dark-mode .memo-field select,
+  body.dark-mode .memo-field textarea { background: #0f172a; border-color: #475569; color: #e5e7eb; }
+  body.dark-mode .memo-field input:read-only,
+  body.dark-mode .memo-field textarea:read-only,
+  body.dark-mode .memo-field select:disabled { background: #16213a; color: #cbd5e1; -webkit-text-fill-color: #cbd5e1; opacity: 1; }
+  body.dark-mode .memo-count-row { color: #94a3b8; }
+  body.dark-mode .memo-char-count.is-near { color: #fbbf24; }
+  body.dark-mode .memo-save-btn { background: #2563eb; color: #ffffff; }
+  body.dark-mode .memo-new-btn { background: #2563eb; color: #ffffff; }
+
+  body.guest-mode #memoNewBtn,
+  body.guest-mode #memoSaveBtn,
+  body.guest-mode #memoPinBtn,
+  body.guest-mode #memoDeleteBtn { display: none !important; }
+
+  @media (max-width: 480px) {
+    .resource-mode-tab { height: 32px; font-size: 12.5px; }
+    .memo-new-btn { height: 36px; padding: 0 12px; font-size: 12.5px; }
+    .memo-filter-tab { height: 29px; padding: 0 9px; font-size: 11.2px; }
+    .memo-card { min-height: 128px; padding: 9px 9px 8px; border-radius: 14px; }
+    .memo-card-title { font-size: 13px; }
+    .memo-card-preview { font-size: 11.4px; }
+    .memo-card-foot { font-size: 10px; }
+    .memo-back-btn, .memo-pin-btn, .memo-delete-btn { height: 32px; padding: 0 9px; font-size: 11.5px; }
+    .memo-editor-mode { font-size: 11.5px; }
+    .memo-field textarea { height: clamp(210px, 33dvh, 320px); min-height: 210px; }
+  }
 </style>
 </head>
 <body>
@@ -2721,6 +2894,7 @@
           <div class="chat-tool-group" role="group" aria-label="도우미 도구">
             <button type="button" id="helperBtn" class="tool-chip helper-chip" aria-haspopup="dialog" aria-label="안내 도우미 열기" title="안내 도우미 · 하루 요약 · 프로젝트 관리">🛎️ 도우미</button>
             <button type="button" id="voiceBtn" class="tool-chip voice-chip" aria-pressed="false" aria-label="새 글 음성으로 읽기 켜기" title="새 글을 한국어 여성 음성으로 읽어 줘요">🔊 음성</button>
+            <button type="button" id="memoBtn" class="tool-chip memo-chip" aria-haspopup="dialog" aria-label="메모장 열기" title="📝 메모장 · 간단한 메모 쓰기">📝 메모</button>
           </div>
           <span class="chat-tool-divider" aria-hidden="true"></span>
           <div id="projectLinksScroll" class="project-links-scroll"></div>
@@ -2838,7 +3012,11 @@
   <div class="modal resource-modal" role="document">
     <div class="modal-head">
       <h2 class="modal-title" id="resourceModalTitle">📁 자료실</h2>
-      <button type="button" id="resourceModalClose" class="modal-close" aria-label="자료실 닫기">✕</button>
+      <button type="button" id="resourceModalClose" class="modal-close" aria-label="자료실·메모장 닫기">✕</button>
+    </div>
+    <div id="resourceModeTabs" class="resource-mode-tabs" role="tablist" aria-label="자료실과 메모장 전환">
+      <button type="button" id="resourceModeLibrary" class="resource-mode-tab active" role="tab" aria-selected="true" data-mode="library">📁 자료실</button>
+      <button type="button" id="resourceModeMemo" class="resource-mode-tab" role="tab" aria-selected="false" data-mode="memo">📝 메모장</button>
     </div>
     <div class="resource-toolbar">
       <input type="search" id="resourceSearchInput" placeholder="제목·메모·작성자 검색" aria-label="자료 검색" autocomplete="off">
@@ -2900,6 +3078,52 @@
     <p id="resourceStatus" class="resource-status" role="status" aria-live="polite"></p>
     <div id="resourceFolders" class="resource-folders" aria-label="자료실 폴더 목록" hidden></div>
     <div id="resourceList" class="resource-list"></div>
+    <div id="memoView" class="memo-view">
+      <div id="memoListScreen" class="memo-list-screen">
+        <div class="memo-toolbar">
+          <span id="memoStatus" class="memo-status" role="status" aria-live="polite"></span>
+          <button type="button" id="memoNewBtn" class="memo-new-btn" aria-label="새 메모 쓰기">+ 새 메모</button>
+        </div>
+        <div id="memoFilterTabs" class="memo-filter-tabs" role="tablist" aria-label="메모 카테고리 필터">
+          <button type="button" class="resource-tab memo-filter-tab active" role="tab" aria-selected="true" data-cat="all">전체</button>
+          <button type="button" class="resource-tab memo-filter-tab" role="tab" aria-selected="false" data-cat="hanmaeum">한마음자원</button>
+          <button type="button" class="resource-tab memo-filter-tab" role="tab" aria-selected="false" data-cat="youtube">유튜브·쇼츠</button>
+          <button type="button" class="resource-tab memo-filter-tab" role="tab" aria-selected="false" data-cat="income">크몽·수익·해외</button>
+          <button type="button" class="resource-tab memo-filter-tab" role="tab" aria-selected="false" data-cat="media">그림·영상·문서</button>
+        </div>
+        <div id="memoGrid" class="memo-grid" aria-label="메모 카드 목록"></div>
+      </div>
+      <div id="memoEditor" class="memo-editor" hidden>
+        <div class="memo-editor-head">
+          <button type="button" id="memoBackBtn" class="memo-back-btn" aria-label="메모 목록으로 돌아가기">← 목록</button>
+          <span id="memoEditorMode" class="memo-editor-mode">📝 새 메모</span>
+          <button type="button" id="memoPinBtn" class="memo-pin-btn" aria-pressed="false" aria-label="메모 고정">📌 고정</button>
+          <button type="button" id="memoDeleteBtn" class="memo-delete-btn" aria-label="메모 삭제" hidden>🗑️ 삭제</button>
+        </div>
+        <label class="memo-field">카테고리
+          <select id="memoCategory">
+            <option value="hanmaeum">한마음자원</option>
+            <option value="youtube">유튜브·쇼츠</option>
+            <option value="income">크몽·수익·해외</option>
+            <option value="media">그림·영상·문서</option>
+          </select>
+        </label>
+        <label class="memo-field">제목
+          <input type="text" id="memoTitle" maxlength="120" placeholder="메모 제목" autocomplete="off">
+        </label>
+        <label class="memo-field memo-body-field">내용
+          <textarea id="memoBody" maxlength="4000" placeholder="여기에 메모를 자유롭게 적어 보세요"></textarea>
+        </label>
+        <div class="memo-count-row">
+          <span id="memoMetaInfo" class="memo-meta-info"></span>
+          <span id="memoCharCount" class="memo-char-count">0 / 4,000자</span>
+        </div>
+        <div class="memo-editor-actions">
+          <button type="button" id="memoSaveBtn" class="memo-save-btn" aria-label="메모 저장">💾 저장</button>
+        </div>
+        <p id="memoFeedback" class="modal-feedback" role="status" aria-live="polite"></p>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -3117,6 +3341,13 @@
     lastResourcesAt: 0,
     resourceBusy: false,
     resourceRenderedSignature: '',
+    resourceMode: 'library',
+    memoScreen: 'list',
+    memoFilter: 'all',
+    memoEditingId: null,
+    memoEditorPinned: false,
+    memoBusy: false,
+    memoGridSignature: '',
     pickTarget: null,
     pickBusy: false,
     voiceEnabled: false,
@@ -3243,6 +3474,28 @@
     resourcePickPreview: document.getElementById('resourcePickPreview'),
     resourcePickCats: document.getElementById('resourcePickCats'),
     resourcePickFeedback: document.getElementById('resourcePickFeedback'),
+    resourceModeTabs: document.getElementById('resourceModeTabs'),
+    resourceModeLibrary: document.getElementById('resourceModeLibrary'),
+    resourceModeMemo: document.getElementById('resourceModeMemo'),
+    memoBtn: document.getElementById('memoBtn'),
+    memoView: document.getElementById('memoView'),
+    memoListScreen: document.getElementById('memoListScreen'),
+    memoStatus: document.getElementById('memoStatus'),
+    memoNewBtn: document.getElementById('memoNewBtn'),
+    memoFilterTabs: document.getElementById('memoFilterTabs'),
+    memoGrid: document.getElementById('memoGrid'),
+    memoEditor: document.getElementById('memoEditor'),
+    memoBackBtn: document.getElementById('memoBackBtn'),
+    memoEditorMode: document.getElementById('memoEditorMode'),
+    memoPinBtn: document.getElementById('memoPinBtn'),
+    memoDeleteBtn: document.getElementById('memoDeleteBtn'),
+    memoCategory: document.getElementById('memoCategory'),
+    memoTitle: document.getElementById('memoTitle'),
+    memoBody: document.getElementById('memoBody'),
+    memoMetaInfo: document.getElementById('memoMetaInfo'),
+    memoCharCount: document.getElementById('memoCharCount'),
+    memoSaveBtn: document.getElementById('memoSaveBtn'),
+    memoFeedback: document.getElementById('memoFeedback'),
     projectLinksScroll: document.getElementById('projectLinksScroll'),
     helperBtn: document.getElementById('helperBtn'),
     voiceBtn: document.getElementById('voiceBtn'),
@@ -4887,8 +5140,427 @@
     return btn;
   }
 
+  /* ---------- 📝 메모장 (URL 없는 순수 메모) ---------- */
+  function isPureMemo(r) {
+    return !!(r && typeof r === 'object' && !String(r.url || '').trim());
+  }
+
+  function collectMemos() {
+    var all = Array.isArray(state.resources) ? state.resources : [];
+    return all.filter(isPureMemo);
+  }
+
+  function scrollResourceModalTop() {
+    try {
+      var box = el.resourceModal ? el.resourceModal.querySelector('.modal') : null;
+      if (box) box.scrollTop = 0;
+    } catch (e) {}
+  }
+
+  function updateResourceModeUI() {
+    var isMemoMode = state.resourceMode === 'memo';
+    if (el.resourceModal) el.resourceModal.classList.toggle('mode-memo', isMemoMode);
+    if (el.resourceModeLibrary && el.resourceModeMemo) {
+      el.resourceModeLibrary.classList.toggle('active', !isMemoMode);
+      el.resourceModeLibrary.setAttribute('aria-selected', !isMemoMode ? 'true' : 'false');
+      el.resourceModeMemo.classList.toggle('active', isMemoMode);
+      el.resourceModeMemo.setAttribute('aria-selected', isMemoMode ? 'true' : 'false');
+    }
+    if (el.resourceModalTitle) {
+      var baseTitle = isMemoMode ? '📝 메모장' : '📁 자료실';
+      el.resourceModalTitle.textContent = baseTitle + (state.guestMode ? ' (구경 전용 · 읽기만)' : '');
+    }
+    if (el.resourceAddToggleBtn) el.resourceAddToggleBtn.hidden = !!state.guestMode || isMemoMode;
+    if (el.memoNewBtn) el.memoNewBtn.hidden = !!state.guestMode;
+  }
+
+  function switchResourceMode(mode) {
+    var next = mode === 'memo' ? 'memo' : 'library';
+    if (state.resourceMode === next) return;
+    state.resourceMode = next;
+    state.memoScreen = 'list';
+    state.memoEditingId = null;
+    state.memoEditorPinned = false;
+    state.memoGridSignature = '';
+    state.resourceRenderedSignature = '';
+    closeResourceForm();
+    resetMemoDeleteConfirm();
+    showMemoFeedback('', false);
+    renderResources();
+    scrollResourceModalTop();
+  }
+
+  function openMemoModal() {
+    if (!state.roomKey && !state.guestSession) return;
+    state.resourceMode = 'memo';
+    state.memoScreen = 'list';
+    state.memoEditingId = null;
+    state.memoEditorPinned = false;
+    state.memoFilter = 'all';
+    state.resourceRenderedSignature = '';
+    state.memoGridSignature = '';
+    closeResourceForm();
+    resetMemoDeleteConfirm();
+    showMemoFeedback('', false);
+    el.resourceModal.classList.add('show');
+    el.resourceModal.setAttribute('aria-hidden', 'false');
+    renderResources();
+    fetchResources(false);
+    scrollResourceModalTop();
+    setTimeout(function () { el.resourceModalClose.focus(); }, 40);
+  }
+
+  function renderMemoView() {
+    if (!el.memoView) return;
+    var inEditor = state.memoScreen === 'editor';
+    if (el.memoListScreen) el.memoListScreen.hidden = inEditor;
+    if (el.memoEditor) el.memoEditor.hidden = !inEditor;
+    if (!inEditor) renderMemoList();
+  }
+
+  function buildMemoCard(r) {
+    var pinned = resourcePinned(r);
+    var card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'memo-card' + (pinned ? ' is-pinned' : '');
+    card.setAttribute('data-id', r.id || '');
+    card.setAttribute('aria-label', '메모 열기: ' + (r.title || '제목 없음'));
+
+    var top = document.createElement('span');
+    top.className = 'memo-card-top';
+    var badge = document.createElement('span');
+    badge.className = 'resource-badge memo-badge cat-' + (r.category || 'media');
+    badge.textContent = RESOURCE_CATEGORY_LABELS[r.category] || '기타';
+    top.appendChild(badge);
+    if (pinned) {
+      var pin = document.createElement('span');
+      pin.className = 'memo-card-pin';
+      pin.textContent = '📌';
+      pin.setAttribute('aria-label', '고정된 메모');
+      top.appendChild(pin);
+    }
+    card.appendChild(top);
+
+    var title = document.createElement('span');
+    title.className = 'memo-card-title';
+    title.textContent = r.title || '(제목 없음)';
+    card.appendChild(title);
+
+    var bodyText = String(r.memo || '').trim();
+    var preview = document.createElement('span');
+    preview.className = 'memo-card-preview' + (bodyText ? '' : ' is-empty');
+    preview.textContent = bodyText || '내용 없음';
+    card.appendChild(preview);
+
+    var foot = document.createElement('span');
+    foot.className = 'memo-card-foot';
+    var edited = !!(r.updatedAt && r.updatedAt !== r.createdAt);
+    var dateSrc = edited ? r.updatedAt : r.createdAt;
+    var parts = [];
+    if (r.by) parts.push(String(r.by));
+    if (dateSrc) parts.push((edited ? '✏️ ' : '') + formatShortDateTime(dateSrc));
+    foot.textContent = parts.join(' · ');
+    card.appendChild(foot);
+
+    card.addEventListener('click', function () { openMemoEditor(r); });
+    return card;
+  }
+
+  function renderMemoList() {
+    if (!el.memoGrid) return;
+    var memos = collectMemos();
+    var counts = { all: memos.length, hanmaeum: 0, youtube: 0, income: 0, media: 0 };
+    memos.forEach(function (r) {
+      if (counts[r.category] !== undefined) counts[r.category]++;
+    });
+    var filter = state.memoFilter;
+    if (filter !== 'all' && !counts.hasOwnProperty(filter)) { state.memoFilter = filter = 'all'; }
+    var visible = filter === 'all' ? memos : memos.filter(function (r) { return r.category === filter; });
+
+    if (el.memoFilterTabs) {
+      var tabs = el.memoFilterTabs.querySelectorAll('.memo-filter-tab');
+      for (var i = 0; i < tabs.length; i++) {
+        var cat = tabs[i].getAttribute('data-cat') || 'all';
+        var base = (cat === 'all') ? '전체' : (RESOURCE_CATEGORY_LABELS[cat] || cat);
+        var n = counts[cat] || 0;
+        tabs[i].textContent = base + (n ? ' ' + n : '');
+        var active = (filter === cat);
+        tabs[i].classList.toggle('active', active);
+        tabs[i].setAttribute('aria-selected', active ? 'true' : 'false');
+      }
+    }
+
+    var statusText = '';
+    if (!state.resourcesLoaded && !memos.length) statusText = '메모를 불러오는 중...';
+    else if (memos.length) statusText = '메모 ' + visible.length + '개' + (visible.length !== memos.length ? ' / 전체 ' + memos.length + '개' : '');
+    if (state.guestMode) statusText = (statusText ? statusText + ' · ' : '') + '구경 전용(읽기만 가능)';
+    if (el.memoStatus) el.memoStatus.textContent = statusText;
+
+    var signature = JSON.stringify({
+      f: filter,
+      g: !!state.guestMode,
+      l: !!state.resourcesLoaded,
+      m: visible.map(function (r) {
+        return [r.id, r.category, r.title, r.memo, r.by, r.createdAt, r.updatedAt || '', resourcePinned(r) ? 1 : 0];
+      })
+    });
+    if (state.memoGridSignature === signature) return;
+    state.memoGridSignature = signature;
+
+    el.memoGrid.textContent = '';
+    if (!visible.length) {
+      var empty = document.createElement('p');
+      empty.className = 'memo-empty';
+      if (!state.resourcesLoaded) empty.textContent = '메모를 불러오는 중...';
+      else if (memos.length) empty.textContent = '이 카테고리에는 아직 메모가 없어요. 다른 카테고리를 골라 보세요.';
+      else empty.textContent = state.guestMode ? '아직 메모장에 적힌 메모가 없어요.' : '아직 메모가 없어요. 위의 “+ 새 메모”로 첫 메모를 적어 보세요.';
+      el.memoGrid.appendChild(empty);
+      return;
+    }
+    var frag = document.createDocumentFragment();
+    visible.forEach(function (r) { frag.appendChild(buildMemoCard(r)); });
+    el.memoGrid.appendChild(frag);
+  }
+
+  function showMemoFeedback(msg, isError) {
+    if (!el.memoFeedback) return;
+    el.memoFeedback.textContent = msg || '';
+    el.memoFeedback.classList.toggle('error', !!isError);
+  }
+
+  function updateMemoCharCount() {
+    if (!el.memoCharCount) return;
+    var len = el.memoBody ? el.memoBody.value.length : 0;
+    el.memoCharCount.textContent = len.toLocaleString('ko-KR') + ' / ' + RESOURCE_MEMO_MAX.toLocaleString('ko-KR') + '자';
+    el.memoCharCount.classList.toggle('is-near', len >= RESOURCE_MEMO_MAX - 100);
+  }
+
+  function updateMemoPinBtn() {
+    if (!el.memoPinBtn) return;
+    var on = !!state.memoEditorPinned;
+    el.memoPinBtn.classList.toggle('on', on);
+    el.memoPinBtn.textContent = on ? '📌 고정 해제' : '📌 고정';
+    el.memoPinBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    el.memoPinBtn.disabled = !!state.guestMode;
+  }
+
+  function resetMemoDeleteConfirm() {
+    if (!el.memoDeleteBtn) return;
+    el.memoDeleteBtn.classList.remove('confirm');
+    el.memoDeleteBtn.textContent = '🗑️ 삭제';
+    el.memoDeleteBtn.disabled = false;
+  }
+
+  function resetMemoViewState() {
+    state.resourceMode = 'library';
+    state.memoScreen = 'list';
+    state.memoFilter = 'all';
+    state.memoEditingId = null;
+    state.memoEditorPinned = false;
+    state.memoBusy = false;
+    state.memoGridSignature = '';
+    resetMemoDeleteConfirm();
+  }
+
+  function openMemoEditor(r) {
+    var isEdit = !!(r && r.id);
+    state.resourceMode = 'memo';
+    state.memoScreen = 'editor';
+    state.memoEditingId = isEdit ? r.id : null;
+    state.memoEditorPinned = isEdit ? resourcePinned(r) : false;
+    var cat = isEdit
+      ? (r.category || 'hanmaeum')
+      : (state.memoFilter !== 'all' ? state.memoFilter : 'hanmaeum');
+    el.memoCategory.value = cat;
+    el.memoTitle.value = isEdit ? (r.title || '') : '';
+    el.memoBody.value = isEdit ? (r.memo || '') : '';
+    var ro = !!state.guestMode;
+    el.memoTitle.readOnly = ro;
+    el.memoBody.readOnly = ro;
+    el.memoCategory.disabled = ro;
+    if (el.memoEditorMode) el.memoEditorMode.textContent = ro ? '👀 구경 전용 · 읽기만' : (isEdit ? '✏️ 메모 수정' : '📝 새 메모');
+    if (el.memoPinBtn) el.memoPinBtn.hidden = ro;
+    if (el.memoDeleteBtn) el.memoDeleteBtn.hidden = ro || !isEdit;
+    if (el.memoSaveBtn) el.memoSaveBtn.hidden = ro;
+    resetMemoDeleteConfirm();
+    updateMemoPinBtn();
+    updateMemoCharCount();
+    showMemoFeedback('', false);
+    if (el.memoMetaInfo) {
+      var parts = [];
+      if (isEdit) {
+        if (r.by) parts.push(labelFor(r.by));
+        if (r.createdAt) parts.push(formatShortDateTime(r.createdAt));
+        if (r.updatedAt && r.updatedAt !== r.createdAt) parts.push('✏️ ' + formatShortDateTime(r.updatedAt));
+      }
+      el.memoMetaInfo.textContent = parts.join(' · ');
+    }
+    renderMemoView();
+    scrollResourceModalTop();
+    if (!ro && !isEdit) {
+      setTimeout(function () { try { el.memoTitle.focus(); } catch (e) {} }, 40);
+    }
+  }
+
+  function closeMemoEditorToList() {
+    state.memoScreen = 'list';
+    state.memoEditingId = null;
+    state.memoEditorPinned = false;
+    resetMemoDeleteConfirm();
+    showMemoFeedback('', false);
+    renderResources();
+    scrollResourceModalTop();
+  }
+
+  function submitMemoEditor() {
+    if (state.guestMode || state.memoBusy || !state.roomKey) return;
+    var editingId = state.memoEditingId;
+    var isEdit = !!editingId;
+    var category = el.memoCategory.value || 'hanmaeum';
+    var title = el.memoTitle.value.trim();
+    var memo = el.memoBody.value.replace(/\r\n?/g, '\n').trim();
+    var pinned = !!state.memoEditorPinned;
+    if (!title) {
+      showMemoFeedback('제목을 입력해 주세요.', true);
+      try { el.memoTitle.focus(); } catch (e) {}
+      return;
+    }
+    if (memo.length > RESOURCE_MEMO_MAX) {
+      showMemoFeedback('내용은 ' + RESOURCE_MEMO_MAX.toLocaleString('ko-KR') + '자까지 쓸 수 있어요. (지금 ' + memo.length.toLocaleString('ko-KR') + '자)', true);
+      try { el.memoBody.focus(); } catch (e) {}
+      return;
+    }
+    state.memoBusy = true;
+    el.memoSaveBtn.disabled = true;
+    showMemoFeedback(isEdit ? '수정 저장하는 중...' : '저장하는 중...', false);
+
+    var payload = isEdit
+      ? { key: state.roomKey, action: 'update', id: editingId, category: category, title: title, url: '', memo: memo, pinned: pinned }
+      : { key: state.roomKey, action: 'add', category: category, title: title, url: '', memo: memo, by: state.sender, pinned: pinned };
+
+    postResourceRequest(payload)
+      .then(function (data) {
+        if (!data || data.ok !== true) {
+          if (data && data.error === 'unauthorized') { handleUnauthorized(); return; }
+          if (data && data.error === 'invalid_title') throw new Error('제목을 1~120자로 입력해 주세요.');
+          if (data && data.error === 'invalid_category') throw new Error('카테고리를 골라 주세요.');
+          if (data && data.error === 'not_found') throw new Error('수정하려는 메모를 찾지 못했어요. 메모장을 새로고침해 주세요.');
+          throw new Error('save_failed');
+        }
+        if (Array.isArray(data.resources)) {
+          state.resources = data.resources;
+          state.lastResourcesAt = Date.now();
+        }
+        if (state.memoFilter !== 'all' && state.memoFilter !== category) state.memoFilter = category;
+        state.memoGridSignature = '';
+        state.resourceRenderedSignature = '';
+        closeMemoEditorToList();
+        showToast(isEdit ? '✏️ 메모를 수정했어요.' : '📝 메모를 저장했어요.');
+      })
+      .catch(function (err) {
+        var code = (err && err.message) ? err.message : '';
+        showMemoFeedback(code && code !== 'save_failed' ? code : '저장하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
+      })
+      .finally(function () {
+        state.memoBusy = false;
+        if (el.memoSaveBtn) el.memoSaveBtn.disabled = false;
+      });
+  }
+
+  function toggleMemoEditorPin() {
+    if (state.guestMode || state.memoBusy) return;
+    var next = !state.memoEditorPinned;
+    if (!state.memoEditingId) {
+      state.memoEditorPinned = next;
+      updateMemoPinBtn();
+      showMemoFeedback(next ? '📌 저장하면 맨 위에 고정돼요.' : '', false);
+      return;
+    }
+    if (!state.roomKey) return;
+    state.memoBusy = true;
+    if (el.memoPinBtn) el.memoPinBtn.disabled = true;
+    postResourceRequest({ key: state.roomKey, action: 'update', id: state.memoEditingId, pinned: next })
+      .then(function (data) {
+        if (!data || data.ok !== true) {
+          if (data && data.error === 'unauthorized') { handleUnauthorized(); return; }
+          if (data && data.error === 'not_found') throw new Error('not_found');
+          throw new Error((data && data.error) || 'pin_failed');
+        }
+        if (Array.isArray(data.resources)) {
+          state.resources = data.resources;
+          state.lastResourcesAt = Date.now();
+        }
+        state.memoEditorPinned = next;
+        state.memoGridSignature = '';
+        state.resourceRenderedSignature = '';
+        updateMemoPinBtn();
+        showToast(next ? '📌 맨 위에 고정했어요.' : '📌 고정을 풀었어요.');
+      })
+      .catch(function (err) {
+        if (err && err.message === 'not_found') showMemoFeedback('메모를 찾지 못했어요. 목록으로 돌아가 새로고침해 주세요.', true);
+        else showMemoFeedback('고정 상태를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.', true);
+      })
+      .finally(function () {
+        state.memoBusy = false;
+        if (el.memoPinBtn) el.memoPinBtn.disabled = !!state.guestMode;
+      });
+  }
+
+  function handleMemoDelete() {
+    if (state.guestMode || state.memoBusy || !state.roomKey || !state.memoEditingId) return;
+    var btn = el.memoDeleteBtn;
+    if (!btn) return;
+    if (!btn.classList.contains('confirm')) {
+      btn.classList.add('confirm');
+      btn.textContent = '정말 삭제?';
+      setTimeout(function () {
+        if (btn.isConnected && !state.memoBusy) {
+          btn.classList.remove('confirm');
+          btn.textContent = '🗑️ 삭제';
+        }
+      }, 3000);
+      return;
+    }
+    var id = state.memoEditingId;
+    state.memoBusy = true;
+    btn.disabled = true;
+    showMemoFeedback('삭제하는 중...', false);
+    postResourceRequest({ key: state.roomKey, action: 'delete', id: id, by: state.sender })
+      .then(function (data) {
+        if (!data || data.ok !== true) {
+          if (data && data.error === 'unauthorized') { handleUnauthorized(); return; }
+          if (data && data.error === 'not_found') throw new Error('not_found');
+          throw new Error((data && data.error) || 'delete_failed');
+        }
+        if (Array.isArray(data.resources)) {
+          state.resources = data.resources;
+          state.lastResourcesAt = Date.now();
+        } else {
+          state.resources = state.resources.filter(function (x) { return x.id !== id; });
+        }
+        state.memoGridSignature = '';
+        state.resourceRenderedSignature = '';
+        closeMemoEditorToList();
+        showToast('🗑️ 메모를 삭제했어요.');
+      })
+      .catch(function (err) {
+        var code = (err && err.message) ? err.message : '';
+        if (code === 'not_found') showMemoFeedback('이미 삭제된 메모예요.', true);
+        else showMemoFeedback('삭제하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
+      })
+      .finally(function () {
+        state.memoBusy = false;
+        if (btn.isConnected) { btn.disabled = false; btn.classList.remove('confirm'); btn.textContent = '🗑️ 삭제'; }
+      });
+  }
+
   function renderResources() {
     if (!el.resourceList) return;
+    updateResourceModeUI();
+    if (state.resourceMode === 'memo') {
+      renderMemoView();
+      return;
+    }
     var all = Array.isArray(state.resources) ? state.resources : [];
     var q = resourceQueryText();
     var searching = !!q;
@@ -5012,18 +5684,22 @@
   function openResourceModal() {
     if (!state.roomKey && !state.guestSession) return;
     // 자료실을 열면 기본은 4개 폴더가 보이는 📁 폴더 보기 화면이다.
+    state.resourceMode = 'library';
     state.resourceView = 'folders';
     state.resourceFolder = null;
     state.resourceFilter = 'all';
     state.resourceQuery = '';
+    state.memoScreen = 'list';
+    state.memoEditingId = null;
+    state.memoEditorPinned = false;
+    resetMemoDeleteConfirm();
     if (el.resourceSearchInput) el.resourceSearchInput.value = '';
     el.resourceModal.classList.add('show');
     el.resourceModal.setAttribute('aria-hidden', 'false');
-    el.resourceModalTitle.textContent = state.guestMode ? '📁 자료실 (구경 전용 · 읽기만)' : '📁 자료실';
-    if (el.resourceAddToggleBtn) el.resourceAddToggleBtn.hidden = !!state.guestMode;
     closeResourceForm();
     renderResources();
     fetchResources(false);
+    scrollResourceModalTop();
     setTimeout(function () { el.resourceModalClose.focus(); }, 40);
   }
 
@@ -5032,6 +5708,12 @@
     el.resourceModal.classList.remove('show');
     el.resourceModal.setAttribute('aria-hidden', 'true');
     closeResourceForm();
+    state.memoScreen = 'list';
+    state.memoEditingId = null;
+    state.memoEditorPinned = false;
+    state.memoBusy = false;
+    resetMemoDeleteConfirm();
+    showMemoFeedback('', false);
   }
 
   function showResourceFormFeedback(msg, isError) {
@@ -6390,6 +7072,7 @@
     state.resourceFolder = null;
     state.resourceEditingId = null;
     state.resourceRenderedSignature = '';
+    resetMemoViewState();
     if (el.resourceSearchInput) el.resourceSearchInput.value = '';
 
     clearNewMessageNotice();
@@ -6437,6 +7120,7 @@
     state.resourceFolder = null;
     state.resourceEditingId = null;
     state.resourceRenderedSignature = '';
+    resetMemoViewState();
     if (el.resourceSearchInput) el.resourceSearchInput.value = '';
     renderResources();
     clearNewMessageNotice();
@@ -6758,6 +7442,25 @@
     if (ev.target === el.resourcePickModal) closeResourcePick();
   });
 
+  /* ---------- 📝 메모장 이벤트 ---------- */
+  if (el.memoBtn) el.memoBtn.addEventListener('click', openMemoModal);
+  if (el.resourceModeLibrary) el.resourceModeLibrary.addEventListener('click', function () { switchResourceMode('library'); });
+  if (el.resourceModeMemo) el.resourceModeMemo.addEventListener('click', function () { switchResourceMode('memo'); });
+  if (el.memoNewBtn) el.memoNewBtn.addEventListener('click', function () { openMemoEditor(null); });
+  if (el.memoFilterTabs) el.memoFilterTabs.addEventListener('click', function (ev) {
+    var btn = (ev.target && ev.target.closest) ? ev.target.closest('.memo-filter-tab') : null;
+    if (!btn) return;
+    state.memoFilter = btn.getAttribute('data-cat') || 'all';
+    state.memoGridSignature = '';
+    renderResources();
+  });
+  if (el.memoBackBtn) el.memoBackBtn.addEventListener('click', closeMemoEditorToList);
+  if (el.memoPinBtn) el.memoPinBtn.addEventListener('click', toggleMemoEditorPin);
+  if (el.memoDeleteBtn) el.memoDeleteBtn.addEventListener('click', handleMemoDelete);
+  if (el.memoSaveBtn) el.memoSaveBtn.addEventListener('click', submitMemoEditor);
+  if (el.memoTitle) el.memoTitle.addEventListener('input', function () { showMemoFeedback('', false); });
+  if (el.memoBody) el.memoBody.addEventListener('input', function () { updateMemoCharCount(); showMemoFeedback('', false); });
+
   el.copyInviteBtn.addEventListener('click', function () {
     var text = buildInviteText();
     copyTextToClipboard(text).then(function (ok) {
@@ -6989,6 +7692,7 @@
     state.resourceFolder = null;
     state.resourceEditingId = null;
     state.resourceRenderedSignature = '';
+    resetMemoViewState();
     state.lastRenderedSignature = null;
     renderResources();
     clearNewMessageNotice();
@@ -7023,6 +7727,7 @@
     state.resourceFolder = null;
     state.resourceEditingId = null;
     state.resourceRenderedSignature = '';
+    resetMemoViewState();
     if (el.resourceSearchInput) el.resourceSearchInput.value = '';
 
     var seconds = Number(expiresIn) > 0 ? Number(expiresIn) : 900;
