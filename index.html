@@ -664,10 +664,65 @@
     font-weight: 600;
     color: var(--muted);
     letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   @media (max-width: 360px) {
     .brand-sub { font-size: 10.5px; }
   }
+  /* ===== 📤 공유하기 버튼 ===== */
+  .share-btn {
+    flex: 0 0 auto;
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid #CDE5D6;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .share-btn:active { background: #D5EBDD; transform: scale(0.97); }
+  .share-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 380px) {
+    .brand { gap: 8px; }
+    .brand-sub { font-size: 10.5px; }
+    .share-btn { padding: 0 10px; font-size: 12.5px; }
+  }
+  /* ===== 공유 안내 토스트 ===== */
+  .share-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 88px;
+    z-index: 1000;
+    max-width: calc(100% - 32px);
+    padding: 12px 18px;
+    border-radius: 999px;
+    background: rgba(14, 47, 33, 0.94);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+    box-shadow: 0 6px 18px rgba(14, 47, 33, 0.28);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 10px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+    pointer-events: none;
+  }
+  .share-toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
   /* ===== 플로팅 '🏠 홈으로' 버튼 ===== */
   .home-fab {
     position: fixed;
@@ -965,6 +1020,7 @@
         <small class="brand-sub">대전·논산 고물·고철·폐지 최고가 매입</small>
       </span>
     </a>
+    <button type="button" class="share-btn" id="shareBtn" aria-label="한마음자원 사이트 주소 공유하기">📤 공유</button>
   </header>
 
   <!-- 상단 카테고리 탭 -->
@@ -1449,6 +1505,7 @@
 
 <!-- 플로팅 '🏠 홈으로' 버튼: 다른 탭이거나 수거 안내를 아래로 내렸을 때만 표시 -->
 <button type="button" class="home-fab" id="homeFab" aria-label="한마음자원 홈(수거 안내) 맨 위로 이동" aria-hidden="true" tabindex="-1">🏠 홈으로</button>
+<div class="share-toast" id="shareToast" role="status" aria-live="polite"></div>
 
 <script>
 /* ===== 카테고리 탭 전환 (#scrap, #music, #recycle, #story, #life) ===== */
@@ -2113,6 +2170,45 @@ Object.keys(ITEM_INFO).forEach(function (key) {
       }
       hideError();
       buildEstimate();
+    });
+  }
+
+  /* 📤 공유하기: 모바일 기본 공유 창 → 미지원/실패 시 주소 복사 + 토스트 */
+  var SHARE_URL = 'https://zzvv088801-maker.github.io/';
+  var SHARE_TITLE = '한마음자원 — 대전·논산 고물·고철·폐지 최고가 매입';
+  var SHARE_TEXT = '대전·논산 전 지역 당일 방문 수거 · 무료 견적 (010-3489-7088)';
+  var shareBtn = document.getElementById('shareBtn');
+  var shareToast = document.getElementById('shareToast');
+  var shareToastTimer = null;
+  function showShareToast(msg) {
+    if (!shareToast) return;
+    shareToast.textContent = msg;
+    shareToast.classList.add('show');
+    if (shareToastTimer) clearTimeout(shareToastTimer);
+    shareToastTimer = setTimeout(function () {
+      shareToast.classList.remove('show');
+    }, 2600);
+  }
+  function copyShareUrl() {
+    copyText(SHARE_URL, function (ok) {
+      if (ok) showShareToast('✅ 사이트 주소가 복사됐어요!');
+      else showShareToast('주소창의 주소를 복사해서 보내 주세요.');
+    });
+  }
+  if (shareBtn) {
+    shareBtn.addEventListener('click', function () {
+      if (navigator.share) {
+        try {
+          navigator.share({ title: SHARE_TITLE, text: SHARE_TEXT, url: SHARE_URL }).catch(function (err) {
+            if (err && err.name === 'AbortError') return;
+            copyShareUrl();
+          });
+          return;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+      }
+      copyShareUrl();
     });
   }
 
