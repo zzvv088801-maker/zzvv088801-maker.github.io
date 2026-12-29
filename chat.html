@@ -1054,6 +1054,22 @@
   .media-audio-error { font-size: 11.5px; font-weight: 600; color: #b91c1c; }
   .media-audio .media-foot { margin-top: 1px; padding: 0; color: #4b5563; flex-wrap: wrap; justify-content: flex-start; gap: 4px 10px; }
   .msg-row.mine .media-audio .media-foot { color: #4b5563; }
+  /* 📄 말풍선 안 HTML 파일 카드 (안전한 다운로드·열기 링크만, 내용은 실행하지 않음) */
+  .media-file-card {
+    display: flex; align-items: center; gap: 8px; width: min(268px, 100%);
+    padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.94);
+    color: #111827; border: 1px solid rgba(17,24,39,.08);
+  }
+  .media-file-icon { flex: none; font-size: 22px; line-height: 1; }
+  .media-file-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .media-file-name { font-size: 12.5px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .media-file-sub { font-size: 10.5px; font-weight: 700; color: #6b7280; }
+  .media-item.file .media-foot { margin-top: 1px; padding: 0; color: #4b5563; flex-wrap: wrap; justify-content: flex-start; gap: 4px 10px; }
+  .msg-row.mine .media-item.file .media-foot { color: #4b5563; }
+  body.dark-mode .media-file-card { background: rgba(15,23,42,.78); color: #e2e8f0; border-color: rgba(148,163,184,.25); }
+  body.dark-mode .media-file-sub { color: #94a3b8; }
+  body.dark-mode .media-item.file .media-foot,
+  body.dark-mode .msg-row.mine .media-item.file .media-foot { color: #94a3b8; }
 
   /* ---------- 링크 미리보기 카드 (YouTube·이미지·Drive) ---------- */
   .msg-embeds { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; max-width: 100%; }
@@ -2804,6 +2820,285 @@
     .memo-editor-mode { font-size: 11.5px; }
     .memo-field textarea { height: clamp(210px, 33dvh, 320px); min-height: 210px; }
   }
+
+  /* ---------- 🫘 콩이 (공동 육성 펫 · 화면 위를 돌아다니는 캐릭터 + 돌봄 패널) ---------- */
+  .tool-chip.kongi-chip { border-color: #fcd34d; background: #fef3c7; color: #92400e; }
+  .tool-chip.kongi-chip:active { background: #fde68a; }
+  body.dark-mode .tool-chip.kongi-chip { border-color: #a16207; background: #422006; color: #fde68a; }
+  body.dark-mode .tool-chip.kongi-chip:active { background: #78350f; }
+
+  .kongi-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 5;
+    display: none;
+  }
+  body.kongi-visible-on .kongi-layer { display: block; }
+  body.reading-fullscreen .kongi-layer { display: none !important; }
+  body.guest-mode #kongiBtn,
+  body.guest-mode #kongiLayer { display: none !important; }
+
+  .kongi-pet {
+    position: absolute;
+    left: 0;
+    bottom: 70px;
+    width: 64px;
+    height: 100px;
+    pointer-events: auto;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+  }
+  .kongi-pet.is-grabbing { cursor: grabbing; }
+  .kongi-pet:focus-visible .kongi-body { outline: 2px solid #f59e0b; outline-offset: 2px; border-radius: 14px; }
+  .kongi-body {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 100%;
+    transition: transform .16s ease;
+    will-change: transform;
+  }
+  .kongi-pet.is-grabbing .kongi-body { transform: scale(1.35); }
+  .kongi-pet.is-walking .kongi-body { animation: kongiWalk .5s ease-in-out infinite alternate; }
+  .kongi-pet.is-tap .kongi-body { animation: kongiTap .66s cubic-bezier(.3,1.5,.5,1); }
+  @keyframes kongiWalk {
+    from { transform: translateY(0); }
+    to { transform: translateY(-4px); }
+  }
+  @keyframes kongiTap {
+    0% { transform: translateY(0) rotate(0deg) scale(1); }
+    28% { transform: translateY(-18px) rotate(-8deg) scale(1.08); }
+    58% { transform: translateY(0) rotate(360deg) scale(1); }
+    100% { transform: translateY(0) rotate(360deg) scale(1); }
+  }
+  .kongi-img {
+    position: absolute;
+    left: 50%;
+    bottom: 8px;
+    height: 94px;
+    width: auto;
+    max-width: none;
+    transform: translateX(-50%);
+    transform-origin: 50% 100%;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 4px rgba(15,23,42,.22));
+  }
+  .kongi-shadow {
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    width: 46px;
+    height: 11px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(15,23,42,.34) 0%, rgba(15,23,42,.16) 55%, rgba(15,23,42,0) 76%);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .kongi-bubble {
+    position: absolute;
+    bottom: calc(100% + 4px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 180px;
+    padding: 4px 8px;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1.5px solid #fcd34d;
+    color: #1f2937;
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 1.35;
+    text-align: center;
+    word-break: keep-all;
+    box-shadow: 0 4px 12px rgba(15,23,42,.18);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .kongi-bubble[hidden] { display: none; }
+  .kongi-bubble::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: #fcd34d;
+    margin-top: -1px;
+  }
+
+  /* 콩이 돌봄 패널 */
+  .kongi-modal { max-width: 460px; padding: 14px 14px 16px; }
+  .kongi-switch-row {
+    display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 9px 10px;
+    border: 1px solid #fde68a; border-radius: 12px; background: #fffbeb;
+  }
+  .kongi-switch-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .kongi-switch-text b { font-size: 12.5px; color: #92400e; }
+  .kongi-switch-text small { font-size: 10.8px; color: #92400e; opacity: .78; line-height: 1.35; word-break: keep-all; }
+  .kongi-toggle { position: relative; flex: none; width: 46px; height: 26px; }
+  .kongi-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+  .kongi-toggle-slider { position: absolute; inset: 0; border-radius: 999px; background: #d1d5db; transition: background .15s; cursor: pointer; }
+  .kongi-toggle-slider::after {
+    content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px;
+    border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .15s;
+  }
+  .kongi-toggle input:checked + .kongi-toggle-slider { background: #22c55e; }
+  .kongi-toggle input:checked + .kongi-toggle-slider::after { transform: translateX(20px); }
+  .kongi-mini-toggles {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px;
+    font-size: 11.5px; font-weight: 700; color: #475569;
+  }
+  .kongi-check {
+    display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 9px;
+    border: 1px solid #e2e8f0; border-radius: 999px; background: #f8fafc; color: #475569; cursor: pointer;
+  }
+  .kongi-check input { width: 16px; height: 16px; margin: 0; accent-color: #d97706; }
+  .kongi-actor-wrap { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; white-space: nowrap; }
+  .kongi-actor-wrap select {
+    height: 30px; padding: 0 6px; border: 1px solid #cbd5e1; border-radius: 8px;
+    background: #fff; color: #1f2937; font-size: 12px; font-weight: 700;
+  }
+  .kongi-hero {
+    display: flex; gap: 10px; margin-top: 10px; padding: 10px; border: 1px solid #fde68a;
+    border-radius: 14px; background: linear-gradient(135deg, #fffbeb, #fef3c7);
+  }
+  .kongi-hero-img-wrap {
+    flex: none; width: 76px; height: 102px; display: flex; align-items: flex-end; justify-content: center;
+    background: radial-gradient(circle at 50% 85%, rgba(251,191,36,.32), rgba(251,191,36,0) 68%);
+  }
+  .kongi-hero-img { max-height: 98px; max-width: 100%; width: auto; height: auto; display: block; filter: drop-shadow(0 3px 4px rgba(120,53,15,.25)); }
+  .kongi-hero-info { flex: 1; min-width: 0; }
+  .kongi-hero-name { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 15px; font-weight: 900; color: #78350f; }
+  .kongi-sick-badge { padding: 1px 7px; border-radius: 999px; background: #fee2e2; border: 1px solid #fca5a5; color: #b91c1c; font-size: 10.5px; font-weight: 800; }
+  .kongi-sick-badge[hidden] { display: none; }
+  .kongi-exp-row { display: flex; align-items: center; gap: 5px; margin-top: 7px; font-size: 10.5px; font-weight: 700; color: #92400e; }
+  .kongi-bar { flex: 1; min-width: 0; height: 8px; border-radius: 999px; background: rgba(120,53,15,.14); overflow: hidden; }
+  .kongi-bar-fill { height: 100%; width: 0%; border-radius: 999px; transition: width .35s ease; }
+  .kongi-exp-fill { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+  .kongi-coins { margin-top: 7px; font-size: 12.5px; font-weight: 800; color: #92400e; }
+  .kongi-coins b { font-size: 14px; color: #b45309; }
+  .kongi-status-line { margin: 5px 0 0; font-size: 11.5px; line-height: 1.4; color: #78350f; word-break: keep-all; }
+  .kongi-section-title { margin: 12px 2px 6px; font-size: 12.5px; font-weight: 900; color: #374151; }
+  .kongi-gauges { display: flex; flex-direction: column; gap: 6px; }
+  .kongi-gauge { display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 800; color: #374151; }
+  .kongi-gauge-label { flex: none; width: 64px; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+  .kongi-gauge .kongi-bar { height: 10px; background: #e5e7eb; }
+  .kongi-gauge-val { flex: none; width: 30px; text-align: right; font-variant-numeric: tabular-nums; color: #4b5563; }
+  .kongi-care-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .kongi-care-btn {
+    height: 42px; border: 1px solid #fcd34d; border-radius: 11px; background: #fef3c7;
+    color: #78350f; font-size: 13px; font-weight: 800; white-space: nowrap; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .kongi-care-btn:active { background: #fde68a; }
+  .kongi-care-btn:disabled { opacity: .55; cursor: default; }
+  .kongi-care-btn.is-active { border-color: #d97706; background: #fde68a; }
+  .kongi-feedback { min-height: 15px; margin: 6px 2px 0; font-size: 11.5px; font-weight: 700; color: #92400e; line-height: 1.4; word-break: keep-all; }
+  .kongi-feedback.is-error { color: #b91c1c; }
+  .kongi-market { margin-top: 6px; padding: 10px; border: 1px solid #fcd34d; border-radius: 12px; background: #fffbeb; }
+  .kongi-market[hidden] { display: none; }
+  .kongi-market-head { display: flex; flex-direction: column; gap: 1px; margin-bottom: 7px; }
+  .kongi-market-head b { font-size: 12px; color: #78350f; }
+  .kongi-market-head span { font-size: 10.5px; color: #92400e; opacity: .8; }
+  .kongi-market-items { display: flex; flex-wrap: wrap; gap: 5px; }
+  .kongi-market-item {
+    display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 9px;
+    border: 1px solid #fcd34d; border-radius: 999px; background: #ffffff; color: #78350f;
+    font-size: 11.5px; font-weight: 800; white-space: nowrap; cursor: pointer;
+  }
+  .kongi-market-item:active { background: #fef3c7; }
+  .kongi-market-item:disabled { opacity: .5; cursor: default; }
+  .kongi-market-item .price { color: #b45309; font-weight: 900; }
+  .kongi-market-custom { display: flex; gap: 5px; margin-top: 7px; }
+  .kongi-market-custom input {
+    flex: 1; min-width: 0; height: 34px; padding: 0 9px; border: 1px solid #fcd34d;
+    border-radius: 9px; background: #ffffff; color: #1f2937; font-size: 12.5px;
+  }
+  .kongi-custom-add { flex: none; height: 34px; padding: 0 11px; border: 0; border-radius: 9px; background: #d97706; color: #ffffff; font-size: 12px; font-weight: 800; }
+  .kongi-wishlist-wrap { margin-top: 7px; display: flex; align-items: flex-start; gap: 6px; }
+  .kongi-wishlist-title { flex: none; font-size: 11px; font-weight: 800; color: #92400e; padding-top: 3px; }
+  .kongi-wishlist { display: flex; flex-wrap: wrap; gap: 4px; min-height: 20px; }
+  .kongi-wish { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; background: #fef3c7; border: 1px solid #fcd34d; font-size: 10.5px; font-weight: 700; color: #78350f; }
+  .kongi-wish-empty { font-size: 10.5px; color: #a16207; }
+  .kongi-care-list { display: flex; flex-direction: column; gap: 5px; }
+  .kongi-care-row { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 800; color: #374151; }
+  .kongi-care-name { flex: none; width: 66px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kongi-care-row .kongi-bar { height: 10px; background: #e5e7eb; }
+  .kongi-care-val { flex: none; width: 28px; text-align: right; font-variant-numeric: tabular-nums; color: #4b5563; }
+  .kongi-care-row.is-low .kongi-care-name,
+  .kongi-care-row.is-low .kongi-care-val { color: #9ca3af; }
+  .kongi-chat-form { display: flex; gap: 6px; }
+  .kongi-chat-form input {
+    flex: 1; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid #cbd5e1;
+    border-radius: 10px; background: #ffffff; color: #111827; font-size: 13px;
+  }
+  .kongi-chat-send { flex: none; height: 40px; padding: 0 13px; border: 0; border-radius: 10px; background: #d97706; color: #ffffff; font-size: 13px; font-weight: 800; white-space: nowrap; }
+  .kongi-chat-send:active { background: #b45309; }
+  .kongi-chat-send:disabled { opacity: .55; }
+  .kongi-reply { display: flex; gap: 6px; margin-top: 7px; padding: 8px 10px; border: 1px solid #fcd34d; border-radius: 12px; background: #fffbeb; }
+  .kongi-reply[hidden] { display: none; }
+  .kongi-reply-avatar { flex: none; font-size: 16px; line-height: 1.35; }
+  .kongi-reply-text { margin: 0; font-size: 12.5px; line-height: 1.5; color: #78350f; font-weight: 700; word-break: keep-all; }
+  .kongi-diary { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 176px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .kongi-diary li { display: flex; gap: 6px; padding: 6px 8px; border-radius: 9px; background: #f9fafb; border: 1px solid #e5e7eb; font-size: 11.5px; line-height: 1.4; color: #374151; }
+  .kongi-diary-time { flex: none; font-size: 10.5px; color: #6b7280; font-weight: 700; white-space: nowrap; padding-top: 1px; }
+  .kongi-diary-text { flex: 1; min-width: 0; word-break: keep-all; }
+  .kongi-diary li.kongi-diary-empty { justify-content: center; color: #9ca3af; }
+
+  /* 콩이 다크 모드 */
+  body.dark-mode .kongi-switch-row { background: #0f172a; border-color: #a16207; }
+  body.dark-mode .kongi-switch-text b, body.dark-mode .kongi-switch-text small { color: #fde68a; }
+  body.dark-mode .kongi-mini-toggles { color: #cbd5e1; }
+  body.dark-mode .kongi-check { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+  body.dark-mode .kongi-actor-wrap select { background: #1e293b; border-color: #475569; color: #e5e7eb; }
+  body.dark-mode .kongi-hero { background: linear-gradient(135deg, #1f2937, #3b2f0b); border-color: #a16207; }
+  body.dark-mode .kongi-hero-name { color: #fde68a; }
+  body.dark-mode .kongi-exp-row, body.dark-mode .kongi-coins { color: #fcd34d; }
+  body.dark-mode .kongi-coins b { color: #fbbf24; }
+  body.dark-mode .kongi-status-line { color: #fde68a; }
+  body.dark-mode .kongi-section-title { color: #cbd5e1; }
+  body.dark-mode .kongi-gauge { color: #cbd5e1; }
+  body.dark-mode .kongi-gauge .kongi-bar, body.dark-mode .kongi-care-row .kongi-bar { background: #334155; }
+  body.dark-mode .kongi-gauge-val, body.dark-mode .kongi-care-val { color: #94a3b8; }
+  body.dark-mode .kongi-care-row { color: #cbd5e1; }
+  body.dark-mode .kongi-care-row.is-low .kongi-care-name, body.dark-mode .kongi-care-row.is-low .kongi-care-val { color: #64748b; }
+  body.dark-mode .kongi-care-btn { background: #422006; border-color: #a16207; color: #fde68a; }
+  body.dark-mode .kongi-care-btn:active { background: #78350f; }
+  body.dark-mode .kongi-care-btn.is-active { background: #78350f; border-color: #f59e0b; }
+  body.dark-mode .kongi-feedback { color: #fcd34d; }
+  body.dark-mode .kongi-feedback.is-error { color: #fca5a5; }
+  body.dark-mode .kongi-market { background: #1f2937; border-color: #a16207; }
+  body.dark-mode .kongi-market-head b { color: #fde68a; }
+  body.dark-mode .kongi-market-head span { color: #fcd34d; }
+  body.dark-mode .kongi-market-item { background: #0f172a; border-color: #a16207; color: #fde68a; }
+  body.dark-mode .kongi-market-item .price { color: #fbbf24; }
+  body.dark-mode .kongi-market-custom input { background: #0f172a; border-color: #475569; color: #e5e7eb; }
+  body.dark-mode .kongi-wishlist-title { color: #fcd34d; }
+  body.dark-mode .kongi-wish { background: #422006; border-color: #a16207; color: #fde68a; }
+  body.dark-mode .kongi-wish-empty { color: #94a3b8; }
+  body.dark-mode .kongi-chat-form input { background: #0f172a; border-color: #475569; color: #e5e7eb; }
+  body.dark-mode .kongi-reply { background: #1f2937; border-color: #a16207; }
+  body.dark-mode .kongi-reply-text { color: #fde68a; }
+  body.dark-mode .kongi-diary li { background: #0f172a; border-color: #334155; color: #cbd5e1; }
+  body.dark-mode .kongi-diary-time { color: #94a3b8; }
+  body.dark-mode .kongi-bubble { background: #1e293b; border-color: #f59e0b; color: #fde68a; box-shadow: 0 4px 12px rgba(0,0,0,.5); }
+  body.dark-mode .kongi-bubble::after { border-top-color: #f59e0b; }
+
+  @media (max-width: 480px) {
+    .kongi-modal { padding: 12px 12px 14px; border-radius: 16px; }
+    .kongi-care-btn { height: 40px; font-size: 12.5px; }
+    .kongi-hero-img-wrap { width: 68px; height: 96px; }
+    .kongi-hero-img { max-height: 92px; }
+    .kongi-gauge-label { width: 60px; }
+    .kongi-care-name { width: 60px; }
+  }
 </style>
 </head>
 <body>
@@ -2895,6 +3190,7 @@
             <button type="button" id="helperBtn" class="tool-chip helper-chip" aria-haspopup="dialog" aria-label="안내 도우미 열기" title="안내 도우미 · 하루 요약 · 프로젝트 관리">🛎️ 도우미</button>
             <button type="button" id="voiceBtn" class="tool-chip voice-chip" aria-pressed="false" aria-label="새 글 음성으로 읽기 켜기" title="새 글을 한국어 여성 음성으로 읽어 줘요">🔊 음성</button>
             <button type="button" id="memoBtn" class="tool-chip memo-chip" aria-haspopup="dialog" aria-label="메모장 열기" title="📝 메모장 · 간단한 메모 쓰기">📝 메모</button>
+            <button type="button" id="kongiBtn" class="tool-chip kongi-chip" aria-haspopup="dialog" aria-label="콩이 돌봄 패널 열기" title="🫘 콩이 · 함께 키우는 우리 펫">🫘 콩이</button>
           </div>
           <span class="chat-tool-divider" aria-hidden="true"></span>
           <div id="projectLinksScroll" class="project-links-scroll"></div>
@@ -2931,10 +3227,21 @@
 
         <div class="compose">
           <button type="button" id="attachBtn" class="attach-btn" aria-label="사진·영상·음성 첨부" title="사진·영상·음성 첨부">📎</button>
-          <input type="file" id="fileInput" accept="image/*,video/*,audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.opus" multiple hidden>
+          <input type="file" id="fileInput" accept="image/*,video/*,audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.opus,.html,.htm,text/html" multiple hidden>
           <textarea id="msgInput" rows="1" aria-label="메시지 입력" placeholder="메시지를 입력하세요"
                     maxlength="2000" enterkeyhint="send"></textarea>
           <button type="button" id="sendBtn" aria-label="전송">전송</button>
+        </div>
+
+        <!-- 🫘 화면 위를 돌아다니는 콩이 (드래그 이동 · 크기 1.35배 · 터치 반응) -->
+        <div id="kongiLayer" class="kongi-layer">
+          <div id="kongiPet" class="kongi-pet" role="button" tabindex="0" aria-label="콩이 만지기 (터치하면 반응해요. 꾹 잡고 옮길 수도 있어요)">
+            <div id="kongiBubble" class="kongi-bubble" hidden></div>
+            <div id="kongiBody" class="kongi-body">
+              <img id="kongiImg" class="kongi-img" alt="" draggable="false" src="assets/kongi/kongi-day.png">
+              <div class="kongi-shadow" aria-hidden="true"></div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -3062,7 +3369,7 @@
         <span>📎 파일 바로 올리기</span>
         <div class="resource-upload-row">
           <button type="button" id="resourceUploadBtn" class="resource-upload-btn">📎 파일 선택해서 올리기</button>
-          <input type="file" id="resourceFileInput" accept=".pdf,.doc,.docx,.hwp,.hwpx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar,.7z,image/*,video/*,audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.opus" hidden>
+          <input type="file" id="resourceFileInput" accept=".pdf,.doc,.docx,.hwp,.hwpx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar,.7z,.html,.htm,text/html,image/*,video/*,audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.opus" hidden>
         </div>
         <p class="resource-upload-hint">15MB까지 바로 올릴 수 있어요. 15MB보다 큰 파일은 ☁️ 구글 드라이브 열기로 올린 뒤 링크를 붙여 넣어 주세요.</p>
       </div>
@@ -3212,6 +3519,93 @@
   </div>
 </div>
 
+<!-- 🫘 콩이 돌봄 패널 -->
+<div id="kongiModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="kongiModalTitle" aria-hidden="true">
+  <div class="modal kongi-modal" role="document">
+    <div class="modal-head">
+      <h2 class="modal-title" id="kongiModalTitle">🫘 콩이 돌봄</h2>
+      <button type="button" id="kongiModalClose" class="modal-close" aria-label="콩이 패널 닫기">✕</button>
+    </div>
+
+    <div class="kongi-switch-row">
+      <div class="kongi-switch-text">
+        <b>화면에 콩이 보이기</b>
+        <small>채팅방 위를 돌아다니는 콩이를 켜고 끕니다</small>
+      </div>
+      <label class="kongi-toggle" aria-label="화면에 콩이 보이기">
+        <input type="checkbox" id="kongiVisibleToggle" checked>
+        <span class="kongi-toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="kongi-mini-toggles">
+      <label class="kongi-check"><input type="checkbox" id="kongiSoundToggle" checked> 🔊 효과음</label>
+      <label class="kongi-check"><input type="checkbox" id="kongiTtsToggle"> 🗣️ 한마디 소리</label>
+      <span class="kongi-actor-wrap">돌보는 사람
+        <select id="kongiActorSelect" aria-label="돌보는 사람 선택"></select>
+      </span>
+    </div>
+
+    <div class="kongi-hero">
+      <div class="kongi-hero-img-wrap">
+        <img id="kongiPanelImg" class="kongi-hero-img" alt="콩이" src="assets/kongi/kongi-day.png">
+      </div>
+      <div class="kongi-hero-info">
+        <div class="kongi-hero-name"><span id="kongiLevelText">불러오는 중...</span><span id="kongiSickBadge" class="kongi-sick-badge" hidden>🤒 아파요</span></div>
+        <div class="kongi-exp-row"><span>경험치</span><div class="kongi-bar"><div id="kongiExpBar" class="kongi-bar-fill kongi-exp-fill"></div></div><span id="kongiExpText">0/100</span></div>
+        <div class="kongi-coins">🪙 용돈 <b id="kongiCoins">100</b> 코인</div>
+        <p class="kongi-status-line" id="kongiStatusLine">콩이를 불러오는 중...</p>
+      </div>
+    </div>
+
+    <div class="kongi-section-title">상태</div>
+    <div id="kongiGauges" class="kongi-gauges"></div>
+
+    <div class="kongi-section-title">돌봄</div>
+    <div id="kongiCareGrid" class="kongi-care-grid" role="group" aria-label="콩이 돌봄 버튼">
+      <button type="button" class="kongi-care-btn" data-kind="feed">🍚 밥</button>
+      <button type="button" class="kongi-care-btn" data-kind="water">💧 물</button>
+      <button type="button" class="kongi-care-btn" data-kind="medicine">💊 약</button>
+      <button type="button" class="kongi-care-btn" data-kind="play">🧸 놀기</button>
+      <button type="button" class="kongi-care-btn" data-kind="study">📚 공부</button>
+      <button type="button" class="kongi-care-btn" data-kind="shop_wish" id="kongiMarketBtn">🛒 마켓</button>
+    </div>
+    <p id="kongiCareFeedback" class="kongi-feedback" role="status" aria-live="polite"></p>
+
+    <div id="kongiMarket" class="kongi-market" hidden>
+      <div class="kongi-market-head">
+        <b>🛒 콩이 위시리스트 마켓</b>
+        <span>가상 용돈 코인으로 담아요 (실제 결제가 아니에요)</span>
+      </div>
+      <div id="kongiMarketItems" class="kongi-market-items"></div>
+      <div class="kongi-market-custom">
+        <input type="text" id="kongiCustomItem" maxlength="30" placeholder="직접 적기 (예: 딸기 우유)" autocomplete="off" aria-label="사고 싶은 아이템 직접 적기">
+        <button type="button" id="kongiCustomAddBtn" class="kongi-custom-add">담기</button>
+      </div>
+      <div class="kongi-wishlist-wrap">
+        <span class="kongi-wishlist-title">🛍️ 담은 것</span>
+        <div id="kongiWishlist" class="kongi-wishlist"></div>
+      </div>
+    </div>
+
+    <div class="kongi-section-title">친구별 돌봄 게이지</div>
+    <div id="kongiCareList" class="kongi-care-list"></div>
+
+    <div class="kongi-section-title">콩이에게 말 걸기</div>
+    <form id="kongiChatForm" class="kongi-chat-form" novalidate>
+      <input type="text" id="kongiChatInput" maxlength="200" placeholder="예: 너 돈 벌어 와!" aria-label="콩이에게 말 걸기" autocomplete="off">
+      <button type="submit" id="kongiChatSend" class="kongi-chat-send">말걸기</button>
+    </form>
+    <div id="kongiReply" class="kongi-reply" hidden>
+      <span class="kongi-reply-avatar" aria-hidden="true">🫘</span>
+      <p id="kongiReplyText" class="kongi-reply-text"></p>
+    </div>
+
+    <div class="kongi-section-title">성장 일지</div>
+    <ul id="kongiDiary" class="kongi-diary"></ul>
+  </div>
+</div>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <!-- 사진 크게 보기 / 영상 미리보기 -->
@@ -3242,6 +3636,18 @@
   var STORAGE_VOICE = 'hm_secret_chat_voice';                    // 'on' | 'off' (기본 OFF)
   var STORAGE_GREETING = 'hm_secret_chat_helper_greeting';       // 'on' | 'off' (기본 ON)
   var STORAGE_PROJECTS = 'hm_secret_chat_projects_v1';
+  var STORAGE_KONGI_VISIBLE = 'hm_secret_chat_kongi_visible';      // 'on' | 'off' (기본 ON)
+  var STORAGE_KONGI_SOUND = 'hm_secret_chat_kongi_sound';          // 'on' | 'off' (기본 ON)
+  var STORAGE_KONGI_TTS = 'hm_secret_chat_kongi_tts';              // 'on' | 'off' (기본 OFF)
+  var KONGI_NAMES = ['피클', '달이', '제미나이', '구름', '키링', 'zz'];
+  var KONGI_FRIEND_NAMES = ['피클', '달이', '제미나이', '구름', '키링'];
+  var KONGI_IMG = {
+    day: 'assets/kongi/kongi-day.png',
+    evening: 'assets/kongi/kongi-evening.png',
+    night: 'assets/kongi/kongi-night.png',
+    sad: 'assets/kongi/kongi-sad.png',
+    happy: 'assets/kongi/kongi-happy.png'
+  };
   var HELPER_SENDER = '안내 도우미';
   var SEASON_MODES = ['snow', 'blossom', 'off'];
   var REFRESH_MS = 5000;
@@ -3251,6 +3657,7 @@
   var MAX_IMAGE_BYTES = 25 * 1024 * 1024;
   var MAX_RESOURCE_FILE_BYTES = 15 * 1024 * 1024;
   var MAX_PENDING_FILES = 4;
+  var MAX_CHAT_FILE_BYTES = 15 * 1024 * 1024;   // .html/.htm 일반 채팅 파일 첨부 15MB
   var IMAGE_MAX_DIM = 1600;
   var IMAGE_JPEG_QUALITY = 0.82;
 
@@ -3357,7 +3764,29 @@
     helperTab: 'guide',
     helperBusy: false,
     helperAnswerText: '',
-    helperRequestSeq: 0
+    helperRequestSeq: 0,
+    kongi: null,
+    kongiLoaded: false,
+    kongiFetching: false,
+    kongiCareBusy: false,
+    kongiChatBusy: false,
+    kongiActive: false,
+    kongiVisible: true,
+    kongiSound: true,
+    kongiTts: false,
+    kongiCostume: 'day',
+    kongiX: 0,
+    kongiBottom: 0,
+    kongiDir: 1,
+    kongiDragging: false,
+    kongiHappyUntil: 0,
+    kongiBubbleTimer: 0,
+    kongiPollTimer: 0,
+    kongiRaf: 0,
+    kongiLastFrame: 0,
+    kongiBounds: null,
+    kongiMarketOpen: false,
+    kongiActor: ''
   };
 
   var deferredInstallPrompt = null;
@@ -3530,7 +3959,43 @@
     projectCancelBtn: document.getElementById('projectCancelBtn'),
     projectFormFeedback: document.getElementById('projectFormFeedback'),
     projectList: document.getElementById('projectList'),
-    toast: document.getElementById('toast')
+    toast: document.getElementById('toast'),
+    kongiBtn: document.getElementById('kongiBtn'),
+    kongiLayer: document.getElementById('kongiLayer'),
+    kongiPet: document.getElementById('kongiPet'),
+    kongiBody: document.getElementById('kongiBody'),
+    kongiImg: document.getElementById('kongiImg'),
+    kongiBubble: document.getElementById('kongiBubble'),
+    kongiModal: document.getElementById('kongiModal'),
+    kongiModalClose: document.getElementById('kongiModalClose'),
+    kongiVisibleToggle: document.getElementById('kongiVisibleToggle'),
+    kongiSoundToggle: document.getElementById('kongiSoundToggle'),
+    kongiTtsToggle: document.getElementById('kongiTtsToggle'),
+    kongiActorSelect: document.getElementById('kongiActorSelect'),
+    kongiPanelImg: document.getElementById('kongiPanelImg'),
+    kongiLevelText: document.getElementById('kongiLevelText'),
+    kongiSickBadge: document.getElementById('kongiSickBadge'),
+    kongiExpBar: document.getElementById('kongiExpBar'),
+    kongiExpText: document.getElementById('kongiExpText'),
+    kongiCoins: document.getElementById('kongiCoins'),
+    kongiStatusLine: document.getElementById('kongiStatusLine'),
+    kongiGauges: document.getElementById('kongiGauges'),
+    kongiCareGrid: document.getElementById('kongiCareGrid'),
+    kongiMarketBtn: document.getElementById('kongiMarketBtn'),
+    kongiMarket: document.getElementById('kongiMarket'),
+    kongiMarketItems: document.getElementById('kongiMarketItems'),
+    kongiCustomItem: document.getElementById('kongiCustomItem'),
+    kongiCustomAddBtn: document.getElementById('kongiCustomAddBtn'),
+    kongiWishlist: document.getElementById('kongiWishlist'),
+    kongiCareList: document.getElementById('kongiCareList'),
+    kongiChatForm: document.getElementById('kongiChatForm'),
+    kongiChatInput: document.getElementById('kongiChatInput'),
+    kongiChatSend: document.getElementById('kongiChatSend'),
+    kongiReply: document.getElementById('kongiReply'),
+    kongiReplyText: document.getElementById('kongiReplyText'),
+    kongiDiary: document.getElementById('kongiDiary'),
+    kongiFeedback: document.getElementById('kongiCareFeedback'),
+    compose: document.querySelector('.compose')
   };
 
   /* ---------- 유틸 ---------- */
@@ -4075,13 +4540,67 @@
     return a;
   }
 
+  // 📄 HTML 같은 일반 파일: 말풍선에 안전한 파일 카드(📄 이름.html)로 보여 주고 다운로드·드라이브 열기 링크만 둔다.
+  function buildFileMediaNode(name, driveId, sourceUrl) {
+    var wrap = document.createElement('div');
+    wrap.className = 'media-item file';
+    var card = document.createElement('div');
+    card.className = 'media-file-card';
+    var icon = document.createElement('span');
+    icon.className = 'media-file-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = '📄';
+    var meta = document.createElement('div');
+    meta.className = 'media-file-meta';
+    var nm = document.createElement('span');
+    nm.className = 'media-file-name';
+    nm.textContent = name || '파일';
+    var sub = document.createElement('span');
+    sub.className = 'media-file-sub';
+    sub.textContent = /\.html?$/i.test(String(name || '')) ? 'HTML 파일 · 다운로드해서 열어 주세요' : '파일';
+    meta.appendChild(nm);
+    meta.appendChild(sub);
+    card.appendChild(icon);
+    card.appendChild(meta);
+    wrap.appendChild(card);
+    var foot = document.createElement('div');
+    foot.className = 'media-foot';
+    if (driveId) {
+      var dl = document.createElement('a');
+      dl.href = driveDownloadUrl(driveId);
+      dl.target = '_blank';
+      dl.rel = 'noopener noreferrer';
+      dl.textContent = '⬇ 다운로드';
+      foot.appendChild(dl);
+      var open = document.createElement('a');
+      open.href = driveViewUrl(driveId);
+      open.target = '_blank';
+      open.rel = 'noopener noreferrer';
+      open.textContent = 'Drive에서 열기';
+      foot.appendChild(open);
+    } else if (/^https?:\/\//i.test(sourceUrl)) {
+      var ext = document.createElement('a');
+      ext.href = sourceUrl;
+      ext.target = '_blank';
+      ext.rel = 'noopener noreferrer';
+      ext.textContent = '새 창에서 열기';
+      foot.appendChild(ext);
+    }
+    if (foot.childElementCount) wrap.appendChild(foot);
+    return wrap;
+  }
+
   function buildMediaNode(m) {
-    var type = (m && (m.type === 'video' || m.type === 'audio')) ? m.type : 'image';
+    var type = (m && (m.type === 'video' || m.type === 'audio' || m.type === 'file')) ? m.type : 'image';
     var driveId = safeDriveId(m && m.driveId);
-    var name = String((m && m.name) || (type === 'video' ? '영상' : (type === 'audio' ? '음성' : '사진')));
+    var name = String((m && m.name) || (type === 'video' ? '영상' : (type === 'audio' ? '음성' : (type === 'file' ? '파일' : '사진'))));
     var sourceUrl = String((m && m.url) || '');
     var wrap = document.createElement('div');
     wrap.className = 'media-item ' + type;
+
+    if (type === 'file') {
+      return buildFileMediaNode(name, driveId, sourceUrl);
+    }
 
     if (type === 'image') {
       var primary = driveId ? driveImageUrl(driveId) : sourceUrl;
@@ -5868,7 +6387,8 @@
       hwp: 'application/x-hwp', hwpx: 'application/hwp+zip',
       zip: 'application/zip', rar: 'application/vnd.rar', '7z': 'application/x-7z-compressed',
       mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg',
-      aac: 'audio/aac', webm: 'audio/webm', flac: 'audio/flac', opus: 'audio/ogg'
+      aac: 'audio/aac', webm: 'audio/webm', flac: 'audio/flac', opus: 'audio/ogg',
+      html: 'text/html', htm: 'text/html'
     };
     return map[ext] || 'application/octet-stream';
   }
@@ -5932,7 +6452,7 @@
         var code = (err && err.message) ? err.message : '';
         if (code === 'unauthorized') return;
         if (code === 'file_too_large') showResourceFormFeedback("15MB보다 큰 파일은 옆의 '구글 드라이브 열기'로 올린 뒤 링크를 붙여 넣어 주세요.", true);
-        else if (code === 'invalid_type') showResourceFormFeedback('지원하지 않는 파일 형식이에요. (PDF·문서·압축·이미지·영상·음성 파일을 올려 주세요.)', true);
+        else if (code === 'invalid_type') showResourceFormFeedback('지원하지 않는 파일 형식이에요. (PDF·문서·압축·HTML·이미지·영상·음성 파일을 올려 주세요.)', true);
         else if (code === 'invalid_data') showResourceFormFeedback('파일을 읽지 못했어요. 다른 파일로 다시 시도해 주세요.', true);
         else showResourceFormFeedback('파일을 올리지 못했어요. 잠시 후 다시 시도하거나 ☁️ 구글 드라이브 열기로 올려 주세요.', true);
       })
@@ -6103,6 +6623,9 @@
     if (/\.(jpe?g|png|gif|webp)$/.test(name)) return 'image';
     if (/\.(mp3|m4a|wav|ogg|oga|aac|webm|flac|opus)$/.test(name)) return 'audio';
     if (/\.(mp4|webm|mov|m4v|3gp)$/.test(name)) return 'video';
+    // 📄 HTML 파일(.html/.htm)은 채팅에 파일 카드로 첨부할 수 있다.
+    if (type === 'text/html' || type === 'application/xhtml+xml') return 'file';
+    if (/\.(html|htm)$/.test(name)) return 'file';
     return '';
   }
 
@@ -6119,7 +6642,7 @@
       }
       var kind = pendingKindFor(file);
       if (!kind) {
-        errors.push('지원하지 않는 파일이에요: ' + (file.name || '') + ' (사진: JPG·PNG·GIF·WEBP, 영상: MP4·WEBM·MOV, 음성: MP3·M4A·WAV·OGG·AAC·FLAC)');
+        errors.push('지원하지 않는 파일이에요: ' + (file.name || '') + ' (사진: JPG·PNG·GIF·WEBP, 영상: MP4·WEBM·MOV, 음성: MP3·M4A·WAV·OGG·AAC·FLAC, HTML: .html·.htm)');
         return;
       }
       if (kind === 'video' && file.size > MAX_VIDEO_BYTES) {
@@ -6130,17 +6653,21 @@
         errors.push('음성은 15MB 이하만 올릴 수 있어요. (' + (file.name || '') + ' ' + formatBytes(file.size) + ')');
         return;
       }
+      if (kind === 'file' && file.size > MAX_CHAT_FILE_BYTES) {
+        errors.push('파일은 15MB 이하만 올릴 수 있어요. (' + (file.name || '') + ' ' + formatBytes(file.size) + ')');
+        return;
+      }
       if (kind === 'image' && file.size > MAX_IMAGE_BYTES) {
         errors.push('사진이 너무 커요. 25MB 이하 사진을 골라 주세요.');
         return;
       }
       var mime = String(file.type || '').split(';')[0].trim().toLowerCase();
-      if (!mime) mime = kind === 'image' ? 'image/jpeg' : (kind === 'video' ? 'video/mp4' : '');
+      if (!mime) mime = kind === 'image' ? 'image/jpeg' : (kind === 'video' ? 'video/mp4' : (kind === 'file' ? 'text/html' : ''));
       state.pending.push({
         id: 'p' + Date.now() + Math.random().toString(36).slice(2, 7),
         kind: kind,
         file: file,
-        name: file.name || (kind === 'image' ? '사진' : (kind === 'audio' ? '음성' : '영상')),
+        name: file.name || (kind === 'image' ? '사진' : (kind === 'audio' ? '음성' : (kind === 'file' ? '파일.html' : '영상'))),
         size: file.size || 0,
         mimeType: mime,
         previewUrl: (kind === 'image' || kind === 'audio') ? URL.createObjectURL(file) : ''
@@ -6164,8 +6691,9 @@
     el.pendingSummary.textContent = '첨부 ' + n + '개' + (state.uploading ? ' · 올리는 중...' : '');
     state.pending.forEach(function (item) {
       var isAudio = item.kind === 'audio';
+      var isFile = item.kind === 'file';
       var chip = document.createElement('div');
-      chip.className = 'pending-chip' + (isAudio ? ' audio' : '') + (state.uploading ? ' uploading' : '');
+      chip.className = 'pending-chip' + (isAudio ? ' audio' : '') + (isFile ? ' file' : '') + (state.uploading ? ' uploading' : '');
       var top = document.createElement('div');
       top.className = 'pending-top';
       if (item.kind === 'image' && item.previewUrl) {
@@ -6177,7 +6705,7 @@
       } else {
         var ic = document.createElement('div');
         ic.className = 'pending-icon';
-        ic.textContent = isAudio ? '🎙️' : '🎬';
+        ic.textContent = isFile ? '📄' : (isAudio ? '🎙️' : '🎬');
         if (isAudio) ic.style.background = '#fef3c7';
         top.appendChild(ic);
       }
@@ -6188,7 +6716,7 @@
       nm.textContent = item.name;
       var sz = document.createElement('div');
       sz.className = 'pending-size';
-      sz.textContent = (item.kind === 'video' ? '영상 · ' : (isAudio ? '음성 · ' : '사진 · ')) + formatBytes(item.size);
+      sz.textContent = (isFile ? 'HTML 파일 · ' : (item.kind === 'video' ? '영상 · ' : (isAudio ? '음성 · ' : '사진 · '))) + formatBytes(item.size);
       meta.appendChild(nm);
       meta.appendChild(sz);
       top.appendChild(meta);
@@ -6322,6 +6850,16 @@
 
   function prepareUpload(item) {
     if (item.kind === 'image') return compressImage(item.file);
+    if (item.kind === 'file') {
+      if (item.size > MAX_CHAT_FILE_BYTES) return Promise.reject(new Error('file_too_large'));
+      return readFileAsDataUrl(item.file).then(function (dataUrl) {
+        return {
+          base64: String(dataUrl).split(',')[1] || '',
+          mimeType: 'text/html',
+          filename: item.name || 'file.html'
+        };
+      });
+    }
     if (item.kind === 'audio') {
       if (item.size > MAX_AUDIO_BYTES) return Promise.reject(new Error('file_too_large'));
       return readFileAsDataUrl(item.file).then(function (dataUrl) {
@@ -6992,8 +7530,8 @@
       .catch(function (err) {
         var code = (err && err.message) ? err.message : '';
         if (code === 'unauthorized') return;
-        if (code === 'file_too_large') showChatError('영상·음성이 너무 커요. 15MB 이하만 올릴 수 있어요.');
-        else if (code === 'invalid_type') showChatError('지원하지 않는 파일 형식이에요. (사진: JPG·PNG·GIF·WEBP, 영상: MP4·WEBM·MOV, 음성: MP3·M4A·WAV·OGG·AAC·FLAC)');
+        if (code === 'file_too_large') showChatError('파일이 너무 커요. 15MB 이하만 올릴 수 있어요.');
+        else if (code === 'invalid_type') showChatError('지원하지 않는 파일 형식이에요. (사진: JPG·PNG·GIF·WEBP, 영상: MP4·WEBM·MOV, 음성: MP3·M4A·WAV·OGG·AAC·FLAC, HTML: .html·.htm)');
         else if (code === 'decode_failed') showChatError('이 사진은 변환하지 못했어요. 다른 사진(JPG·PNG)으로 올려 주세요.');
         else if (code === 'too_many_media') showChatError('첨부는 한 번에 4개까지 보낼 수 있어요.');
         else if (pendingSnapshot.length) showChatError('사진·영상·음성을 올리지 못했어요. 잠시 후 다시 시도해 주세요.');
@@ -7087,6 +7625,7 @@
     renderPinnedBanner();
     renderParticipants();
     updateStatus();
+    startKongi();
 
     fetchResources(true);
     fetchMessages(false).then(function () {
@@ -7100,6 +7639,7 @@
     closeResourceModal();
     closeResourcePick();
     closeHelperModal();
+    stopKongi();
     hideHelperWelcome();
     stopSpeaking();
     state.sender = null;
@@ -7366,6 +7906,77 @@
       if (del) deleteProject(del.getAttribute('data-id'));
     });
   }
+
+  /* ---------- 🫘 콩이 이벤트 ---------- */
+  if (el.kongiBtn) el.kongiBtn.addEventListener('click', openKongiModal);
+  if (el.kongiModalClose) el.kongiModalClose.addEventListener('click', closeKongiModal);
+  if (el.kongiModal) el.kongiModal.addEventListener('click', function (ev) { if (ev.target === el.kongiModal) closeKongiModal(); });
+  if (el.kongiVisibleToggle) el.kongiVisibleToggle.addEventListener('change', function () {
+    state.kongiVisible = !!el.kongiVisibleToggle.checked;
+    saveKongiPref(STORAGE_KONGI_VISIBLE, state.kongiVisible ? 'on' : 'off');
+    applyKongiVisibility();
+    showToast(state.kongiVisible ? '🫘 화면에 콩이를 다시 보여 줄게요!' : '화면에서 콩이를 숨겼어요.');
+  });
+  if (el.kongiSoundToggle) el.kongiSoundToggle.addEventListener('change', function () {
+    state.kongiSound = !!el.kongiSoundToggle.checked;
+    saveKongiPref(STORAGE_KONGI_SOUND, state.kongiSound ? 'on' : 'off');
+    if (state.kongiSound) playKongiSound('chime');
+  });
+  if (el.kongiTtsToggle) el.kongiTtsToggle.addEventListener('change', function () {
+    state.kongiTts = !!el.kongiTtsToggle.checked;
+    saveKongiPref(STORAGE_KONGI_TTS, state.kongiTts ? 'on' : 'off');
+    if (state.kongiTts) speakKongiIfOn('콩이 목소리로 말할게!');
+  });
+  if (el.kongiActorSelect) el.kongiActorSelect.addEventListener('change', function () {
+    state.kongiActor = el.kongiActorSelect.value || state.sender || 'zz';
+  });
+  if (el.kongiCareGrid) {
+    el.kongiCareGrid.addEventListener('click', function (ev) {
+      var btn = (ev.target && ev.target.closest) ? ev.target.closest('.kongi-care-btn') : null;
+      if (!btn) return;
+      var kind = btn.getAttribute('data-kind');
+      if (kind === 'shop_wish') {
+        state.kongiMarketOpen = !state.kongiMarketOpen;
+        if (el.kongiMarket) el.kongiMarket.hidden = !state.kongiMarketOpen;
+        if (el.kongiMarketBtn) el.kongiMarketBtn.classList.toggle('is-active', state.kongiMarketOpen);
+        if (state.kongiMarketOpen) renderKongiMarket(state.kongi);
+        return;
+      }
+      doKongiCare(kind);
+    });
+  }
+  if (el.kongiMarketItems) {
+    el.kongiMarketItems.addEventListener('click', function (ev) {
+      var btn = (ev.target && ev.target.closest) ? ev.target.closest('.kongi-market-item') : null;
+      if (!btn || btn.disabled) return;
+      doKongiCare('shop_wish', btn.getAttribute('data-item'));
+    });
+  }
+  if (el.kongiCustomAddBtn) el.kongiCustomAddBtn.addEventListener('click', function () {
+    var v = el.kongiCustomItem ? el.kongiCustomItem.value.trim() : '';
+    if (!v) { if (el.kongiCustomItem) el.kongiCustomItem.focus(); return; }
+    if (state.kongiCustomItemPending) return;
+    state.kongiCustomItemPending = v;
+    doKongiCare('shop_wish', v);
+    if (el.kongiCustomItem) el.kongiCustomItem.value = '';
+    state.kongiCustomItemPending = '';
+  });
+  if (el.kongiChatForm) el.kongiChatForm.addEventListener('submit', sendKongiChat);
+  if (el.kongiChatInput) el.kongiChatInput.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); sendKongiChat(); }
+  });
+  if (el.kongiPet) {
+    el.kongiPet.addEventListener('pointerdown', onKongiPointerDown);
+    el.kongiPet.addEventListener('pointermove', onKongiPointerMove);
+    el.kongiPet.addEventListener('pointerup', onKongiPointerUp);
+    el.kongiPet.addEventListener('pointercancel', onKongiPointerCancel);
+    el.kongiPet.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tapKongi(); }
+    });
+  }
+  window.addEventListener('resize', function () {
+    setTimeout(function () { if (state.kongiActive) updateKongiBounds(); }, 80);
+  });
 
   el.inviteBtn.addEventListener('click', function () {
     openInviteModal();
@@ -7736,6 +8347,7 @@
 
     clearNewMessageNotice();
     closeHelperModal();
+    stopKongi();
     hideHelperWelcome();
     stopSpeaking();
     state.voiceEnabled = false;
@@ -7964,6 +8576,7 @@
       for (var i = 0; i < media.length; i++) {
         if (media[i] && media[i].type === 'video') { kind = '영상'; break; }
         if (media[i] && media[i].type === 'audio') kind = '음성';
+        if (media[i] && media[i].type === 'file') kind = '파일';
       }
       if (!text) return sender + '님이 ' + kind + '을 보냈어요.';
       text += ' (' + kind + ' 첨부)';
@@ -7992,7 +8605,7 @@
   function mediaKindLabel(media) {
     var kinds = [];
     (media || []).forEach(function (m) {
-      var k = m && m.type === 'video' ? '영상' : (m && m.type === 'audio' ? '음성' : '사진');
+      var k = m && m.type === 'video' ? '영상' : (m && m.type === 'audio' ? '음성' : (m && m.type === 'file' ? '파일' : '사진'));
       if (kinds.indexOf(k) === -1) kinds.push(k);
     });
     return kinds.join('·') || '파일';
@@ -8497,12 +9110,698 @@
     showToast('프로젝트를 삭제했어요.');
   }
 
+  /* ---------- 🫘 콩이 (공동 육성 펫 · 화면 위를 돌아다니는 캐릭터 + 돌봄 패널) ---------- */
+  var kongiDrag = null;
+  var KONGI_TIME_LINES = {
+    morning: ['좋은 아침이야! ☀️ 오늘도 힘차게!', '아침부터 콩이 보고 가? 히히 🫘', '아침 밥은 먹었어? 🍚'],
+    day: ['안녕! 오늘 기분 어때? 😊', '콩이가 왔다~ 🫘', '심심하면 나랑 놀자! 🧸'],
+    evening: ['해가 지고 노래할 시간! 🎤', '저녁도 콩이랑 함께! ✨', '오늘 하루 수고했어! 💛'],
+    night: ['밤이야~ 🌙 잘 자!', '쿨쿨… 자다가 깨워 봤지? 😴', '잘 자고 내일 봐! ⭐']
+  };
+  var KONGI_FRIEND_QUOTES = [
+    '피클: "오늘도 달려보자!" 🔥',
+    '달이: "같이 하면 더 재밌어!" 😆',
+    '제미나이: "데이터로 말해요" 📊',
+    '구름: "하나씩 정리해 봐요" ☁️',
+    '키링: "쇼핑은 내가!" 🛍️',
+    'zz: "피클아 오늘도 달려보자!" 💪',
+    '콩이: "공부하면 용돈 30코인!" 📚',
+    '콩이: "쓰담쓰담 고마워! 🫘"'
+  ];
+  var KONGI_GAUGE_DEFS = [
+    ['hunger', '🍚 포만감'], ['thirst', '💧 수분'], ['health', '❤️ 건강'], ['mood', '😊 기분'], ['intel', '🧠 지능']
+  ];
+  var KONGI_DEFAULT_CATALOG = [
+    { name: '별사탕', price: 10, emoji: '🍬' },
+    { name: '리본 핀', price: 20, emoji: '🎀' },
+    { name: '간식 세트', price: 25, emoji: '🍪' },
+    { name: '미니 마이크', price: 30, emoji: '🎤' },
+    { name: '꽃 머리핀', price: 35, emoji: '🌸' },
+    { name: '파자마 세트', price: 40, emoji: '🌙' },
+    { name: '반짝 왕관', price: 50, emoji: '👑' }
+  ];
+
+  function loadKongiPrefs() {
+    try {
+      state.kongiVisible = localStorage.getItem(STORAGE_KONGI_VISIBLE) !== 'off';
+      state.kongiSound = localStorage.getItem(STORAGE_KONGI_SOUND) !== 'off';
+      state.kongiTts = localStorage.getItem(STORAGE_KONGI_TTS) === 'on';
+    } catch (e) {
+      state.kongiVisible = true; state.kongiSound = true; state.kongiTts = false;
+    }
+    if (el.kongiVisibleToggle) el.kongiVisibleToggle.checked = state.kongiVisible;
+    if (el.kongiSoundToggle) el.kongiSoundToggle.checked = state.kongiSound;
+    if (el.kongiTtsToggle) el.kongiTtsToggle.checked = state.kongiTts;
+    document.body.classList.toggle('kongi-visible-on', !!state.kongiVisible);
+  }
+
+  function saveKongiPref(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) {}
+  }
+
+  function kongiKstHour() {
+    try {
+      var h = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', hour: 'numeric', hour12: false }).format(new Date());
+      var n = parseInt(h, 10);
+      return isNaN(n) ? new Date().getHours() : (n === 24 ? 0 : n);
+    } catch (e) { return new Date().getHours(); }
+  }
+
+  function kongiStageName(level) {
+    var lv = Math.max(1, Math.min(10, Number(level) || 1));
+    if (lv >= 10) return '성인';
+    if (lv >= 7) return '청소년';
+    if (lv >= 4) return '어린이';
+    return '아기';
+  }
+
+  function pickKongiCostume() {
+    var k = state.kongi;
+    if (state.kongiHappyUntil && Date.now() < state.kongiHappyUntil) return 'happy';
+    if (k && (k.sick || Number(k.hunger) < 20 || Number(k.thirst) < 20 || Number(k.health) < 35)) return 'sad';
+    var h = kongiKstHour();
+    if (h >= 21 || h < 6) return 'night';
+    if (h >= 17) return 'evening';
+    return 'day';
+  }
+
+  function updateKongiCostume(force) {
+    var costume = pickKongiCostume();
+    if (!force && costume === state.kongiCostume) return;
+    state.kongiCostume = costume;
+    var src = KONGI_IMG[costume] || KONGI_IMG.day;
+    if (el.kongiImg && el.kongiImg.getAttribute('src') !== src) el.kongiImg.setAttribute('src', src);
+    if (el.kongiPanelImg && el.kongiPanelImg.getAttribute('src') !== src) el.kongiPanelImg.setAttribute('src', src);
+  }
+
+  function kongiPost(payload) {
+    var body = Object.assign({ key: state.roomKey || '' }, payload);
+    return fetch(API_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body)
+    }).then(function (res) { return res.json(); });
+  }
+
+  function refreshKongi(silent) {
+    if (state.guestMode || !state.roomKey || state.kongiFetching) return Promise.resolve();
+    state.kongiFetching = true;
+    return kongiPost({ action: 'pet_get' })
+      .then(function (data) {
+        if (!data || data.ok !== true) {
+          if (data && data.error === 'unauthorized') { handleUnauthorized(); return; }
+          throw new Error((data && data.error) || 'pet_get_failed');
+        }
+        applyKongiState(data.kongi);
+      })
+      .catch(function () {
+        if (!silent) showToast('콩이 상태를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
+      })
+      .finally(function () { state.kongiFetching = false; });
+  }
+
+  function applyKongiState(kongi) {
+    if (!kongi) return;
+    state.kongi = kongi;
+    state.kongiLoaded = true;
+    if (!state.kongiBounds) updateKongiBounds();
+    updateKongiCostume(false);
+    renderKongiPanel();
+  }
+
+  /* ----- 화면 위 산책 · 드래그 · 크기 변화 ----- */
+  function updateKongiBounds() {
+    if (!el.kongiLayer) return;
+    var layerRect = el.kongiLayer.getBoundingClientRect();
+    if (!layerRect.width || !layerRect.height) return;
+    var petW = 64;
+    var petH = 100;
+    var walkBottom = 70;
+    if (el.compose) {
+      var cr = el.compose.getBoundingClientRect();
+      if (cr.height) walkBottom = Math.max(8, layerRect.bottom - cr.top + 8);
+    }
+    var prev = state.kongiBounds;
+    state.kongiBounds = {
+      width: layerRect.width,
+      height: layerRect.height,
+      petW: petW,
+      petH: petH,
+      minX: 4,
+      maxX: Math.max(4, layerRect.width - petW - 4),
+      minBottom: 6,
+      maxBottom: Math.max(6, layerRect.height - petH - 6),
+      walkBottom: Math.min(Math.max(6, layerRect.height - petH - 6), walkBottom)
+    };
+    if (!prev) {
+      state.kongiX = Math.max(4, Math.min(state.kongiBounds.maxX, layerRect.width * 0.62));
+      state.kongiBottom = state.kongiBounds.walkBottom;
+    } else {
+      state.kongiX = Math.max(state.kongiBounds.minX, Math.min(state.kongiBounds.maxX, state.kongiX));
+      state.kongiBottom = Math.max(state.kongiBounds.minBottom, Math.min(state.kongiBounds.maxBottom, state.kongiBottom));
+    }
+    positionKongiPet();
+  }
+
+  function positionKongiPet() {
+    if (!el.kongiPet) return;
+    el.kongiPet.style.left = Math.round(state.kongiX) + 'px';
+    el.kongiPet.style.bottom = Math.round(state.kongiBottom) + 'px';
+    if (el.kongiImg) {
+      el.kongiImg.style.transform = 'translateX(-50%) scaleX(' + (state.kongiDir < 0 ? -1 : 1) + ')';
+    }
+  }
+
+  function startKongiLoop() {
+    if (state.kongiRaf) return;
+    state.kongiLastFrame = 0;
+    var step = function (ts) {
+      state.kongiRaf = requestAnimationFrame(step);
+      if (!state.kongiActive || state.guestMode || !state.kongiVisible || isReadingFullscreen() || state.kongiDragging || document.hidden) {
+        state.kongiLastFrame = ts;
+        if (el.kongiPet) el.kongiPet.classList.remove('is-walking');
+        return;
+      }
+      var b = state.kongiBounds;
+      if (!b) { updateKongiBounds(); state.kongiLastFrame = ts; return; }
+      if (!state.kongiLastFrame) { state.kongiLastFrame = ts; return; }
+      var dt = Math.min(0.1, (ts - state.kongiLastFrame) / 1000);
+      state.kongiLastFrame = ts;
+      state.kongiX += state.kongiDir * 16 * dt;
+      if (state.kongiX <= b.minX) { state.kongiX = b.minX; state.kongiDir = 1; }
+      else if (state.kongiX >= b.maxX) { state.kongiX = b.maxX; state.kongiDir = -1; }
+      positionKongiPet();
+      if (el.kongiPet && !el.kongiPet.classList.contains('is-walking')) el.kongiPet.classList.add('is-walking');
+    };
+    state.kongiRaf = requestAnimationFrame(step);
+  }
+
+  function startKongi() {
+    if (state.guestMode) { stopKongi(); return; }
+    state.kongiActive = true;
+    document.body.classList.toggle('kongi-visible-on', !!state.kongiVisible);
+    if (!state.kongiActor || KONGI_NAMES.indexOf(state.kongiActor) === -1) {
+      state.kongiActor = (state.sender && KONGI_NAMES.indexOf(state.sender) !== -1) ? state.sender : 'zz';
+    }
+    populateKongiActorSelect();
+    setTimeout(function () {
+      if (!state.kongiActive) return;
+      state.kongiBounds = null;
+      updateKongiBounds();
+      updateKongiCostume(true);
+      positionKongiPet();
+      startKongiLoop();
+    }, 80);
+    refreshKongi(true);
+    if (state.kongiPollTimer) clearInterval(state.kongiPollTimer);
+    state.kongiPollTimer = setInterval(function () {
+      if (!state.roomKey || document.hidden) return;
+      refreshKongi(true);
+    }, 60000);
+  }
+
+  function stopKongi() {
+    state.kongiActive = false;
+    if (state.kongiRaf) { cancelAnimationFrame(state.kongiRaf); state.kongiRaf = 0; }
+    if (state.kongiPollTimer) { clearInterval(state.kongiPollTimer); state.kongiPollTimer = 0; }
+    hideKongiBubble();
+    if (el.kongiPet) el.kongiPet.classList.remove('is-walking', 'is-tap', 'is-grabbing');
+    if (el.kongiModal) { el.kongiModal.classList.remove('show'); el.kongiModal.setAttribute('aria-hidden', 'true'); }
+  }
+
+  function applyKongiVisibility() {
+    document.body.classList.toggle('kongi-visible-on', !!state.kongiVisible && !state.guestMode);
+    if (el.kongiPet && !state.kongiVisible) el.kongiPet.classList.remove('is-walking');
+    if (state.kongiVisible) { updateKongiBounds(); positionKongiPet(); }
+  }
+
+  function showKongiBubble(text, ms) {
+    if (!el.kongiBubble || !el.kongiPet) return;
+    el.kongiBubble.textContent = String(text || '').slice(0, 160);
+    el.kongiBubble.hidden = false;
+    positionKongiBubble();
+    if (state.kongiBubbleTimer) clearTimeout(state.kongiBubbleTimer);
+    state.kongiBubbleTimer = setTimeout(function () { hideKongiBubble(); }, ms || 4000);
+  }
+
+  function positionKongiBubble() {
+    if (!el.kongiBubble) return;
+    var b = state.kongiBounds;
+    if (!b) return;
+    el.kongiBubble.style.marginLeft = '0px';
+    var bw = el.kongiBubble.offsetWidth || 0;
+    var center = state.kongiX + b.petW / 2;
+    var left = center - bw / 2;
+    if (left < 6) left = 6;
+    if (left + bw > b.width - 6) left = Math.max(6, b.width - 6 - bw);
+    el.kongiBubble.style.marginLeft = Math.round(left - (center - bw / 2)) + 'px';
+  }
+
+  function hideKongiBubble() {
+    if (el.kongiBubble) el.kongiBubble.hidden = true;
+    if (state.kongiBubbleTimer) { clearTimeout(state.kongiBubbleTimer); state.kongiBubbleTimer = 0; }
+  }
+
+  function tapKongiAnim() {
+    if (!el.kongiPet) return;
+    el.kongiPet.classList.remove('is-tap');
+    void el.kongiPet.offsetWidth;
+    el.kongiPet.classList.add('is-tap');
+    setTimeout(function () { if (el.kongiPet) el.kongiPet.classList.remove('is-tap'); }, 700);
+  }
+
+  function playKongiSound(type) {
+    if (!state.kongiSound) return;
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      var now = ctx.currentTime;
+      var notes = type === 'sparkle' ? [880, 1174.66, 1567.98] : (type === 'chime' ? [1046.5, 1318.51] : [523.25, 783.99]);
+      notes.forEach(function (freq, i) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = type === 'boing' ? 'triangle' : 'sine';
+        var t0 = now + i * 0.09;
+        osc.frequency.setValueAtTime(freq, t0);
+        if (type === 'boing') osc.frequency.exponentialRampToValueAtTime(freq * 1.45, t0 + 0.14);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.14, t0 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.28);
+      });
+    } catch (e) {}
+  }
+
+  function speakKongiIfOn(text) {
+    if (!state.kongiTts || !text || !helperTts.synth) return;
+    try {
+      if (!helperTts.voice) loadTtsVoices();
+      helperTts.synth.cancel();
+      var u = new SpeechSynthesisUtterance(cleanTextForSpeech(text).slice(0, 120));
+      u.lang = 'ko-KR';
+      if (helperTts.voice) u.voice = helperTts.voice;
+      u.rate = 1.05;
+      u.pitch = 1.35;
+      u.volume = 1;
+      helperTts.synth.speak(u);
+    } catch (e) {}
+  }
+
+  function pickKongiTapLine() {
+    var k = state.kongi;
+    if (k && k.sick) return '콜록콜록… 🤒 나 좀 아파. 💊 약 줘!';
+    if (k && Number(k.hunger) < 30) return '배고파아… 🍚 밥 주세요!';
+    if (k && Number(k.thirst) < 30) return '목말라… 💧 물 주세요!';
+    if (k && Number(k.mood) < 30) return '심심해… 🧸 놀아 줘!';
+    var h = kongiKstHour();
+    var pool;
+    if (h >= 6 && h < 12) pool = KONGI_TIME_LINES.morning;
+    else if (h >= 12 && h < 17) pool = KONGI_TIME_LINES.day;
+    else if (h >= 17 && h < 21) pool = KONGI_TIME_LINES.evening;
+    else pool = KONGI_TIME_LINES.night;
+    if (Math.random() < 0.45) return KONGI_FRIEND_QUOTES[Math.floor(Math.random() * KONGI_FRIEND_QUOTES.length)];
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function tapKongi() {
+    tapKongiAnim();
+    var line = pickKongiTapLine();
+    var type = 'chime';
+    if (line.indexOf('배고파') !== -1 || line.indexOf('목말라') !== -1 || line.indexOf('아파') !== -1) type = 'boing';
+    playKongiSound(type);
+    showKongiBubble(line, 4000);
+    speakKongiIfOn(line);
+  }
+
+  function onKongiPointerDown(ev) {
+    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+    if (!state.kongiBounds) updateKongiBounds();
+    if (!state.kongiBounds) return;
+    kongiDrag = {
+      pointerId: ev.pointerId,
+      startX: ev.clientX, startY: ev.clientY,
+      origX: state.kongiX, origBottom: state.kongiBottom,
+      moved: false
+    };
+    state.kongiDragging = true;
+    try { el.kongiPet.setPointerCapture(ev.pointerId); } catch (e) {}
+    el.kongiPet.classList.add('is-grabbing');
+    el.kongiPet.classList.remove('is-walking');
+    ev.preventDefault();
+  }
+
+  function onKongiPointerMove(ev) {
+    if (!kongiDrag || ev.pointerId !== kongiDrag.pointerId) return;
+    var dx = ev.clientX - kongiDrag.startX;
+    var dy = ev.clientY - kongiDrag.startY;
+    if (!kongiDrag.moved) {
+      if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
+      kongiDrag.moved = true;
+    }
+    var b = state.kongiBounds;
+    if (!b) return;
+    state.kongiX = Math.max(b.minX, Math.min(b.maxX, kongiDrag.origX + dx));
+    state.kongiBottom = Math.max(b.minBottom, Math.min(b.maxBottom, kongiDrag.origBottom - dy));
+    positionKongiPet();
+    ev.preventDefault();
+  }
+
+  function onKongiPointerUp(ev) {
+    if (!kongiDrag || ev.pointerId !== kongiDrag.pointerId) return;
+    var moved = kongiDrag.moved;
+    kongiDrag = null;
+    state.kongiDragging = false;
+    try { el.kongiPet.releasePointerCapture(ev.pointerId); } catch (e) {}
+    el.kongiPet.classList.remove('is-grabbing');
+    if (moved) {
+      state.kongiDir = (state.kongiBounds && state.kongiX > state.kongiBounds.width / 2) ? -1 : 1;
+      positionKongiPet();
+      showKongiBubble('여기 좋다! 🫘', 2200);
+    } else {
+      tapKongi();
+    }
+  }
+
+  function onKongiPointerCancel(ev) {
+    if (!kongiDrag || ev.pointerId !== kongiDrag.pointerId) return;
+    kongiDrag = null;
+    state.kongiDragging = false;
+    if (el.kongiPet) el.kongiPet.classList.remove('is-grabbing');
+  }
+
+  /* ----- 돌봄 패널 ----- */
+  function populateKongiActorSelect() {
+    if (!el.kongiActorSelect) return;
+    var names = KONGI_NAMES.slice();
+    if (state.sender && names.indexOf(state.sender) === -1) names.push(state.sender);
+    if (state.kongiActor && names.indexOf(state.kongiActor) === -1) names.push(state.kongiActor);
+    var cur = state.kongiActor || state.sender || 'zz';
+    el.kongiActorSelect.textContent = '';
+    names.forEach(function (n) {
+      var o = document.createElement('option');
+      o.value = n;
+      o.textContent = n;
+      if (n === cur) o.selected = true;
+      el.kongiActorSelect.appendChild(o);
+    });
+  }
+
+  function kongiGaugeTone(kind, v) {
+    if (v < 25) return '#ef4444';
+    if (kind === 'hunger') return '#f59e0b';
+    if (kind === 'thirst') return '#38bdf8';
+    if (kind === 'health') return '#22c55e';
+    if (kind === 'mood') return '#f472b6';
+    if (kind === 'intel') return '#8b5cf6';
+    return '#22c55e';
+  }
+
+  // 50 이상이면 초록(#22c55e), 50 미만은 점수에 따라 회색(#9ca3af)에 가까워진다.
+  function kongiCareColor(score) {
+    var s = Math.max(0, Math.min(100, Number(score) || 0));
+    if (s >= 50) return '#22c55e';
+    var t = s / 50;
+    var c1 = [156, 163, 175];
+    var c2 = [34, 197, 94];
+    var r = Math.round(c1[0] + (c2[0] - c1[0]) * t);
+    var g = Math.round(c1[1] + (c2[1] - c1[1]) * t);
+    var b = Math.round(c1[2] + (c2[2] - c1[2]) * t);
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+
+  function kongiStatLine(k) {
+    if (!k) return '콩이를 불러오는 중...';
+    if (k.sick) return '아파요 🤒 약을 주면 금방 나아요!';
+    if (k.hunger < 20) return '배가 너무 고파요 🍚 밥을 주세요!';
+    if (k.thirst < 20) return '목이 너무 말라요 💧 물을 주세요!';
+    if (k.health < 50) return '건강이 좋지 않아요 💊';
+    if (k.mood < 30) return '심심해요 🧸 같이 놀아 주세요!';
+    if (k.hunger < 50) return '슬슬 배고파요 🍚';
+    if (k.thirst < 50) return '물 한 잔 땡겨요 💧';
+    if (k.level >= 10) return '성인이 된 콩이! 오늘도 반짝반짝 ✨';
+    if (k.level >= 7) return '청소년 콩이! 공부가 제일 재밌어 📚';
+    if (k.level >= 4) return '어린이 콩이! 호기심이 많아요 🌟';
+    return '아기 콩이! 잘 먹고 쑥쑥 자라요 🍼';
+  }
+
+  function renderKongiPanel() {
+    var k = state.kongi;
+    if (!el.kongiModal) return;
+    var has = !!k;
+    if (el.kongiLevelText) el.kongiLevelText.textContent = has ? ('Lv.' + k.level + ' ' + kongiStageName(k.level)) : '불러오는 중...';
+    if (el.kongiSickBadge) el.kongiSickBadge.hidden = !(k && k.sick);
+    if (el.kongiExpBar) el.kongiExpBar.style.width = (has ? Math.max(0, Math.min(100, Number(k.exp) || 0)) : 0) + '%';
+    if (el.kongiExpText) el.kongiExpText.textContent = has ? (k.exp + '/100') : '-';
+    if (el.kongiCoins) el.kongiCoins.textContent = has ? String(k.coins) : '-';
+    if (el.kongiStatusLine) el.kongiStatusLine.textContent = kongiStatLine(k);
+
+    if (el.kongiGauges) {
+      var sig = KONGI_GAUGE_DEFS.map(function (d) { return has ? String(k[d[0]]) : 'x'; }).join('|');
+      if (el.kongiGauges.getAttribute('data-sig') !== sig) {
+        el.kongiGauges.setAttribute('data-sig', sig);
+        el.kongiGauges.textContent = '';
+        KONGI_GAUGE_DEFS.forEach(function (d) {
+          var val = has ? Math.max(0, Math.min(100, Number(k[d[0]]) || 0)) : 0;
+          var row = document.createElement('div');
+          row.className = 'kongi-gauge';
+          row.setAttribute('data-kind', d[0]);
+          var lab = document.createElement('span'); lab.className = 'kongi-gauge-label'; lab.textContent = d[1];
+          var bar = document.createElement('div'); bar.className = 'kongi-bar';
+          var fill = document.createElement('div'); fill.className = 'kongi-bar-fill kongi-gauge-fill';
+          fill.style.width = val + '%';
+          fill.style.background = kongiGaugeTone(d[0], val);
+          bar.appendChild(fill);
+          var num = document.createElement('span'); num.className = 'kongi-gauge-val'; num.textContent = has ? String(val) : '-';
+          row.appendChild(lab); row.appendChild(bar); row.appendChild(num);
+          el.kongiGauges.appendChild(row);
+        });
+      }
+    }
+
+    if (el.kongiCareList) {
+      var care = (k && k.care) ? k.care : {};
+      el.kongiCareList.textContent = '';
+      KONGI_FRIEND_NAMES.forEach(function (name) {
+        var score = care[name] != null ? Math.max(0, Math.min(100, Number(care[name]) || 0)) : 0;
+        var row = document.createElement('div');
+        row.className = 'kongi-care-row' + (score < 50 ? ' is-low' : '');
+        row.setAttribute('data-name', name);
+        var nm = document.createElement('span'); nm.className = 'kongi-care-name'; nm.textContent = name;
+        var bar = document.createElement('div'); bar.className = 'kongi-bar';
+        var fill = document.createElement('div'); fill.className = 'kongi-bar-fill kongi-care-fill';
+        fill.style.width = score + '%';
+        fill.style.background = kongiCareColor(score);
+        bar.appendChild(fill);
+        var val = document.createElement('span'); val.className = 'kongi-care-val'; val.textContent = String(score);
+        row.appendChild(nm); row.appendChild(bar); row.appendChild(val);
+        el.kongiCareList.appendChild(row);
+      });
+    }
+
+    renderKongiMarket(k);
+    renderKongiWishlist(k);
+    renderKongiDiary(k);
+    updateKongiCostume(false);
+  }
+
+  function renderKongiMarket(k) {
+    if (!el.kongiMarketItems) return;
+    var cat = (k && Array.isArray(k.catalog) && k.catalog.length) ? k.catalog : KONGI_DEFAULT_CATALOG;
+    var coins = k ? Number(k.coins) || 0 : 0;
+    var sig = coins + '|' + cat.map(function (c) { return c.name + c.price; }).join(',');
+    if (el.kongiMarketItems.getAttribute('data-sig') === sig) { updateKongiMarketDisabled(); return; }
+    el.kongiMarketItems.setAttribute('data-sig', sig);
+    el.kongiMarketItems.textContent = '';
+    cat.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'kongi-market-item';
+      b.setAttribute('data-item', c.name);
+      b.setAttribute('data-price', String(c.price));
+      var t = document.createElement('span'); t.textContent = (c.emoji || '🎁') + ' ' + c.name;
+      var p = document.createElement('span'); p.className = 'price'; p.textContent = c.price + '코인';
+      b.appendChild(t); b.appendChild(p);
+      el.kongiMarketItems.appendChild(b);
+    });
+    updateKongiMarketDisabled();
+  }
+
+  function updateKongiMarketDisabled() {
+    if (!el.kongiMarketItems) return;
+    var coins = state.kongi ? Number(state.kongi.coins) || 0 : 0;
+    var btns = el.kongiMarketItems.querySelectorAll('.kongi-market-item');
+    for (var i = 0; i < btns.length; i++) {
+      var price = Number(btns[i].getAttribute('data-price')) || 0;
+      btns[i].disabled = !!state.kongiCareBusy || !state.kongi || coins < price;
+    }
+  }
+
+  function renderKongiWishlist(k) {
+    if (!el.kongiWishlist) return;
+    el.kongiWishlist.textContent = '';
+    var list = (k && Array.isArray(k.wishlist)) ? k.wishlist : [];
+    if (!list.length) {
+      var e = document.createElement('span'); e.className = 'kongi-wish-empty'; e.textContent = '아직 담은 게 없어요';
+      el.kongiWishlist.appendChild(e);
+      return;
+    }
+    list.slice().reverse().forEach(function (w) {
+      var chip = document.createElement('span');
+      chip.className = 'kongi-wish';
+      chip.textContent = '🎁 ' + (w && w.name ? w.name : '?') + (w && w.price ? (' (' + w.price + ')') : '');
+      el.kongiWishlist.appendChild(chip);
+    });
+  }
+
+  function renderKongiDiary(k) {
+    if (!el.kongiDiary) return;
+    el.kongiDiary.textContent = '';
+    var list = (k && Array.isArray(k.diary)) ? k.diary : [];
+    if (!list.length) {
+      var li0 = document.createElement('li');
+      li0.className = 'kongi-diary-empty';
+      li0.textContent = '아직 성장 일지가 없어요. 콩이를 돌봐 주세요!';
+      el.kongiDiary.appendChild(li0);
+      return;
+    }
+    list.slice().reverse().forEach(function (e) {
+      var li = document.createElement('li');
+      var t = document.createElement('span'); t.className = 'kongi-diary-time';
+      var d = parseTs(e && e.ts);
+      t.textContent = d ? formatKstTime(d) : '';
+      var tx = document.createElement('span'); tx.className = 'kongi-diary-text';
+      tx.textContent = (e && e.text) ? e.text : '';
+      li.appendChild(t); li.appendChild(tx);
+      el.kongiDiary.appendChild(li);
+    });
+  }
+
+  function setKongiCareBusy(busy) {
+    if (el.kongiCareGrid) {
+      var btns = el.kongiCareGrid.querySelectorAll('.kongi-care-btn');
+      for (var i = 0; i < btns.length; i++) btns[i].disabled = !!busy;
+    }
+    updateKongiMarketDisabled();
+  }
+
+  function kongiCareBubble(kind) {
+    if (kind === 'feed') return '냠냠! 🍚 맛있어!';
+    if (kind === 'water') return '꿀꺽꿀꺽! 💧 시원해!';
+    if (kind === 'medicine') return '음… 💊 금방 나을 것 같아!';
+    if (kind === 'play') return '신난다! 🧸 더 놀자!';
+    if (kind === 'study') return '공부 완료! 📚 30코인 벌었다!';
+    if (kind === 'shop_wish') return '우와, 담았다! 🛒 고마워!';
+    return '히히 🫘';
+  }
+
+  function doKongiCare(kind, item) {
+    if (state.guestMode || !state.roomKey || state.kongiCareBusy) return;
+    state.kongiCareBusy = true;
+    setKongiCareBusy(true);
+    if (el.kongiFeedback) { el.kongiFeedback.classList.remove('is-error'); el.kongiFeedback.textContent = '콩이에게 전하는 중...'; }
+    var actor = state.kongiActor || state.sender || 'zz';
+    var payload = { action: 'pet_care', kind: kind, actor: actor };
+    if (kind === 'shop_wish') payload.item = item || '';
+    kongiPost(payload)
+      .then(function (data) {
+        if (!data || data.ok !== true) {
+          if (data && data.error === 'unauthorized') { handleUnauthorized(); return; }
+          if (data && data.error === 'not_enough_coins') {
+            if (el.kongiFeedback) { el.kongiFeedback.classList.add('is-error'); el.kongiFeedback.textContent = '용돈 코인이 부족해요 🪙 공부해서 30코인을 벌어 보세요!'; }
+            return;
+          }
+          throw new Error((data && data.error) || 'pet_care_failed');
+        }
+        var res = data.result || {};
+        applyKongiState(data.kongi);
+        state.kongiHappyUntil = Date.now() + 9000;
+        updateKongiCostume(true);
+        playKongiSound(kind === 'study' ? 'sparkle' : (kind === 'medicine' ? 'chime' : 'boing'));
+        var msg = res.text || '콩이를 돌봤어요!';
+        if (res.leveledUp) msg += ' 🎉 레벨 업! ' + (data.kongi ? data.kongi.levelText : '');
+        if (el.kongiFeedback) { el.kongiFeedback.classList.remove('is-error'); el.kongiFeedback.textContent = msg; }
+        showKongiBubble(kongiCareBubble(kind), 4200);
+        tapKongiAnim();
+        speakKongiIfOn(kongiCareBubble(kind));
+        if (res.leveledUp) showToast('🎉 콩이가 ' + (data.kongi ? data.kongi.levelText : '') + '(으)로 성장했어요!');
+      })
+      .catch(function (err) {
+        if (err && err.message === 'unauthorized') return;
+        if (el.kongiFeedback) { el.kongiFeedback.classList.add('is-error'); el.kongiFeedback.textContent = '콩이에게 전하지 못했어요. 잠시 후 다시 시도해 주세요.'; }
+      })
+      .finally(function () {
+        state.kongiCareBusy = false;
+        setKongiCareBusy(false);
+      });
+  }
+
+  function sendKongiChat(ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    if (state.guestMode || !state.roomKey || state.kongiChatBusy) return;
+    var text = el.kongiChatInput ? el.kongiChatInput.value.trim() : '';
+    if (!text) { if (el.kongiChatInput) el.kongiChatInput.focus(); return; }
+    state.kongiChatBusy = true;
+    if (el.kongiChatSend) { el.kongiChatSend.disabled = true; el.kongiChatSend.textContent = '...'; }
+    if (el.kongiReply) el.kongiReply.hidden = true;
+    var sender = state.kongiActor || state.sender || 'zz';
+    kongiPost({ action: 'pet_chat', text: text, sender: sender })
+      .then(function (data) {
+        if (!data || data.ok !== true) {
+          if (data && data.error === 'unauthorized') { handleUnauthorized(); return; }
+          throw new Error((data && data.error) || 'pet_chat_failed');
+        }
+        if (data.kongi) applyKongiState(data.kongi);
+        var reply = data.reply || '히히 🫘';
+        if (el.kongiReplyText) el.kongiReplyText.textContent = reply;
+        if (el.kongiReply) el.kongiReply.hidden = false;
+        if (el.kongiChatInput) el.kongiChatInput.value = '';
+        showKongiBubble(reply, 5200);
+        playKongiSound('chime');
+        speakKongiIfOn(reply);
+        tapKongiAnim();
+        state.kongiHappyUntil = Date.now() + 6500;
+        updateKongiCostume(true);
+      })
+      .catch(function (err) {
+        if (err && err.message === 'unauthorized') return;
+        if (el.kongiReplyText) el.kongiReplyText.textContent = '앗, 지금은 대답을 못 했어. 잠시 뒤 다시 말 걸어 줘!';
+        if (el.kongiReply) el.kongiReply.hidden = false;
+      })
+      .finally(function () {
+        state.kongiChatBusy = false;
+        if (el.kongiChatSend) { el.kongiChatSend.disabled = false; el.kongiChatSend.textContent = '말걸기'; }
+      });
+  }
+
+  function openKongiModal() {
+    if ((!state.roomKey && !state.guestSession) || state.guestMode) return;
+    if (!el.kongiModal) return;
+    if (!state.kongiActor) state.kongiActor = (state.sender && KONGI_NAMES.indexOf(state.sender) !== -1) ? state.sender : 'zz';
+    populateKongiActorSelect();
+    el.kongiModal.classList.add('show');
+    el.kongiModal.setAttribute('aria-hidden', 'false');
+    renderKongiPanel();
+    refreshKongi(true);
+    setTimeout(function () { if (el.kongiModalClose) el.kongiModalClose.focus(); }, 40);
+  }
+
+  function closeKongiModal() {
+    if (!el.kongiModal) return;
+    el.kongiModal.classList.remove('show');
+    el.kongiModal.setAttribute('aria-hidden', 'true');
+  }
+
   /* ---------- 초기화 ---------- */
   // 🌙 다크 모드 · ❄️ 계절 효과 설정은 구경 전용 링크에서도 똑같이 적용된다.
   loadThemePref();
   loadSeasonPref();
   loadGreetingPref();
   loadVoicePref();
+  loadKongiPrefs();
   loadProjects();
   initTts();
   renderProjectLinks();
