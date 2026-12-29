@@ -9726,7 +9726,8 @@
       b.classList.toggle('is-locked', locked);
       b.classList.toggle('is-market-lock', locked && kind === 'shop_wish');
       if (locked) b.classList.remove('is-active');
-      b.setAttribute('aria-disabled', locked ? 'true' : (state.kongiCareBusy ? 'true' : 'false'));
+      b.setAttribute('data-locked', locked ? 'true' : 'false');
+      // 잠긴 버튼도 눌러서 해금 안내를 볼 수 있도록 disabled/aria-disabled로 막지 않는다
       b.disabled = !locked && !!state.kongiCareBusy;
     }
   }
@@ -9922,7 +9923,6 @@
       for (var i = 0; i < btns.length; i++) {
         // 잠긴 버튼은 눌러서 안내를 볼 수 있게 disabled로 막지 않는다
         btns[i].disabled = !btns[i].classList.contains('is-locked') && !!busy;
-        btns[i].setAttribute('aria-disabled', btns[i].disabled ? 'true' : 'false');
       }
     }
     updateKongiMarketDisabled();
