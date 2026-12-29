@@ -2841,11 +2841,12 @@
   body.guest-mode #kongiLayer { display: none !important; }
 
   .kongi-pet {
+    --kongi-h: 58px;   /* 🌱 단계별 콩이 크기(이미지 높이): 아기 58 · 어린이 68 · 청소년 80 · 성인 92 */
     position: absolute;
     left: 0;
     bottom: 70px;
     width: 64px;
-    height: 100px;
+    height: calc(var(--kongi-h) + 8px);
     pointer-events: auto;
     cursor: grab;
     touch-action: none;
@@ -2854,6 +2855,9 @@
     -webkit-tap-highlight-color: transparent;
     outline: none;
   }
+  .kongi-pet[data-stage="child"] { --kongi-h: 68px; }
+  .kongi-pet[data-stage="teen"] { --kongi-h: 80px; }
+  .kongi-pet[data-stage="adult"] { --kongi-h: 92px; }
   .kongi-pet.is-grabbing { cursor: grabbing; }
   .kongi-pet:focus-visible .kongi-body { outline: 2px solid #f59e0b; outline-offset: 2px; border-radius: 14px; }
   .kongi-body {
@@ -2883,7 +2887,7 @@
     position: absolute;
     left: 50%;
     bottom: 8px;
-    height: 94px;
+    height: var(--kongi-h);
     width: auto;
     max-width: none;
     transform: translateX(-50%);
@@ -2895,7 +2899,7 @@
     position: absolute;
     left: 50%;
     bottom: 0;
-    width: 44px;
+    width: calc(var(--kongi-h) * .47);
     height: 10px;
     border-radius: 50%;
     background: radial-gradient(ellipse at center, rgba(15,23,42,.34) 0%, rgba(15,23,42,.16) 55%, rgba(15,23,42,0) 76%);
@@ -2989,6 +2993,7 @@
   .kongi-sick-badge { padding: 1px 7px; border-radius: 999px; background: #fee2e2; border: 1px solid #fca5a5; color: #b91c1c; font-size: 10.5px; font-weight: 800; }
   .kongi-sick-badge[hidden] { display: none; }
   .kongi-exp-row { display: flex; align-items: center; gap: 5px; margin-top: 7px; font-size: 10.5px; font-weight: 700; color: #92400e; }
+  .kongi-exp-row .kongi-exp-text { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .kongi-bar { flex: 1; min-width: 0; height: 8px; border-radius: 999px; background: rgba(120,53,15,.14); overflow: hidden; }
   .kongi-bar-fill { height: 100%; width: 0%; border-radius: 999px; transition: width .35s ease; }
   .kongi-exp-fill { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
@@ -2996,11 +3001,25 @@
   .kongi-coins b { font-size: 14px; color: #b45309; }
   .kongi-status-line { margin: 5px 0 0; font-size: 11.5px; line-height: 1.4; color: #78350f; word-break: keep-all; }
   .kongi-section-title { margin: 12px 2px 6px; font-size: 12.5px; font-weight: 900; color: #374151; }
-  .kongi-gauges { display: flex; flex-direction: column; gap: 6px; }
-  .kongi-gauge { display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 800; color: #374151; }
-  .kongi-gauge-label { flex: none; width: 64px; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
-  .kongi-gauge .kongi-bar { height: 10px; background: #e5e7eb; }
-  .kongi-gauge-val { flex: none; width: 30px; text-align: right; font-variant-numeric: tabular-nums; color: #4b5563; }
+  .kongi-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 2px 6px; }
+  .kongi-section-head .kongi-section-title { margin: 0; }
+  .kongi-unlock-hint {
+    padding: 2px 8px; border: 1px solid #fde68a; border-radius: 999px; background: #fef3c7;
+    font-size: 10px; font-weight: 800; color: #92400e; white-space: nowrap;
+  }
+  .kongi-unlock-hint[hidden] { display: none; }
+  /* 상태 게이지 카드 (배부름·수분·건강·기분·지능) */
+  .kongi-gauges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .kongi-gauge {
+    display: flex; flex-direction: column; gap: 5px; padding: 7px 9px 8px;
+    border: 1px solid #fde68a; border-radius: 11px; background: #fffdf5;
+    font-size: 11.5px; font-weight: 800; color: #374151;
+  }
+  .kongi-gauge:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .kongi-gauge-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .kongi-gauge-label { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+  .kongi-gauge .kongi-bar { height: 8px; background: #e5e7eb; }
+  .kongi-gauge-val { flex: none; font-variant-numeric: tabular-nums; color: #4b5563; }
   .kongi-care-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .kongi-care-btn {
     height: 42px; border: 1px solid #fcd34d; border-radius: 11px; background: #fef3c7;
@@ -3010,6 +3029,13 @@
   .kongi-care-btn:active { background: #fde68a; }
   .kongi-care-btn:disabled { opacity: .55; cursor: default; }
   .kongi-care-btn.is-active { border-color: #d97706; background: #fde68a; }
+  .kongi-care-btn.is-locked {
+    border-style: dashed; border-color: #cbd5e1; background: #f1f5f9; color: #64748b; font-size: 12px;
+  }
+  .kongi-care-btn.is-locked:active { background: #e2e8f0; }
+  .kongi-care-btn.is-locked.is-market-lock { font-size: 11px; }
+  .kongi-care-btn.is-shake { animation: kongiLockShake .34s ease; }
+  @keyframes kongiLockShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
   .kongi-feedback { min-height: 15px; margin: 6px 2px 0; font-size: 11.5px; font-weight: 700; color: #92400e; line-height: 1.4; word-break: keep-all; }
   .kongi-feedback.is-error { color: #b91c1c; }
   .kongi-market { margin-top: 6px; padding: 10px; border: 1px solid #fcd34d; border-radius: 12px; background: #fffbeb; }
@@ -3033,6 +3059,7 @@
   }
   .kongi-custom-add { flex: none; height: 34px; padding: 0 11px; border: 0; border-radius: 9px; background: #d97706; color: #ffffff; font-size: 12px; font-weight: 800; }
   .kongi-wishlist-wrap { margin-top: 7px; display: flex; align-items: flex-start; gap: 6px; }
+  .kongi-wishlist-wrap.is-standalone { margin-top: 8px; padding: 7px 9px; border: 1px solid #fde68a; border-radius: 11px; background: #fffbeb; }
   .kongi-wishlist-title { flex: none; font-size: 11px; font-weight: 800; color: #92400e; padding-top: 3px; }
   .kongi-wishlist { display: flex; flex-wrap: wrap; gap: 4px; min-height: 20px; }
   .kongi-wish { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; background: #fef3c7; border: 1px solid #fcd34d; font-size: 10.5px; font-weight: 700; color: #78350f; }
@@ -3074,7 +3101,8 @@
   body.dark-mode .kongi-coins b { color: #fbbf24; }
   body.dark-mode .kongi-status-line { color: #fde68a; }
   body.dark-mode .kongi-section-title { color: #cbd5e1; }
-  body.dark-mode .kongi-gauge { color: #cbd5e1; }
+  body.dark-mode .kongi-unlock-hint { background: #422006; border-color: #a16207; color: #fde68a; }
+  body.dark-mode .kongi-gauge { background: #1e293b; border-color: #a16207; color: #cbd5e1; }
   body.dark-mode .kongi-gauge .kongi-bar, body.dark-mode .kongi-care-row .kongi-bar { background: #334155; }
   body.dark-mode .kongi-gauge-val, body.dark-mode .kongi-care-val { color: #94a3b8; }
   body.dark-mode .kongi-care-row { color: #cbd5e1; }
@@ -3082,6 +3110,9 @@
   body.dark-mode .kongi-care-btn { background: #422006; border-color: #a16207; color: #fde68a; }
   body.dark-mode .kongi-care-btn:active { background: #78350f; }
   body.dark-mode .kongi-care-btn.is-active { background: #78350f; border-color: #f59e0b; }
+  body.dark-mode .kongi-care-btn.is-locked { background: #1e293b; border-color: #475569; color: #94a3b8; }
+  body.dark-mode .kongi-care-btn.is-locked:active { background: #334155; }
+  body.dark-mode .kongi-wishlist-wrap.is-standalone { background: #1f2937; border-color: #a16207; }
   body.dark-mode .kongi-feedback { color: #fcd34d; }
   body.dark-mode .kongi-feedback.is-error { color: #fca5a5; }
   body.dark-mode .kongi-market { background: #1f2937; border-color: #a16207; }
@@ -3104,9 +3135,11 @@
   @media (max-width: 480px) {
     .kongi-modal { padding: 12px 12px 14px; border-radius: 16px; }
     .kongi-care-btn { height: 40px; font-size: 12.5px; }
+    .kongi-care-btn.is-locked { font-size: 11.5px; }
+    .kongi-care-btn.is-locked.is-market-lock { font-size: 10.5px; }
     .kongi-hero-img-wrap { width: 68px; height: 96px; }
     .kongi-hero-img { max-height: 92px; }
-    .kongi-gauge-label { width: 60px; }
+    .kongi-gauge-label { font-size: 11px; }
     .kongi-care-name { width: 60px; }
   }
 </style>
@@ -3245,7 +3278,7 @@
 
         <!-- 🫘 화면 위를 돌아다니는 콩이 (드래그 이동 · 크기 1.35배 · 터치 반응) -->
         <div id="kongiLayer" class="kongi-layer">
-          <div id="kongiPet" class="kongi-pet" role="button" tabindex="0" aria-label="콩이 만지기 (터치하면 반응해요. 꾹 잡고 옮길 수도 있어요)">
+          <div id="kongiPet" class="kongi-pet" data-stage="baby" role="button" tabindex="0" aria-label="콩이 만지기 (터치하면 반응해요. 꾹 잡고 옮길 수도 있어요)">
             <div id="kongiBubble" class="kongi-bubble" hidden></div>
             <div id="kongiBody" class="kongi-body">
               <img id="kongiImg" class="kongi-img" alt="" draggable="false" src="assets/kongi/kongi-day.png">
@@ -3562,7 +3595,7 @@
       </div>
       <div class="kongi-hero-info">
         <div class="kongi-hero-name"><span id="kongiLevelText">불러오는 중...</span><span id="kongiSickBadge" class="kongi-sick-badge" hidden>🤒 아파요</span></div>
-        <div class="kongi-exp-row"><span>경험치</span><div class="kongi-bar"><div id="kongiExpBar" class="kongi-bar-fill kongi-exp-fill"></div></div><span id="kongiExpText">0/100</span></div>
+        <div class="kongi-exp-row"><span>경험치</span><div class="kongi-bar"><div id="kongiExpBar" class="kongi-bar-fill kongi-exp-fill"></div></div><span id="kongiExpText" class="kongi-exp-text">0 / 100 XP</span></div>
         <div class="kongi-coins">🪙 용돈 <b id="kongiCoins">100</b> 코인</div>
         <p class="kongi-status-line" id="kongiStatusLine">콩이를 불러오는 중...</p>
       </div>
@@ -3571,12 +3604,15 @@
     <div class="kongi-section-title">상태</div>
     <div id="kongiGauges" class="kongi-gauges"></div>
 
-    <div class="kongi-section-title">돌봄</div>
+    <div class="kongi-section-head">
+      <div class="kongi-section-title">돌봄</div>
+      <span id="kongiUnlockHint" class="kongi-unlock-hint" hidden></span>
+    </div>
     <div id="kongiCareGrid" class="kongi-care-grid" role="group" aria-label="콩이 돌봄 버튼">
       <button type="button" class="kongi-care-btn" data-kind="feed">🍚 밥</button>
       <button type="button" class="kongi-care-btn" data-kind="water">💧 물</button>
       <button type="button" class="kongi-care-btn" data-kind="medicine">💊 약</button>
-      <button type="button" class="kongi-care-btn" data-kind="play">🧸 놀기</button>
+      <button type="button" class="kongi-care-btn" data-kind="play">🧸 장난감</button>
       <button type="button" class="kongi-care-btn" data-kind="study">📚 공부</button>
       <button type="button" class="kongi-care-btn" data-kind="shop_wish" id="kongiMarketBtn">🛒 마켓</button>
     </div>
@@ -3592,10 +3628,10 @@
         <input type="text" id="kongiCustomItem" maxlength="30" placeholder="직접 적기 (예: 딸기 우유)" autocomplete="off" aria-label="사고 싶은 아이템 직접 적기">
         <button type="button" id="kongiCustomAddBtn" class="kongi-custom-add">담기</button>
       </div>
-      <div class="kongi-wishlist-wrap">
-        <span class="kongi-wishlist-title">🛍️ 담은 것</span>
-        <div id="kongiWishlist" class="kongi-wishlist"></div>
-      </div>
+    </div>
+    <div class="kongi-wishlist-wrap is-standalone">
+      <span class="kongi-wishlist-title">🛍️ 담은 것</span>
+      <div id="kongiWishlist" class="kongi-wishlist"></div>
     </div>
 
     <div class="kongi-section-title">친구별 돌봄 게이지</div>
@@ -3991,6 +4027,7 @@
     kongiSickBadge: document.getElementById('kongiSickBadge'),
     kongiExpBar: document.getElementById('kongiExpBar'),
     kongiExpText: document.getElementById('kongiExpText'),
+    kongiUnlockHint: document.getElementById('kongiUnlockHint'),
     kongiCoins: document.getElementById('kongiCoins'),
     kongiStatusLine: document.getElementById('kongiStatusLine'),
     kongiGauges: document.getElementById('kongiGauges'),
@@ -7951,6 +7988,11 @@
       var btn = (ev.target && ev.target.closest) ? ev.target.closest('.kongi-care-btn') : null;
       if (!btn) return;
       var kind = btn.getAttribute('data-kind');
+      // 🔒 레벨 미달 기능: 눌렀을 때 잠금 안내를 보여 준다 (밥·물·약은 Lv.1부터)
+      if (btn.classList.contains('is-locked') || kongiIsLocked(kind, state.kongi)) {
+        showKongiLockHint(kind);
+        return;
+      }
       if (kind === 'shop_wish') {
         state.kongiMarketOpen = !state.kongiMarketOpen;
         if (el.kongiMarket) el.kongiMarket.hidden = !state.kongiMarketOpen;
@@ -9156,6 +9198,21 @@
     { name: '파자마 세트', price: 40, emoji: '🌙' },
     { name: '반짝 왕관', price: 50, emoji: '👑' }
   ];
+  // 🌱 단계 성장 시스템(v15): 레벨업 필요 경험치 = lv*100, 레벨별 기능 해금
+  // Lv.1~3 아기 · Lv.4~6 어린이 · Lv.7~9 청소년 · Lv.10 성인
+  var KONGI_UNLOCK_LEVEL = { feed: 1, water: 1, medicine: 1, play: 4, study: 4, shop_wish: 10 };
+  var KONGI_CARE_LABELS = {
+    feed: '🍚 밥', water: '💧 물', medicine: '💊 약',
+    play: '🧸 장난감', study: '📚 공부', shop_wish: '🛒 마켓'
+  };
+  var KONGI_LOCK_LABEL = { play: '🔒 Lv.4', study: '🔒 Lv.4', shop_wish: '🔒 Lv.10 성인' };
+  var KONGI_UNLOCK_HINT_TEXT = {
+    play: '🔒 Lv.4 어린이가 되면 🧸 장난감·📚 공부를 할 수 있어요!',
+    study: '🔒 Lv.4 어린이가 되면 🧸 장난감·📚 공부를 할 수 있어요!',
+    shop_wish: '🔒 Lv.10 성인이 되면 🛒 마켓에서 용돈으로 위시리스트에 담을 수 있어요!'
+  };
+  // 화면 위 3D 콩이 이미지 높이(px): 아기 58 · 어린이 68 · 청소년 80 · 성인 92
+  var KONGI_STAGE_SIZE = { baby: 58, child: 68, teen: 80, adult: 92 };
 
   function loadKongiPrefs() {
     try {
@@ -9189,6 +9246,28 @@
     if (lv >= 7) return '청소년';
     if (lv >= 4) return '어린이';
     return '아기';
+  }
+
+  // 단계별 CSS 크기 키 (data-stage): baby · child(어린이) · teen(청소년) · adult(성인)
+  function kongiStageKey(level) {
+    var lv = Math.max(1, Math.min(10, Number(level) || 1));
+    if (lv >= 10) return 'adult';
+    if (lv >= 7) return 'teen';
+    if (lv >= 4) return 'child';
+    return 'baby';
+  }
+
+  // 다음 레벨까지 필요한 경험치 (lv * 100)
+  function kongiNeedXp(level) {
+    return Math.max(1, Math.min(10, Number(level) || 1)) * 100;
+  }
+
+  function applyKongiStageSize(level) {
+    if (!el.kongiPet) return false;
+    var key = kongiStageKey(level);
+    if (el.kongiPet.getAttribute('data-stage') === key) return false;
+    el.kongiPet.setAttribute('data-stage', key);
+    return true;
   }
 
   function pickKongiCostume() {
@@ -9241,7 +9320,8 @@
     if (!kongi) return;
     state.kongi = kongi;
     state.kongiLoaded = true;
-    if (!state.kongiBounds) updateKongiBounds();
+    var stageChanged = applyKongiStageSize(kongi.level);
+    if (!state.kongiBounds || stageChanged) updateKongiBounds();
     updateKongiCostume(false);
     renderKongiPanel();
   }
@@ -9257,8 +9337,11 @@
     if (!el.kongiLayer) return;
     var layerRect = el.kongiLayer.getBoundingClientRect();
     if (!layerRect.width || !layerRect.height) return;
+    // 🌱 성장 단계에 따른 콩이 크기(이미지 높이 + 박스 바닥 여백 8px)
+    var stageKey = (el.kongiPet && el.kongiPet.getAttribute('data-stage')) || 'baby';
+    var stagePx = KONGI_STAGE_SIZE[stageKey] || KONGI_STAGE_SIZE.baby;
     var petW = 64;
-    var petH = 100;
+    var petH = stagePx + KONGI_FOOT_INSET;
     // 기본 바닥선: 입력창(.compose) 윗선에 콩이 발이 딱 붙는 위치
     var walkBottom = 24;
     if (el.compose) {
@@ -9357,6 +9440,7 @@
     populateKongiActorSelect();
     setTimeout(function () {
       if (!state.kongiActive) return;
+      if (state.kongi) applyKongiStageSize(state.kongi.level);
       state.kongiBounds = null;
       updateKongiBounds();
       updateKongiCostume(true);
@@ -9617,19 +9701,80 @@
     return '아기 콩이! 잘 먹고 쑥쑥 자라요 🍼';
   }
 
+  function kongiIsLocked(kind, k) {
+    var need = KONGI_UNLOCK_LEVEL[kind] || 1;
+    if (!k) return need > 1;
+    return (Number(k.level) || 1) < need;
+  }
+
+  function kongiExpNeed(k) {
+    if (!k) return 100;
+    var need = Number(k.needXp);
+    if (!(need > 0)) need = kongiNeedXp(k.level);
+    return need;
+  }
+
+  function updateKongiCareButtons(k) {
+    if (!el.kongiCareGrid) return;
+    var btns = el.kongiCareGrid.querySelectorAll('.kongi-care-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      var kind = b.getAttribute('data-kind');
+      var locked = kongiIsLocked(kind, k);
+      var label = KONGI_CARE_LABELS[kind] || b.textContent;
+      b.textContent = locked ? (KONGI_LOCK_LABEL[kind] || ('🔒 Lv.' + (KONGI_UNLOCK_LEVEL[kind] || 1))) : label;
+      b.classList.toggle('is-locked', locked);
+      b.classList.toggle('is-market-lock', locked && kind === 'shop_wish');
+      if (locked) b.classList.remove('is-active');
+      b.setAttribute('aria-disabled', locked ? 'true' : (state.kongiCareBusy ? 'true' : 'false'));
+      b.disabled = !locked && !!state.kongiCareBusy;
+    }
+  }
+
+  function showKongiLockHint(kind) {
+    var k = state.kongi;
+    var lv = k ? Math.max(1, Math.min(10, Number(k.level) || 1)) : 1;
+    var need = KONGI_UNLOCK_LEVEL[kind] || 1;
+    var msg = KONGI_UNLOCK_HINT_TEXT[kind] || ('🔒 Lv.' + need + '부터 사용할 수 있어요!');
+    if (k) msg += ' (지금 Lv.' + lv + ' ' + kongiStageName(lv) + ')';
+    if (el.kongiFeedback) {
+      el.kongiFeedback.classList.remove('is-error');
+      el.kongiFeedback.textContent = msg;
+    }
+    showKongiBubble('🔒 Lv.' + need + '부터 할 수 있어!', 2600);
+    playKongiSound('boing');
+    if (el.kongiCareGrid) {
+      var btn = el.kongiCareGrid.querySelector('.kongi-care-btn[data-kind="' + kind + '"]');
+      if (btn) {
+        btn.classList.remove('is-shake');
+        void btn.offsetWidth;
+        btn.classList.add('is-shake');
+        setTimeout(function () { btn.classList.remove('is-shake'); }, 360);
+      }
+    }
+  }
+
   function renderKongiPanel() {
     var k = state.kongi;
     if (!el.kongiModal) return;
     var has = !!k;
-    if (el.kongiLevelText) el.kongiLevelText.textContent = has ? ('Lv.' + k.level + ' ' + kongiStageName(k.level)) : '불러오는 중...';
+    var lv = has ? Math.max(1, Math.min(10, Number(k.level) || 1)) : 1;
+    var stage = has ? kongiStageName(lv) : '';
+    if (el.kongiLevelText) el.kongiLevelText.textContent = has ? ('콩이 Lv.' + lv + ' (' + stage + ')') : '불러오는 중...';
     if (el.kongiSickBadge) el.kongiSickBadge.hidden = !(k && k.sick);
-    if (el.kongiExpBar) el.kongiExpBar.style.width = (has ? Math.max(0, Math.min(100, Number(k.exp) || 0)) : 0) + '%';
-    if (el.kongiExpText) el.kongiExpText.textContent = has ? (k.exp + '/100') : '-';
+    var need = kongiExpNeed(k);
+    var exp = has ? Math.max(0, Math.min(need, Number(k.exp) || 0)) : 0;
+    var expPct = has ? (lv >= 10 ? 100 : Math.round(exp / need * 1000) / 10) : 0;
+    if (el.kongiExpBar) el.kongiExpBar.style.width = expPct + '%';
+    if (el.kongiExpText) el.kongiExpText.textContent = !has ? '-' : (lv >= 10 ? 'MAX ✨' : (exp + ' / ' + need + ' XP'));
     if (el.kongiCoins) el.kongiCoins.textContent = has ? String(k.coins) : '-';
     if (el.kongiStatusLine) el.kongiStatusLine.textContent = kongiStatLine(k);
 
     if (el.kongiGauges) {
-      var sig = KONGI_GAUGE_DEFS.map(function (d) { return has ? String(k[d[0]]) : 'x'; }).join('|');
+      var sig = KONGI_GAUGE_DEFS.map(function (d) {
+        var v = has ? Math.max(0, Math.min(100, Number(k[d[0]]) || 0)) : 0;
+        return has ? (v + ':' + kongiGaugeTone(d[0], v)) : 'x';
+      }).join('|');
       if (el.kongiGauges.getAttribute('data-sig') !== sig) {
         el.kongiGauges.setAttribute('data-sig', sig);
         el.kongiGauges.textContent = '';
@@ -9638,17 +9783,38 @@
           var row = document.createElement('div');
           row.className = 'kongi-gauge';
           row.setAttribute('data-kind', d[0]);
+          var head = document.createElement('div'); head.className = 'kongi-gauge-head';
           var lab = document.createElement('span'); lab.className = 'kongi-gauge-label'; lab.textContent = d[1];
+          var num = document.createElement('span'); num.className = 'kongi-gauge-val'; num.textContent = has ? String(val) : '-';
+          head.appendChild(lab); head.appendChild(num);
           var bar = document.createElement('div'); bar.className = 'kongi-bar';
           var fill = document.createElement('div'); fill.className = 'kongi-bar-fill kongi-gauge-fill';
           fill.style.width = val + '%';
           fill.style.background = kongiGaugeTone(d[0], val);
           bar.appendChild(fill);
-          var num = document.createElement('span'); num.className = 'kongi-gauge-val'; num.textContent = has ? String(val) : '-';
-          row.appendChild(lab); row.appendChild(bar); row.appendChild(num);
+          row.appendChild(head); row.appendChild(bar);
           el.kongiGauges.appendChild(row);
         });
       }
+    }
+
+    // 🔒 성인이 되기 전에는 마켓을 닫아 둔다 (이미 담은 위시리스트는 아래에 그대로 보인다)
+    if (!has || lv < KONGI_UNLOCK_LEVEL.shop_wish) {
+      if (state.kongiMarketOpen) {
+        state.kongiMarketOpen = false;
+        if (el.kongiMarket) el.kongiMarket.hidden = true;
+      }
+    }
+    updateKongiCareButtons(k);
+    if (el.kongiUnlockHint) {
+      var hint = '';
+      if (has) {
+        if (lv < 4) hint = '다음 해금 Lv.4 · 🧸 장난감 📚 공부';
+        else if (lv < 10) hint = '다음 해금 Lv.10 · 🛒 마켓';
+        else hint = '모든 기능 해금 ✨';
+      }
+      el.kongiUnlockHint.textContent = hint;
+      el.kongiUnlockHint.hidden = !hint;
     }
 
     if (el.kongiCareList) {
@@ -9701,11 +9867,12 @@
 
   function updateKongiMarketDisabled() {
     if (!el.kongiMarketItems) return;
+    var unlocked = !kongiIsLocked('shop_wish', state.kongi);
     var coins = state.kongi ? Number(state.kongi.coins) || 0 : 0;
     var btns = el.kongiMarketItems.querySelectorAll('.kongi-market-item');
     for (var i = 0; i < btns.length; i++) {
       var price = Number(btns[i].getAttribute('data-price')) || 0;
-      btns[i].disabled = !!state.kongiCareBusy || !state.kongi || coins < price;
+      btns[i].disabled = !!state.kongiCareBusy || !state.kongi || !unlocked || coins < price;
     }
   }
 
@@ -9752,7 +9919,11 @@
   function setKongiCareBusy(busy) {
     if (el.kongiCareGrid) {
       var btns = el.kongiCareGrid.querySelectorAll('.kongi-care-btn');
-      for (var i = 0; i < btns.length; i++) btns[i].disabled = !!busy;
+      for (var i = 0; i < btns.length; i++) {
+        // 잠긴 버튼은 눌러서 안내를 볼 수 있게 disabled로 막지 않는다
+        btns[i].disabled = !btns[i].classList.contains('is-locked') && !!busy;
+        btns[i].setAttribute('aria-disabled', btns[i].disabled ? 'true' : 'false');
+      }
     }
     updateKongiMarketDisabled();
   }
@@ -9769,6 +9940,7 @@
 
   function doKongiCare(kind, item) {
     if (state.guestMode || !state.roomKey || state.kongiCareBusy) return;
+    if (kongiIsLocked(kind, state.kongi)) { showKongiLockHint(kind); return; }
     state.kongiCareBusy = true;
     setKongiCareBusy(true);
     if (el.kongiFeedback) { el.kongiFeedback.classList.remove('is-error'); el.kongiFeedback.textContent = '콩이에게 전하는 중...'; }
@@ -9779,6 +9951,13 @@
       .then(function (data) {
         if (!data || data.ok !== true) {
           if (data && data.error === 'unauthorized') { handleUnauthorized(); return; }
+          if (data && data.error === 'locked') {
+            if (data.kongi) applyKongiState(data.kongi);
+            if (el.kongiFeedback) { el.kongiFeedback.classList.remove('is-error'); el.kongiFeedback.textContent = data.message || '🔒 아직 잠겨 있어요!'; }
+            showKongiBubble('🔒 아직 잠겨 있어!', 2600);
+            playKongiSound('boing');
+            return;
+          }
           if (data && data.error === 'not_enough_coins') {
             if (el.kongiFeedback) { el.kongiFeedback.classList.add('is-error'); el.kongiFeedback.textContent = '용돈 코인이 부족해요 🪙 공부해서 30코인을 벌어 보세요!'; }
             return;
