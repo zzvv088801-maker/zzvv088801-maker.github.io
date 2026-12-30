@@ -1,8 +1,0 @@
-function tempCleanupDino_() {
-  const p = PropertiesService.getScriptProperties();
-  const inv = readInvited_().filter(function (n) { return n !== '디노'; });
-  p.setProperty('invited', JSON.stringify(inv));
-  const pr = readPresence_();
-  delete pr['디노'];
-  p.setProperty('presence', JSON.stringify(pr));
-}
