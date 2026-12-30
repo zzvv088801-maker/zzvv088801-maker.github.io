@@ -2205,12 +2205,16 @@
   body.dark-mode .participant-item[data-name="달이"] .p-name { color: #fde047; }
   body.dark-mode .participant-item[data-name="제미나이"] .p-name { color: #c4b5fd; }
   body.dark-mode .participant-item[data-name="키링"] .p-name { color: #f9a8d4; }
+  body.dark-mode .participant-item[data-name="노바"] .p-name { color: #d8b4fe; }
   body.dark-mode .participant-item[data-name="zz"] .p-name { color: #93c5fd; }
   body.dark-mode .participant-item .p-avatar {
     box-shadow: 0 0 0 2px rgba(255,255,255,.22);
   }
   body.dark-mode .participant-item[data-name="키링"] .p-avatar {
     box-shadow: 0 0 0 2px rgba(249,168,212,.78);
+  }
+  body.dark-mode .participant-item[data-name="노바"] .p-avatar {
+    box-shadow: 0 0 0 2px rgba(192,132,252,.8);
   }
 
   /* 메시지 */
@@ -2242,6 +2246,11 @@
     border-color: #be185d !important;
     color: #fce7f3;
   }
+  body.dark-mode .msg-row.other[data-sender="노바"] .msg-bubble {
+    background: #2e1065 !important;
+    border-color: #7c3aed !important;
+    color: #f3e8ff;
+  }
   body.dark-mode .msg-row.other[data-sender="zz"] .msg-bubble {
     background: #1e293b !important;
     border-color: #3b82f6 !important;
@@ -2258,14 +2267,19 @@
   body.dark-mode .msg-row.other[data-sender="달이"] .msg-name { color: #fde047; }
   body.dark-mode .msg-row.other[data-sender="제미나이"] .msg-name { color: #c4b5fd; }
   body.dark-mode .msg-row.other[data-sender="키링"] .msg-name { color: #f9a8d4; }
+  body.dark-mode .msg-row.other[data-sender="노바"] .msg-name { color: #d8b4fe; }
   body.dark-mode .msg-row.other[data-sender="zz"] .msg-name { color: #93c5fd; }
   body.dark-mode .msg-row.other[data-sender="피클"] .name-dot { background: #4ade80 !important; }
   body.dark-mode .msg-row.other[data-sender="달이"] .name-dot { background: #facc15 !important; }
   body.dark-mode .msg-row.other[data-sender="제미나이"] .name-dot { background: #a78bfa !important; }
   body.dark-mode .msg-row.other[data-sender="키링"] .name-dot { background: #f472b6 !important; }
+  body.dark-mode .msg-row.other[data-sender="노바"] .name-dot { background: #c084fc !important; }
   body.dark-mode .msg-avatar { box-shadow: 0 0 0 2px rgba(255,255,255,.24), 0 2px 6px rgba(0,0,0,.5); }
   body.dark-mode .msg-row.other[data-sender="키링"] .msg-avatar {
     box-shadow: 0 0 0 2px rgba(249,168,212,.8), 0 2px 6px rgba(0,0,0,.5);
+  }
+  body.dark-mode .msg-row.other[data-sender="노바"] .msg-avatar {
+    box-shadow: 0 0 0 2px rgba(192,132,252,.85), 0 2px 6px rgba(0,0,0,.5);
   }
   body.dark-mode .msg-time { color: #94a3b8; opacity: 1; }
   body.dark-mode .pin-btn {
@@ -3744,8 +3758,10 @@
     '제미나이': { fg: '#6d28d9', bg: '#ede9fe', bd: '#c4b5fd' },
     '키링': { fg: '#be185d', bg: '#fce7f3', bd: '#f9a8d4' },
     '안내 도우미': { fg: '#0f766e', bg: '#ccfbf1', bd: '#5eead4' },
-    '콩이': { fg: '#92400e', bg: '#fef3c7', bd: '#fcd34d' }
+    '콩이': { fg: '#92400e', bg: '#fef3c7', bd: '#fcd34d' },
+    '노바': { fg: '#5b21b6', bg: '#f3e8ff', bd: '#c084fc' }
   };
+  var SENDER_AVATARS = { '노바': '🌟' };
   var senderColorCache = {};
 
   var state = {
@@ -4107,6 +4123,11 @@
     return !!name && name.length <= MAX_NAME_LENGTH && !/[\u0000-\u001f\u007f<>]/.test(name);
   }
 
+  function senderAvatar(name) {
+    var key = String(name == null ? '' : name);
+    return SENDER_AVATARS[key] || senderInitial(name);
+  }
+
   function senderInitial(name) {
     var t = String(name == null ? '' : name).trim();
     if (!t) return '?';
@@ -4228,7 +4249,7 @@
     var av = document.createElement('i');
     av.className = 'mini-avatar';
     av.style.background = senderColor(name).fg;
-    av.textContent = senderInitial(name);
+    av.textContent = senderAvatar(name);
     av.setAttribute('aria-hidden', 'true');
     return av;
   }
@@ -4533,7 +4554,7 @@
       } else {
         var avatar = document.createElement('div');
         avatar.className = 'msg-avatar';
-        avatar.textContent = senderInitial(sender);
+        avatar.textContent = senderAvatar(sender);
         avatar.setAttribute('aria-hidden', 'true');
         avatar.style.background = senderColor(sender).fg;
         row.appendChild(avatar);
@@ -6981,7 +7002,7 @@
       var av = document.createElement('span');
       av.className = 'p-avatar';
       av.style.background = senderColor(p.name).fg;
-      av.textContent = senderInitial(p.name);
+      av.textContent = senderAvatar(p.name);
       av.setAttribute('aria-hidden', 'true');
       li.appendChild(av);
 
