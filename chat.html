@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="googlebot" content="noindex, nofollow">
 <meta name="theme-color" content="#3b82f6">
-<link rel="manifest" href="/chat-manifest.json">
+<link rel="manifest" href="./chat-manifest.json?v=20270101">
 <link rel="icon" type="image/png" sizes="192x192" href="/chat-icon-192.png">
 <link rel="apple-touch-icon" href="/chat-icon-512.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -7665,6 +7665,135 @@
     return true;
   }
 
+  /* ---------- 📲 공유받기 (Web Share Target) ---------- */
+  // 안드로이드 공유 목록에서 'AI 비밀방'으로 보낸 내용은 chat-sw.js가 Cache API에 잠시 담아 두고
+  // /chat.html?shared=1 로 보내 준다. 입장이 끝나면 여기서 꺼내 입력창·첨부 대기에 담는다(자동 전송 안 함).
+  var SHARE_INBOX_CACHE = 'chat-share-inbox-v1';
+  var SHARE_MAX_FILES = 8;
+  var shareFlagPending = false;
+  var shareConsuming = false;
+  try {
+    var sharedParamRaw = String(new URLSearchParams(window.location.search).get('shared') || '').trim();
+    shareFlagPending = (sharedParamRaw === '1' || sharedParamRaw === 'true');
+  } catch (e) {}
+
+  function showShareToast(msg) {
+    var old = document.getElementById('shareToast');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var t = document.createElement('div');
+    t.id = 'shareToast';
+    t.setAttribute('role', 'status');
+    t.textContent = msg;
+    t.style.cssText = 'position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);max-width:88vw;padding:10px 16px;border-radius:999px;background:rgba(17,24,39,.92);color:#ffffff;font-size:14px;line-height:1.4;text-align:center;z-index:100000;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;';
+    document.body.appendChild(t);
+    setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 4500);
+  }
+
+  function cleanShareFlagFromUrl() {
+    try {
+      var url = new URL(window.location.href);
+      if (!url.searchParams.has('shared')) return;
+      url.searchParams.delete('shared');
+      var qs = url.searchParams.toString();
+      history.replaceState(null, '', url.pathname + (qs ? '?' + qs : '') + url.hash);
+    } catch (e) {}
+  }
+
+  function readSharedFileFromCache(cache, key) {
+    return cache.match(key).then(function (res) {
+      if (!res) return null;
+      var type = '';
+      try { type = decodeURIComponent(res.headers.get('X-File-Type') || ''); } catch (e) { type = res.headers.get('X-File-Type') || ''; }
+      if (!type) type = res.headers.get('Content-Type') || '';
+      var name = '';
+      try { name = decodeURIComponent(res.headers.get('X-File-Name') || ''); } catch (e) { name = ''; }
+      return res.blob().then(function (blob) {
+        if (!blob || !blob.size) return null;
+        return { blob: blob, type: type || blob.type || '', name: name };
+      });
+    }).catch(function () { return null; });
+  }
+
+  function consumeSharedPayload() {
+    if (!shareFlagPending || shareConsuming) return;
+    shareFlagPending = false;
+    shareConsuming = true;
+    cleanShareFlagFromUrl();
+    if (!('caches' in window)) { shareConsuming = false; return; }
+    caches.open(SHARE_INBOX_CACHE).then(function (cache) {
+      return cache.match('/__share_meta__').then(function (res) {
+        if (!res) return { meta: {}, files: [] };
+        return res.json().catch(function () { return {}; }).then(function (meta) {
+          meta = (meta && typeof meta === 'object') ? meta : {};
+          var count = parseInt(meta.fileCount, 10);
+          if (!count || count < 1) count = 1;
+          count = Math.min(count, SHARE_MAX_FILES);
+          var keys = ['/__share_file__'];
+          for (var i = 1; i < count; i++) keys.push('/__share_file__' + i);
+          return Promise.all(keys.map(function (k) { return readSharedFileFromCache(cache, k); })).then(function (list) {
+            return { meta: meta, files: list.filter(function (f) { return !!f; }) };
+          });
+        });
+      });
+    }).then(function (payload) {
+      return caches.delete(SHARE_INBOX_CACHE).catch(function () {}).then(function () {
+        applySharedPayload(payload.meta || {}, payload.files || []);
+        shareConsuming = false;
+      });
+    }).catch(function () {
+      shareConsuming = false;
+    });
+  }
+
+  function applySharedPayload(meta, files) {
+    var parts = [];
+    var raw = [meta.title, meta.text, meta.url];
+    for (var r = 0; r < raw.length; r++) {
+      var v = String(raw[r] || '').trim();
+      if (!v) continue;
+      var dup = false;
+      for (var i = 0; i < parts.length; i++) {
+        if (parts[i].indexOf(v) !== -1) { dup = true; break; }
+      }
+      if (dup) continue;
+      for (var k = parts.length - 1; k >= 0; k--) {
+        if (v.indexOf(parts[k]) !== -1) parts.splice(k, 1);
+      }
+      parts.push(v);
+    }
+    var combined = parts.join('\n');
+    var addedText = false;
+    var addedFile = false;
+    if (combined) {
+      var current = el.msgInput.value.replace(/\s+$/, '');
+      el.msgInput.value = current ? (current + '\n' + combined) : combined;
+      autoGrow();
+      addedText = true;
+    }
+    if (files && files.length) {
+      var fileObjs = [];
+      for (var j = 0; j < files.length; j++) {
+        var info = files[j];
+        if (!info || !info.blob) continue;
+        var nm = info.name || '';
+        if (!nm) nm = 'shared-' + (j + 1) + ((info.type || info.blob.type || '').indexOf('image/') === 0 ? '.jpg' : '');
+        try {
+          fileObjs.push(new File([info.blob], nm, { type: info.type || info.blob.type || '' }));
+        } catch (e) {}
+      }
+      if (fileObjs.length) {
+        addPendingFiles(fileObjs);
+        addedFile = state.pending.length > 0;
+      }
+    }
+    if (addedText || addedFile) {
+      showShareToast('공유받은 내용을 입력창에 담았어요! 전송 버튼을 눌러 주세요.');
+      try { el.msgInput.focus(); } catch (e) {}
+    } else {
+      showShareToast('공유받은 내용이 없어요. 다시 공유해 주세요.');
+    }
+  }
+
   function enterChat(sender, roomKey) {
     state.sender = sender;
     state.roomKey = roomKey;
@@ -7705,6 +7834,7 @@
     fetchMessages(false).then(function () {
       if (state.roomKey) startTimer();
     });
+    if (shareFlagPending) consumeSharedPayload();
   }
 
   function logout(isUnauthorized) {
@@ -10062,6 +10192,12 @@
     if (!el.kongiModal) return;
     el.kongiModal.classList.remove('show');
     el.kongiModal.setAttribute('aria-hidden', 'true');
+  }
+
+  // 📲 공유해서 받기(Web Share Target)용 서비스 워커 등록
+  // POST /chat-share(공유 요청)만 가로채는 최소 SW라 페이지 로딩·API 호출에는 관여하지 않는다.
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./chat-sw.js', { scope: '/' }).catch(function () {});
   }
 
   /* ---------- 초기화 ---------- */
