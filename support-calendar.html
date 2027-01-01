@@ -1,0 +1,24 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>소상공인 지원사업 캘린더</title>
+<style>:root{color-scheme:light dark}body{font-family:system-ui,sans-serif;max-width:600px;margin:auto;padding:12px}li{margin:10px 0}select{font:inherit;padding:6px}</style></head>
+<body><h2>지원사업 캘린더</h2><select id="f"><option value="">전체 분야</option></select><ul id="l"><li>불러오는 중…</li></ul>
+<p>마감 임박순입니다. 신청 전 원문 공고를 확인하세요.</p>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbw6mY2OySSZIgy8KUUhCIKIbJ-L8dwigaBs-yT3NvnjhK9sUce0-mf_f4K44R7Rkz3-/exec'; // Apps Script 배포 주소(/exec)
+const f = document.getElementById('f'), l = document.getElementById('l');
+let data = [];
+function draw() {
+  l.textContent = '';
+  data.filter(x => !f.value || x.field === f.value).forEach(x => {
+    const li = document.createElement('li'), a = document.createElement(x.url ? 'a' : 'span');
+    a.textContent = x.title; if (x.url) { a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; }
+    li.append((x.left === null ? '[확인] ' : '[D-' + x.left + '] '), a, ' · ' + x.field + (x.due ? ' · ' + x.due : ''));
+    l.append(li);
+  });
+  if (!l.children.length) l.textContent = '공고가 없습니다';
+}
+fetch(API).then(r => r.json()).then(d => {
+  data = d; [...new Set(d.map(x => x.field))].forEach(v => f.add(new Option(v, v))); draw();
+}).catch(() => l.textContent = '불러오지 못했어요');
+f.onchange = draw;
+</script></body></html>
