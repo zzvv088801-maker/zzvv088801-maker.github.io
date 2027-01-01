@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free YouTube Shorts Hook & Title Generator | Dali Studio</title>
+<meta name="description" content="Free YouTube Shorts and TikTok hook generator. Get hooks, titles and thumbnail text for your topic. No sign-up, runs in your browser.">
+<meta property="og:title" content="Free YouTube Shorts Hook & Title Generator">
+<meta property="og:description" content="Hooks, titles and thumbnail text for your next Short. Free, no sign-up.">
+<meta property="og:type" content="website">
+<style>
+body{margin:0;background:#0f1117;color:#eef0f6;font-family:system-ui,sans-serif;padding-bottom:70px}
+main{max-width:640px;margin:auto;padding:16px}a{color:#ffd54a}
+input,select,button{font:inherit;border-radius:10px;border:1px solid #333a4d;background:#1a1e29;color:inherit;padding:11px}
+input,select{width:100%;box-sizing:border-box;margin:5px 0}button{cursor:pointer}.go{width:100%;background:#ff3d57;border:0;font-weight:700;margin-top:6px}
+.row{display:flex;gap:8px;align-items:center;background:#1a1e29;border-radius:10px;padding:10px;margin:6px 0}
+.row div{flex:1}.row small{display:block;color:#98a0b5}
+#thumb{aspect-ratio:9/16;width:190px;margin:10px auto;border-radius:14px;background:linear-gradient(160deg,#5b2be0,#ff3d57);display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;box-sizing:border-box;font:900 28px/1.15 Impact,sans-serif;text-transform:uppercase;text-shadow:0 3px 8px #000;overflow-wrap:anywhere}
+#thumb.wide{aspect-ratio:16/9;width:100%}
+.cta{background:#1a1e29;border:1px solid #ffd54a55;border-radius:12px;padding:14px;line-height:2}
+#bar{position:fixed;bottom:0;left:0;right:0;background:#1a1e29;text-align:center;padding:12px}
+</style></head><body><main>
+<p>Dali Studio</p><h1>YouTube Shorts Hook & Title Generator</h1>
+<p>Free. No sign-up. Your topic stays in your browser.</p>
+<input id="topic" maxlength="60" placeholder="Your topic, e.g. saving money" aria-label="Topic">
+<select id="niche" aria-label="Niche"><option>Finance</option><option>AI/Tech</option><option>Fitness</option><option>Productivity</option><option>Facts/Stories</option><option>Business/Side Hustle</option><option>Gaming</option></select>
+<select id="tone" aria-label="Tone"><option>Curiosity</option><option>Bold/Controversial</option><option>Story</option><option>Urgent/Warning</option><option>Mistake/Fix</option></select>
+<button class="go" id="go">Generate / Shuffle</button>
+<div id="out" hidden>
+<h2>3-second hooks</h2><div id="h"></div><h2>Titles</h2><div id="t"></div><h2>Thumbnail text</h2><div id="m"></div>
+<p><button id="all">Copy all</button> <button id="ratio">Switch 9:16 / 16:9</button></p><div id="thumb"></div>
+<small>Tap a thumbnail line to preview it. Strength is a simple length-and-wording estimate, not a view or click prediction.</small>
+</div>
+<h2>Want a shortcut? (our paid offers)</h2>
+<div class="cta">📦 <a href="https://4303724217268.gumroad.com/l/viral-shorts-starter-kit" target="_blank" rel="noopener">$5 Starter Kit: 50 Hooks + 15 Scripts + 10 Thumbnail Templates</a><br>
+🎨 <a href="https://www.fiverr.com/s/K3kQ4P2" target="_blank" rel="noopener">YouTube Thumbnail Design, from $5 / 24h</a><br>
+🎬 <a href="https://www.fiverr.com/s/wbDX1lD" target="_blank" rel="noopener">Faceless YouTube Shorts Editing, from $15</a></div>
+<h2>FAQ</h2>
+<details><summary>Is it free?</summary><p>Yes. No account or API key is needed.</p></details>
+<details><summary>Does it use AI?</summary><p>No. It combines writing templates in your browser.</p></details>
+<details><summary>Will these guarantee views?</summary><p>No. Treat them as drafts, and only publish claims your video really supports.</p></details>
+</main>
+<div id="bar"><a href="https://4303724217268.gumroad.com/l/viral-shorts-starter-kit" target="_blank" rel="noopener">Get the $5 Shorts Starter Kit →</a></div>
+<script>
+const $=id=>document.getElementById(id);
+const H={
+'Curiosity':["Nobody tells you this about {t}.","There's one part of {t} most people skip.","I looked into {t}, and one thing surprised me.","What actually happens when you try {t}?","Watch this before you think you understand {t}.","The quiet detail that changes {t}.","You've seen {t}. Have you noticed this?"],
+'Bold/Controversial':["Unpopular opinion: most advice on {t} is backwards.","Stop overcomplicating {t}.","I disagree with almost everyone about {t}.","{t} is not the problem. Your approach might be.","Hot take: you need less to start {t}.","The popular way to do {t} wastes time.","Let's be honest about {t}."],
+'Story':["I almost gave up on {t}. Then I changed one thing.","Picture this: day one of {t}.","Here's a story about {t} you can learn from.","It started with a simple question about {t}.","Imagine starting {t} from zero today.","This is how a small habit can reshape {t}.","One moment can change how you see {t}."],
+'Urgent/Warning':["Wait. Check this before you try {t}.","Warning: don't rush into {t}.","If you're into {t}, hear this first.","This {t} trap is easy to miss.","Before your next try at {t}, do this check.","Pause if {t} is on your list today.","Don't skip this step in {t}."],
+'Mistake/Fix':["The {t} mistake beginners make, and the fix.","Struggling with {t}? Try changing this.","You might be doing {t} in the wrong order.","Fix this first, then work on {t}.","Three seconds to spot a {t} mistake.","Doing more isn't always the fix for {t}.","Here's a simpler way to approach {t}."]};
+const N={'Finance':'money','AI/Tech':'tech','Fitness':'workout','Productivity':'focus','Facts/Stories':'story','Business/Side Hustle':'side hustle','Gaming':'gaming'};
+const T=["{T}: What I Wish I Knew First","{T} Explained in Under a Minute","The {T} Mistake to Avoid","{T} for Beginners: Start Here","Rethink {T} ({n} tip)","3 Things to Know About {T}","Is {T} Worth Your Time?","{T}, Made Simple","A Better Way to Try {T}"];
+const M=["STOP DOING THIS","WATCH FIRST","BIG MISTAKE?","NOBODY SAYS THIS","START HERE","THE EASY FIX","REALLY?","{n} CHECK","DON'T SKIP"];
+const pick=(a,n)=>[...a].map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).slice(0,n).map(v=>v[1]);
+const score=s=>{let n=60+(s.length<=55?20:s.length<=70?10:0);if(/\d|\?/.test(s))n+=8;if(/this|mistake|stop|before|you/i.test(s))n+=8;return Math.min(n,96)};
+async function copy(text,b){try{await navigator.clipboard.writeText(text);b.textContent='Copied'}catch(e){b.textContent='Select & copy'}setTimeout(()=>b.textContent=b.dataset.l,1500)}
+let all='';
+function fill(id,list){
+ $(id).textContent='';
+ list.forEach(s=>{const r=document.createElement('div'),d=document.createElement('div'),i=document.createElement('small'),b=document.createElement('button');
+ r.className='row';d.textContent=s;i.textContent=s.length+' chars · strength '+score(s);d.append(i);b.textContent=b.dataset.l='Copy';
+ b.onclick=()=>copy(s,b);if(id==='m'){d.style.cursor='pointer';d.onclick=()=>$('thumb').textContent=s}r.append(d,b);$(id).append(r)});
+}
+$('go').onclick=()=>{
+ const t=$('topic').value.trim();if(!t){$('topic').focus();return}
+ const n=N[$('niche').value],cap=t.replace(/\b[a-z]/g,c=>c.toUpperCase());
+ const sub=s=>s.replace(/\{t\}/g,()=>t).replace(/\{T\}/g,()=>cap).replace(/\{n\}/g,()=>n).replace(/^./,c=>c.toUpperCase());
+ const h=pick(H[$('tone').value],5).map(sub),ti=pick(T,5).map(sub),m=pick(M,3).map(s=>sub(s).toUpperCase());
+ fill('h',h);fill('t',ti);fill('m',m);$('thumb').textContent=m[0];$('out').hidden=false;
+ all=['HOOKS',...h,'','TITLES',...ti,'','THUMBNAIL TEXT',...m].join('\n');
+};
+$('all').dataset.l='Copy all';$('all').onclick=()=>copy(all,$('all'));
+$('ratio').onclick=()=>$('thumb').classList.toggle('wide');
+$('topic').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+</script></body></html>
